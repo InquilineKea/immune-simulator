@@ -1,0 +1,15 @@
+[
+  {"js":"window.at=s=>goalTitle.textContent===s;window.reach=s=>until(()=>at(s),850);window.stage=()=>flowRail.querySelector('[aria-current]').textContent;clickId('quickLap');tick(5);finishFx()","check":"at('Cerebral capillaries') && !flowRail.hidden && stage()==='Bed' && flowState.textContent==='Riding flow' && healthy()","shot":"capillary-lap"},
+  {"js":"clickId('god');pick('rate','0');tick(2)","check":"healthy() && observedName.textContent==='Cerebral capillaries'","shot":"microcirculation"},
+  {"js":"clickId('pilot');reach('Cerebral venule');tick(6)","check":"stage()==='Veins' && healthy()","shot":"collecting-venule"},
+  {"js":"reach('Cortical vein');reach('Internal jugular vein');tick(2)","check":"stage()==='Veins' && healthy()"},
+  {"js":"reach('Superior vena cava');reach('Right ventricle');tick(2)","check":"stage()==='R heart' && healthy()"},
+  {"js":"reach('Pulmonary trunk');pick('lane','1');tick(2);reach('Pulmonary arteriole');tick(4);finishFx()","check":"stage()==='Lungs' && !branches.hidden && branches.lastElementChild.textContent.includes('Capillary B') && healthy()","shot":"pulmonary-branch"},
+  {"js":"pick('lane','1');tick();key('KeyB');finishFx()","check":"itinerary.textContent.includes('Alveolar capillary loop') && itinerary.textContent.includes('Left pulmonary vein') && healthy()"},
+  {"js":"clickId('dismiss');reach('Alveolar capillary loop');tick(4);key('KeyQ');tick(2)","check":"stage()==='Lungs' && phaseNumber.textContent.includes('Taking up') && healthy()","shot":"exchange"},
+  {"js":"reach('Pulmonary venule');reach('Left pulmonary vein');reach('Left atrium');tick(2)","check":"stage()==='L heart' && healthy()"},
+  {"js":"reach('Aortic root');tick(2)","check":"stage()==='Arteries' && healthy()"},
+  {"js":"reach('Cerebral arteriole');pick('lane','1');tick(2);reach('Cerebral capillary loop');tick(2)","check":"stage()==='Bed' && destinationName.textContent==='Brain' && healthy()"},
+  {"js":"key('KeyB');pick('bed','gut');clickId('startLap');tick(4)","check":"at('Intestinal capillaries') && flowState.textContent==='Riding flow' && healthy()"},
+  {"js":"reach('Hepatic portal vein');reach('Hepatic sinusoids')","check":"stage()==='Bed' && healthy()"}
+]

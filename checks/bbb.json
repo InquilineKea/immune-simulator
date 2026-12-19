@@ -1,0 +1,12 @@
+[
+  {"js":"window.box=e=>e.getBoundingClientRect();window.fits=()=>panel.scrollWidth<=innerWidth && box(sectionStage).height>140 && box(layers).right<=innerWidth;clickId('exploreBBB');tick(2);finishFx()","check":"fits() && panel.open && sliceName.textContent==='Brain capillary' && !document.querySelector('[data-plane=space]') && healthy()","shot":"bbb-capillary"},
+  {"js":"pick('plane','seal');key('ArrowRight');tick(2);finishFx()","check":"sliceDetail.textContent.includes('claudin-5') && healthy()","shot":"bbb-junctions"},
+  {"js":"pick('plane','mural');clickId('plus');tick(2);finishFx()","check":"slicePins.textContent==='Pericytes' && healthy()","shot":"bbb-pericyte"},
+  {"js":"pick('section','venule');pick('plane','all');tick(3);finishFx()","check":"fits() && vesselType.querySelector('[aria-pressed=true]').dataset.section==='venule' && sliceName.textContent.includes('venule') && slicePins.textContent.includes('PVS macrophage') && healthy()","shot":"bbb-venule"},
+  {"js":"pick('plane','space');tick(2);finishFx()","check":"layers.querySelector('[aria-pressed=true]').dataset.plane==='space' && sliceDetail.textContent.includes('macrophage') && healthy()","shot":"bbb-space"},
+  {"js":"for (const b of layers.children){b.click();tick()}pick('section','capillary');tick(2);key('KeyN');tick(2)","check":"!panel.open && goalTitle.textContent==='Aortic root' && flowState.textContent==='Holding' && healthy()"},
+  {"js":"scenario('neural','blood');approach();key('KeyQ');tick(4);finishFx()","check":"!compartments.hidden && !document.getElementById('use').hidden && healthy()","shot":"bbb-seal"},
+  {"js":"clickId('use');tick(32);key('KeyQ');tick(5);finishFx()","check":"document.getElementById('location').textContent==='Perivascular space' && healthy()","shot":"bbb-sleeve"},
+  {"js":"clickId('compartments');tick(2);","check":"fits() && sliceName.textContent==='Postcapillary venule' && healthy()"},
+  {"js":"clickId('dismiss');tick(2);approach();clickId('use');tick(4);approach();clickId('use');tick(4);","check":"cellName.textContent==='Microglia' && healthy()"}
+]

@@ -1,0 +1,11 @@
+[
+  {"js":"window.by=id=>document.getElementById(id);window.rect=id=>by(id).getBoundingClientRect();window.fits=()=>panel.scrollWidth<=panel.clientWidth+1;window.within=id=>rect(id).left>=0 && rect(id).right<=innerWidth+0.5 && rect(id).bottom<=innerHeight+1;window.touchFollow=()=>{if(by('use').hidden)clickId('follow');until(()=>!by('use').hidden)};window.readCell=()=>{touchFollow();clickId('scan');tick(3);finishFx()};window.engage=()=>{clickId('use');tick(17)};clickId('exploreBBB');pick('section','venule');tick(4);finishFx()","check":"fits() && within('sectionStage') && within('layers') && healthy()","shot":"mobile-venule-bbb"},
+  {"js":"pick('plane','glial');tick(2);","check":"sliceDetail.textContent.includes('glia limitans') && healthy()"},
+  {"js":"clickId('dismiss');tick(2);clickId('quickLap');tick(4);finishFx()","check":"within('flowRail') && rect('flowRail').bottom<=rect('mission').top && healthy()","shot":"mobile-capillary-lap"},
+  {"js":"clickId('browse');caseSearch.value='stray cancer';caseSearch.dispatchEvent(new Event('input'));finishFx()","check":"caseList.children.length===1 && selectedName.textContent==='Stray tumor cells' && sceneName.textContent==='Barrier stroma' && fits() && healthy()","shot":"mobile-tumor-library"},
+  {"js":"clickId('startCase');tick(16);finishFx()","check":"within('scan') && within('talk') && within('follow') && within('callStrip') && !talk.hidden && healthy()","shot":"mobile-patrol"},
+  {"js":"clickId('talk');finishFx()","check":"fits() && panelTitle.textContent==='Immune signals' && healthy()","shot":"mobile-calls"},
+  {"js":"pick('answer','cxcl10');tick(2);until(()=>!by('use').hidden);clickId('use');tick(2);readCell()","check":"targetName.textContent==='Stray tumor cell' && within('use') && healthy()","shot":"mobile-contact"},
+  {"js":"engage();readCell()","check":"by('use').textContent.includes('Spare') && within('scan') && within('use') && healthy()"},
+  {"js":"clickId('use');tick(2);readCell();engage();touchFollow();clickId('use');tick(2);finishFx()","check":"panel.open && panelTitle.textContent==='Balance restored' && panelBody.textContent.includes('2 matching') && fits() && healthy()","shot":"mobile-patrol-report"}
+]

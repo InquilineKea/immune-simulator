@@ -1,0 +1,11 @@
+[
+  {"js":"window.at=s=>goalTitle.textContent===s;window.reach=s=>until(()=>at(s),900);window.returns=n=>telemetry.textContent.includes('Aortic returns '+n);key('KeyF');until(()=>branches.hidden && at('Aortic root'));key('KeyB');pick('bed','heart');finishFx()","check":"itinerary.children[1].textContent==='Ascending aorta' && itinerary.textContent.includes('Aortic valve') && itinerary.textContent.includes('Left coronary artery') && healthy()","shot":"missed-turn"},
+  {"js":"clickId('interrupt');clickId('sail');tick(2)","check":"at('Aortic root') && nextVessel.textContent==='Ascending aorta' && destinationLabel.textContent==='Loop' && destinationName.textContent==='Heart' && healthy()"},
+  {"js":"reach('Pulmonary trunk');pick('lane','1');tick(2);key('KeyB');finishFx()","check":"itinerary.textContent.includes('Left pulmonary vein') && !interrupt.checked && courseTitle.textContent==='Heart' && healthy()"},
+  {"js":"clickId('dismiss');reach('Aortic root');key('KeyG');tick(2)","check":"returns(1) && healthy()"},
+  {"js":"key('KeyG');tick();reach('Myocardial venule')","check":"flowState.textContent==='Riding flow' && document.getElementById('use').hidden && healthy()"},
+  {"js":"until(()=>!document.getElementById('use').hidden || !at('Myocardial venule'),40)","check":"at('Myocardial venule') && flowState.textContent==='Riding flow' && !document.getElementById('use').hidden && document.getElementById('use').textContent.includes('Enter Heart') && healthy()"},
+  {"js":"reach('Coronary sinus');reach('Aortic root');key('KeyG');tick(2)","check":"returns(2) && healthy()"},
+  {"js":"key('KeyG');tick();key('KeyB');clickId('interrupt');clickId('sail');until(()=>flowState.textContent==='At site')","check":"at('Myocardial venule') && destinationLabel.textContent==='Course' && healthy()"},
+  {"js":"key('KeyE');finishFx()","check":"panel.open && sceneName.textContent==='Local vessel' && !performance.getEntriesByType('resource').some(e=>/^https?:/.test(e.name)) && healthy()"}
+]

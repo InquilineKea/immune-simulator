@@ -1,0 +1,14 @@
+[
+  {"js":"window.reach=s=>until(()=>goalTitle.textContent===s,800);window.here=()=>document.getElementById('location').textContent;clickId('routes');pick('bed','gut');clickId('sail');tick(2);reach('Abdominal aorta');","check":"nextVessel.textContent==='Mesenteric origin' && healthy()"},
+  {"js":"reach('Superior mesenteric artery');tick(10);","check":"nextVessel.textContent==='Jejunal artery' && healthy()","shot":"mesenteric"},
+  {"js":"until(()=>flowState.textContent==='At site');key('KeyE');finishFx()","check":"panel.open && caseList.children.length===5 && sceneName.textContent==='Local vessel' && healthy()"},
+  {"js":"pick('case','noro');clickId('startCase');tick(3);approach();key('KeyE');tick(32)","check":"here()==='Intestinal mucosa' && healthy()"},
+  {"js":"key('KeyB');pick('from','vein');pick('bed','liver');finishFx()","check":"itinerary.textContent.includes('Superior mesenteric vein') && itinerary.textContent.includes('Hepatic portal vein') && !itinerary.textContent.includes('aorta') && healthy()","shot":"portal-plan"},
+  {"js":"clickId('sail');tick(4);reach('Hepatic portal vein');tick(8);","check":"nextVessel.textContent==='Hepatic sinusoids' && healthy()","shot":"portal-vein"},
+  {"js":"until(()=>flowState.textContent==='At site');key('KeyE');finishFx();","check":"panel.open && selectedName.textContent.includes('Hepatitis') && healthy()"},
+  {"js":"clickId('startCase');tick(3);","check":"here()==='Hepatic sinusoid' && healthy()"},
+  {"js":"clickId('routes');pick('from','vein');pick('bed','airway');clickId('sail');tick(4);reach('Hepatic vein');","check":"nextVessel.textContent==='Inferior vena cava' && healthy()"},
+  {"js":"reach('Inferior vena cava');tick(9)","check":"nextVessel.textContent==='Right atrium' && healthy()","shot":"caval"},
+  {"js":"reach('Right bronchial artery');tick(2)","check":"nextVessel.textContent==='Bronchial arteriole' && healthy()"},
+  {"js":"until(()=>flowState.textContent==='At site');clickId('follow');tick(2);reach('Azygos vein');","check":"nextVessel.textContent==='Superior vena cava' && healthy()"}
+]

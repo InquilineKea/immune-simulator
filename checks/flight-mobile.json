@@ -1,0 +1,13 @@
+[
+  {"js":"window.by=id=>document.getElementById(id);window.fits=()=>panel.scrollWidth<=panel.clientWidth+1;window.rect=id=>by(id).getBoundingClientRect();window.inside=id=>rect(id).left>=0 && rect(id).right<=innerWidth+1 && rect(id).bottom<=innerHeight+1;window.over=(a,b)=>a.left<b.right && a.right>b.left && a.top<b.bottom && a.bottom>b.top;window.separate=nodes=>nodes.every((a,i)=>nodes.slice(0,i).every(b=>!over(a.getBoundingClientRect(),b.getBoundingClientRect())));void 0","check":"!branches.hidden && inside('pause') && inside('cellButton') && inside('flowInfo') && healthy()","shot":"mobile-aorta"},
+  {"js":"clickId('routes');pick('bed','lung');finishFx()","check":"panel.open && fits() && courseTitle.textContent==='Lung' && healthy()","shot":"mobile-circulation"},
+  {"check":"separate([...bedLinks.children])"},
+  {"js":"clickId('dismiss');pick('lane','0');tick(3)","check":"destinationName.textContent==='Heart' && flowState.textContent==='Riding flow' && healthy()"},
+  {"js":"clickId('follow');tick(3);clickId('cellButton');pick('cell','mono');tick(3)","check":"cellName.textContent==='Monocyte' && flowState.textContent==='Holding' && healthy()"},
+  {"js":"clickId('browse');pick('case','covid');pick('entry','circuit');finishFx()","check":"sceneName.textContent==='Pulmonary trunk' && fits() && healthy()","shot":"mobile-flight-library"},
+  {"js":"clickId('startCase');tick(3);pick('lane','1');tick(1);finishFx()","check":"nextVessel.textContent==='Left pulmonary artery' && healthy()","shot":"mobile-pulmonary"},
+  {"js":"until(()=>flowState.textContent==='At site');finishFx()","check":"goalTitle.textContent==='Alveolar capillaries' && !by('use').hidden && inside('use') && inside('scan') && healthy()","shot":"mobile-alveolar"},
+  {"js":"clickId('use');tick(2);","check":"by('location').textContent==='Pulmonary capillary' && healthy()"},
+  {"js":"clickId('routes');pick('from','vein');pick('bed','brain');finishFx()","check":"itinerary.textContent.includes('Left pulmonary vein') && fits()"},
+  {"js":"clickId('sail');tick(4);","check":"nextVessel.textContent==='Left pulmonary vein' && healthy()"}
+]

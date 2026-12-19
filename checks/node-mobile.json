@@ -1,0 +1,15 @@
+[
+  {"js":"window.rect=el=>el.getBoundingClientRect();window.inside=el=>rect(el).width>0 && rect(el).left>=-1 && rect(el).right<=innerWidth+1 && rect(el).top>=-1 && rect(el).bottom<=innerHeight+1;window.fits=()=>panel.scrollWidth<=panel.clientWidth+1 && healthy();window.run=()=>{tick(2);finishFx()};window.b=s=>relayAct.textContent.includes(s);window.act=()=>{relayAct.click();run()};window.contact=()=>{until(()=>!relayAct.disabled);if(b('Approach'))act();until(()=>b('Scan'));act();act();tick(10)};run();[innerWidth,innerHeight,scene.width,scene.height,devicePixelRatio].join('/')","check":"scene.width>=innerWidth && scene.height>=innerHeight && inside(pilotSurface) && inside(quickNode) && inside(cellButton) && healthy()","shot":"mobile-landing"},
+  {"js":"quickNode.click();run()","check":"inside(journeys) && inside(relayDock) && inside(pilotPin) && inside(partnerPin) && inside(relayLens) && fits()","shot":"mobile-node"},
+  {"js":"pilotPin.click();run()","check":"profiles.value==='helper' && inside(proteinList) && inside(proteinFact) && [...proteinPins.children].filter(b=>!b.hidden).length>=3 && fits()","shot":"mobile-cd4"},
+  {"js":"pick('protein','CD28');clickId('plus');run()","check":"proteinName.textContent.includes('CD28') && inside(proteinFact) && fits()","shot":"mobile-marker"},
+  {"js":"clickId('dismiss');run();contact()","check":"inside(pilotPin) && inside(partnerPin) && relaySignal.textContent.includes('CD28') && fits()","shot":"mobile-priming"},
+  {"js":"until(()=>!relayAct.disabled);contact();until(()=>!relayAct.disabled);contact();run()","check":"relaySignal.textContent.includes('CD40') && inside(pilotPin) && inside(partnerPin) && fits()","shot":"mobile-help"},
+  {"js":"until(()=>!relayAct.disabled);contact();until(()=>!relayAct.disabled);contact();tick(7)","check":"pilotPin.textContent.includes('Plasma') && inside(relayDock) && fits()","shot":"mobile-antibodies"},
+  {"js":"tick(25);run();window.reachable=el=>{const r=rect(el);return inside(el) && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};void 0","check":"reachable(memoryPin) && reachable(pilotPin) && reachable(relayRecall) && fits()","shot":"mobile-fates"},
+  {"js":"memoryPin.click();run()","check":"profiles.value==='bmem' && inside(proteinList) && fits()"},
+  {"js":"clickId('dismiss');run();relayRecall.click();run();relayOther.click();run();contact();until(()=>!relayAct.disabled);contact()","check":"pilotPin.textContent.includes('Memory B') && partnerPin.textContent.includes('Central memory T') && reachable(partnerPin) && reachable(pilotPin) && fits()","shot":"mobile-recall"},
+  {"js":"pick('journey','allergy');run()","check":"pilotPin.textContent.includes('Mast') && inside(relayAct) && fits()"},
+  {"js":"clickId('dismiss');run();scenario('tumor','tissue');run()","check":"inside(pilotSurface) && inside(cellButton) && inside(follow) && healthy()"},
+  {"js":"pilotSurface.click();run();pick('protein','CD183');run()","check":"profiles.value==='cd8' && proteinName.textContent.includes('CXCR3') && inside(proteinFact) && fits()","shot":"mobile-cd8"}
+]

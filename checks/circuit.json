@@ -1,0 +1,20 @@
+[
+  {"js":"window.by=id=>document.getElementById(id);window.fits=()=>panel.scrollWidth<=panel.clientWidth+1;window.isAt=s=>goalTitle.textContent===s;void 0","check":"game.classList.contains('sailing') && isAt('Aortic root') && !branches.hidden && healthy()","shot":"aorta"},
+  {"js":"key('KeyB');finishFx()","check":"panel.open && fits() && itinerary.textContent.includes('Internal carotid') && itinerary.textContent.includes('Cerebral venule') && healthy()","shot":"circulation"},
+  {"js":"pick('bed','gut');","check":"itinerary.textContent.includes('Superior mesenteric artery') && courseTitle.textContent==='Intestine'","shot":"plan-gut"},
+  {"js":"window.position=()=>miniMap.querySelector('.here').getAttribute('cx')+','+miniMap.querySelector('.here').getAttribute('cy');window.inlet=position();clickId('dismiss');key('Digit1');tick(2);","check":"destinationName.textContent==='Heart' && branches.firstElementChild.getAttribute('aria-pressed')==='true' && position()===inlet && healthy()","shot":"coronary"},
+  {"js":"key('Digit2');key('KeyF');tick(10);","check":"destinationName.textContent==='Brain' && healthy()","shot":"bifurcation"},
+  {"js":"key('KeyF');tick(3);key('KeyQ');tick(2)","check":"labels.children.length && healthy()","shot":"artery-scan"},
+  {"js":"clickId('god');tick();pick('rate','0');tick();","check":"game.classList.contains('science') && !!document.querySelector('[data-param=flow]') && healthy()","shot":"artery-cutaway"},
+  {"js":"window.flowControl=document.querySelector('[data-param=flow]');flowControl.value='0';flowControl.dispatchEvent(new Event('input',{bubbles:true}));tick(2)","check":"flowValue.textContent.startsWith('0.0 ') && +flowDot.getAttribute('cy')===82 && healthy()"},
+  {"js":"clickId('reset');pick('rate','1');tick(2)","check":"+flowDot.getAttribute('cy')<82 && !flowProfile.hidden && healthy()"},
+  {"js":"clickId('pilot');key('KeyV');tick(2)","check":"healthy()","shot":"artery-first"},
+  {"js":"key('KeyV');key('KeyF');until(()=>isAt('Aortic arch'));tick(4)","check":"!branches.hidden && nextVessel.textContent.includes('carotid') && healthy()","shot":"arch"},
+  {"js":"until(()=>isAt('Cerebral capillaries'));tick(10)","check":"phaseNumber.textContent.includes('Releasing') && healthy()","shot":"capillary"},
+  {"js":"until(()=>flowState.textContent==='At site');finishFx()","check":"isAt('Cerebral venule') && !by('use').hidden && healthy()","shot":"bed"},
+  {"js":"key('KeyE');tick(3)","check":"!game.classList.contains('sailing') && by('location').textContent==='Brain venule' && flowProfile.hidden && healthy()","shot":"local-vessel"},
+  {"js":"approach();key('KeyE');tick(32)","check":"by('location').textContent==='Perivascular space' && !compartments.hidden && healthy()"},
+  {"js":"clickId('routes');pick('from','vein');pick('bed','lung');finishFx()","check":"itinerary.textContent.includes('Internal jugular') && itinerary.textContent.includes('Tricuspid') && itinerary.textContent.includes('Pulmonary valve') && fits()","shot":"return-plan"},
+  {"js":"clickId('sail');tick(3);","check":"isAt('Cortical vein') && cellName.textContent==='Neutrophil' && healthy()","shot":"vein"},
+  {"js":"clickId('locator');clickId('backToSite');tick(3)","check":"by('location').textContent==='Perivascular space' && !game.classList.contains('sailing') && healthy()"}
+]

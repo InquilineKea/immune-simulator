@@ -1,0 +1,22 @@
+[
+  {"js":"window.by=id=>document.getElementById(id);window.reach=s=>until(()=>goalTitle.textContent===s,850);window.act=()=>{clickId('use');tick(2)};window.doFocus=()=>{approach();key('KeyQ');tick();act()};clickId('cellButton');pick('cell','mono');pick('lane','0');tick(3);reach('Left coronary artery');","check":"cellName.textContent==='Monocyte' && nextVessel.textContent==='Left anterior descending artery' && healthy()","shot":"coronary-artery"},
+  {"js":"until(()=>flowState.textContent==='At site');act();finishFx()","check":"panel.open && caseList.children.length===5 && selectedName.textContent.includes('Coxsackievirus') && healthy()","shot":"cardiac-case"},
+  {"js":"clickId('startCase');tick(2);","check":"by('location').textContent==='Postcapillary venule' && cellName.textContent==='Monocyte' && healthy()"},
+  {"js":"approach();act();tick(30);clickId('cellButton');pick('cell','macro');tick(3);","check":"by('location').textContent==='Myocardium' && cellName.textContent==='Macrophage' && healthy()","shot":"cardiac-tissue"},
+  {"js":"doFocus();doFocus();doFocus();approach();act();finishFx()","check":"panel.open && panelTitle.textContent==='Balance restored' && healthy()","shot":"cardiac-report"},
+  {"js":"pick('do','return');pick('bed','brain');finishFx();","check":"itinerary.textContent.includes('Great cardiac vein') && itinerary.textContent.includes('Coronary sinus') && itinerary.textContent.includes('Left common carotid') && healthy()","shot":"coronary-return"},
+  {"js":"clickId('sail');tick(5);","check":"goalTitle.textContent==='Great cardiac vein' && cellName.textContent==='Monocyte' && healthy()"},
+  {"js":"reach('Coronary sinus');tick(6)","check":"nextVessel.textContent==='Right atrium' && healthy()","shot":"coronary-sinus"},
+  {"js":"reach('Right atrium');until(()=>nextLabel.textContent==='Tricuspid valve');tick(2);key('KeyQ');tick(2)","check":"nextVessel.textContent==='Right ventricle' && healthy()","shot":"tricuspid"},
+  {"js":"reach('Right ventricle');tick(8)","check":"nextVessel.textContent==='Pulmonary trunk' && healthy()","shot":"right-ventricle"},
+  {"js":"reach('Pulmonary trunk');pick('lane','1');tick(6);","check":"nextVessel.textContent==='Left pulmonary artery' && phaseNumber.textContent.includes('poor') && healthy()","shot":"pulmonary-trunk"},
+  {"js":"reach('Alveolar capillaries');tick(12)","check":"phaseNumber.textContent.includes('Taking up') && healthy()","shot":"alveolar-exchange"},
+  {"js":"reach('Left pulmonary vein');tick(3)","check":"phaseNumber.textContent.includes('rich') && nextVessel.textContent==='Left atrium' && healthy()","shot":"pulmonary-vein"},
+  {"js":"reach('Left atrium');tick(7)","check":"nextVessel.textContent==='Left ventricle' && healthy()","shot":"mitral"},
+  {"js":"reach('Left ventricle');tick(10)","check":"nextVessel.textContent==='Aortic root' && healthy()","shot":"left-ventricle"},
+  {"js":"reach('Aortic root');key('KeyG');tick(2);","check":"by('telemetry').textContent.includes('Aortic returns 1') && healthy()"},
+  {"js":"key('KeyG');tick();reach('Left common carotid artery');tick(6)","check":"nextVessel.textContent==='Internal carotid artery' && healthy()","shot":"carotid"},
+  {"js":"until(()=>flowState.textContent==='At site');act();finishFx();","check":"panel.open && caseList.children.length>10 && healthy()"},
+  {"js":"pick('case','neural');clickId('startCase');tick(2);approach();act();tick(32);","check":"by('location').textContent==='Perivascular space' && healthy()"},
+  {"js":"approach();act();approach();act();tick(2);","check":"by('location').textContent==='Brain parenchyma' && cellName.textContent==='Microglia' && healthy()"}
+]

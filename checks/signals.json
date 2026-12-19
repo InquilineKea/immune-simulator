@@ -1,0 +1,19 @@
+[
+  {"js":"window.by=id=>document.getElementById(id);window.fits=()=>panel.scrollWidth<=panel.clientWidth+1;scenario('barrier','tissue');tick(15);finishFx()","check":"callRoute.textContent.includes('Macrophage') && callRoute.textContent.includes('CD8') && callStatus.textContent.includes('sensing') && healthy()","shot":"call"},
+  {"js":"key('KeyY');finishFx()","check":"panel.open && panelTitle.textContent==='Immune signals' && callLog.textContent.includes('recruited in blood') && fits() && healthy()","shot":"signals-menu"},
+  {"js":"pick('watch','cxcl10');tick(3)","check":"game.classList.contains('science') && layer.value==='cxcl10' && observedName.textContent==='CD8 T cell' && telemetry.textContent.includes('CXCL10') && healthy()","shot":"chemokine-field"},
+  {"js":"clickId('pilot');tick(13);clickId('callStrip');finishFx()","check":"callLog.textContent.includes('IFN-') && callLog.textContent.includes('adhered') && fits() && healthy()"},
+  {"js":"pick('arrival','cxcl10');tick(4)","check":"observedName.textContent==='CD8 T cell' && telemetry.textContent.includes('Transmigrating') && healthy()","shot":"recruit"},
+  {"js":"window.recruitTag=track.selectedOptions[0].textContent.split(' / ')[0]+' / ';tick(35)","check":"telemetry.textContent.includes('In tissue') && !telemetry.textContent.includes('Reached source') && healthy()"},
+  {"js":"until(()=>telemetry.textContent.includes('Reached source'),80)","check":"track.selectedOptions[0].textContent.startsWith(recruitTag) && healthy()","shot":"recruit-arrival"},
+  {"js":"clickId('pilot');tick(2);clickId('talk');pick('answer','cxcl10');tick(2)","check":"cellName.textContent==='CD8 T cell' && bindingName.textContent==='CXCR3 occupancy' && goalTitle.textContent==='Answer CXCL10' && healthy()","shot":"answering"},
+  {"js":"until(()=>!by('use').hidden);clickId('use');tick(2);clickId('talk');finishFx()","check":"callLog.textContent.includes('You answered CXCL10') && ['recruited in blood','adhered','entered tissue','recruit answered CXCL10'].every(s=>[...callLog.children].some(row=>row.textContent.includes(recruitTag) && row.textContent.includes(s))) && targetName.textContent==='Stress focus' && fits() && healthy()","shot":"reply"},
+  {"js":"pick('send','ccl2');tick(5)","check":"callRoute.textContent.includes('CCL2') && callRoute.textContent.includes('Monocyte') && healthy()"},
+  {"js":"clickId('talk');pick('answer','ccl2');tick(2);until(()=>!by('use').hidden)","check":"cellName.textContent==='Monocyte' && bindingName.textContent==='CCR2 occupancy' && healthy()"},
+  {"js":"clickId('use');tick(3);clickId('talk')","check":"callLog.textContent.includes('You answered CCL2 with a repair cue') && healthy()"},
+  {"js":"clickId('dismiss');clickId('cellButton');pick('cell','macro');tick(4)","check":"cellName.textContent==='Macrophage' && targetName.textContent==='Stress focus' && healthy()"},
+  {"js":"clickId('talk');pick('send','cxcl10');tick(4);finishFx()","check":"callRoute.textContent.startsWith('You') && callRoute.textContent.includes('CXCL10') && healthy()","shot":"send"},
+  {"js":"scenario('neural','pvs');key('KeyY');tick(2)","check":"!panel.open && talk.hidden && callStrip.hidden && healthy()"},
+  {"js":"approach();clickId('use');tick(3);approach();clickId('use');tick(75);clickId('talk');finishFx()","check":"callLog.textContent.includes('entered the PVS') && callRoute.textContent.includes('Microglia') && fits() && healthy()","shot":"glial-network"},
+  {"js":"pick('arrival','cxcl10');tick(3)","check":"telemetry.textContent.includes('In PVS') && healthy()"}
+]

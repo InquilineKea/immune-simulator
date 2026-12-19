@@ -1,0 +1,20 @@
+[
+  {"js":"window.by=id=>document.getElementById(id);window.act=()=>{clickId('use');tick(2)};window.can=s=>by('use').textContent.startsWith(s)&&!by('use').hidden;window.match=()=>{approach();clickId('scan');tick(3);finishFx()};window.attack=()=>{act();tick(16)};clickId('quickPatrol');tick(9);finishFx()","check":"cellName.textContent==='CD8 T cell' && goalTitle.textContent==='Stray tumor cells' && targetName.textContent==='Host cell 1' && callRoute.textContent.includes('CXCL10') && healthy()","shot":"patrol"},
+  {"js":"key('KeyQ');tick(3)","check":"targetName.textContent==='Host cell 1' && healthy()"},
+  {"js":"approach();tick(2)","check":"can('Read MHC') && healthy()"},
+  {"js":"clickId('use');tick(5);finishFx()","check":"can('Engage') && targetName.textContent==='Stray tumor cell' && distance.textContent.includes('match') && healthy()","shot":"tumor-recognition"},
+  {"js":"act();tick(4)","check":"can('Synapse') && by('use').disabled && goalTitle.textContent==='CD8 synapse' && healthy()","shot":"synapse"},
+  {"js":"tick(12);finishFx()","check":"targetName.textContent==='Host cell 2' && caseHint.textContent.includes('1 engaged') && healthy()"},
+  {"js":"match()","check":"can('Spare') && targetName.textContent==='Stressed self' && healthy()","shot":"spare"},
+  {"js":"act();match()","check":"caseHint.textContent.includes('1 spared') && can('Engage') && healthy()"},
+  {"js":"attack();","check":"goalTitle.textContent==='Restore balance' && talk.hidden && callStrip.hidden && healthy()"},
+  {"js":"approach();act();finishFx()","check":"panel.open && panelTitle.textContent==='Balance restored' && panelBody.textContent.includes('2 matching') && healthy()","shot":"patrol-report"},
+  {"js":"panel.querySelector('summary').click()","check":"callLog.textContent.includes('cleared the remnant') && callLog.textContent.includes('spared stressed self') && healthy()"},
+  {"js":"pick('do','infected');tick(2);match()","check":"targetName.textContent==='Infected host cell' && can('Engage') && healthy()","shot":"infected-contact"},
+  {"js":"attack();approach();clickId('talk');finishFx()","check":"panel.querySelector('.risk').textContent.includes('healthy neighbor') && healthy()","shot":"backup-warning"},
+  {"js":"window.reserve=parseInt(by('health').textContent);pick('send','ccl2');tick(2);finishFx()","check":"parseInt(by('health').textContent)<reserve && can('Read MHC') && feedback.textContent.includes('Bystander') && getComputedStyle(feedback).opacity==='1' && healthy()","shot":"bystander-injury"},
+  {"js":"match();act();match();attack();approach();act();finishFx()","check":"panel.open && panelBody.textContent.includes('1 healthy neighbor') && [...panelBody.querySelectorAll('dt')].some(e=>e.textContent==='Bystander events' && e.nextElementSibling.textContent==='1') && healthy()"},
+  {"js":"pick('do','wave');tick(2)","check":"phaseNumber.textContent.includes('Wave 2') && caseHint.textContent.includes('0 / 3 checked') && caseHint.textContent.includes('0 engaged') && healthy()"},
+  {"js":"scenario('tumor','blood');clickId('scan');tick(3);finishFx()","check":"caseHint.textContent.includes('Blood sighting') && cellName.textContent==='CD8 T cell' && healthy()","shot":"tumor-in-blood"},
+  {"js":"approach();act();tick(30);finishFx()","check":"!talk.hidden && cellName.textContent==='CD8 T cell' && goalTitle.textContent==='Stray tumor cells' && healthy()"}
+]

@@ -1,0 +1,15 @@
+[
+  {"js":"scenario('neurocovid','pvs')","check":"healthy()"},
+  {"js":"window.by=id=>document.getElementById(id);window.here=()=>by('location').textContent;window.action=()=>{clickId('use');tick(3);finishFx()};void 0","check":"loading.hidden && here()==='Perivascular space' && cellName.textContent==='PVS macrophage' && !errors.length","shot":"pvs"},
+  {"js":"clickId('cellButton');finishFx()","check":"!!document.querySelector('[data-cell=pvm]') && !document.querySelector('[data-cell=micro]')"},
+  {"js":"clickId('dismiss');tick(2);key('KeyQ');tick(4)","check":"labels.children.length>0 && !errors.length","shot":"pvs-scan"},
+  {"js":"approach();action();tick(8)","check":"targetName.textContent==='Glia limitans' && phaseNumber.textContent==='03 / 05'","shot":"glia"},
+  {"js":"key('KeyF');tick(21)","shot":"endfeet"},
+  {"js":"if(by('use').hidden)tick(30);action();","check":"here()==='Brain parenchyma' && cellName.textContent==='Microglia' && phaseNumber.textContent==='04 / 05' && !errors.length","shot":"neural"},
+  {"js":"key('KeyQ');tick(4)","check":"labels.children.length>0 && !errors.length","shot":"brain-scan"},
+  {"js":"clickId('god');tick(2)","check":"track.textContent.includes('PVS macrophage') && track.textContent.includes('Microglia') && !errors.length","shot":"brain-cutaway"},
+  {"js":"clickId('pilot');tick(2);for(let i=0;i<3;i++){approach();key('KeyQ');action()}","check":"phaseNumber.textContent==='05 / 05'"},
+  {"js":"approach();action()","check":"panel.open && panelTitle.textContent==='Balance restored' && !errors.length && scene.getContext('webgl2').getError()===0","shot":"brain-report"},
+  {"js":"pick('do','browse');finishFx();clickId('dismiss')","check":"panel.open && panelTitle.textContent==='Balance restored'"},
+  {"js":"pick('do','wave');tick(3);","check":"phaseNumber.textContent.includes('Wave 2') && here()==='Brain parenchyma' && !errors.length"}
+]

@@ -1,0 +1,137 @@
+"use strict";
+
+Lumen.markers = (() => {
+  // A small set of illustrated human phenotypes, not an expression matrix.
+  const proteins = {}, cells = {};
+  const gold = "ffd279", aqua = "5bf4e0", rose = "ff87ac", blue = "88caff", lime = "bded79", lilac = "cba5ff";
+  function protein(id, name, form, color, detail, label = id) {
+    proteins[id] = { id, label, name, form, color, detail, cd: id.startsWith("CD") };
+  }
+  protein("CD3", "TCR signaling complex", "cluster", aqua, "The T-cell receptor recognizes antigen. Its associated CD3 chains carry the signal into the T cell. Shown together here.");
+  protein("CD4", "MHC II coreceptor", "chain", gold, "Binds class II MHC alongside the T-cell receptor. The TCR, not CD4 alone, distinguishes the displayed peptide.");
+  protein("CD8", "MHC I coreceptor", "pair", gold, "Helps the T-cell receptor engage class I MHC. A CD8 cell still needs the right peptide to recognize a target.");
+  protein("CD28", "Costimulatory receptor", "pair", rose, "Can receive a second signal from CD80 or CD86 on an antigen-presenting cell during T-cell priming.");
+  protein("CD86", "B7-2", "lobe", rose, "A ligand for CD28 and CTLA-4. In the T zone it supplies costimulation, separate from peptide recognition.");
+  protein("CD80", "B7-1", "lobe", rose, "A costimulatory ligand. Both CD28 and the inhibitory receptor CTLA-4 can bind it.");
+  protein("CD40", "CD40 receptor", "chain", rose, "Receives contact-dependent help from CD154 on an activated T cell. This supports B-cell expansion and differentiation.");
+  protein("CD154", "CD40 ligand", "cluster", rose, "An activated helper can briefly display CD40L to a B cell or macrophage. This ligand is not a secreted antibody.");
+  protein("CD278", "ICOS", "pair", aqua, "An inducible costimulator that helps sustain follicular helper T cells during interactions with B cells.");
+  protein("CD279", "PD-1", "lobe", lime, "An inhibitory receptor often abundant on germinal-center follicular helpers. Its presence alone does not mean the T cell is exhausted.");
+  protein("CD25", "IL-2 receptor alpha", "lobe", rose, "Part of the high-affinity IL-2 receptor. Often abundant on regulatory T cells and also induced on other activated T cells.");
+  protein("CD152", "CTLA-4", "pair", lilac, "Binds CD80 and CD86 and can limit costimulation. Much CTLA-4 is intracellular; only a surface fraction is shown.");
+  protein("CD2", "Adhesion receptor", "lobe", gold, "Can bind CD58 to help stabilize contact between a lymphocyte and another cell.");
+  protein("CD27", "CD70 receptor", "chain", gold, "A costimulatory receptor found on many human memory B cells and T cells. Not all memory cells express it.");
+  protein("CD45", "Leukocyte phosphatase", "chain", blue, "Helps tune signaling thresholds in leukocytes. The amount and isoforms vary with cell state.");
+  protein("CD69", "Activation and retention", "pair", lime, "Can reduce tissue exit by restraining S1P receptor signaling. It can also appear transiently after activation.");
+  protein("CD103", "Integrin alpha E", "integrin", rose, "Pairs with beta 7 to bind epithelial E-cadherin. This is one example of a tissue-resident memory phenotype.");
+  protein("CD161", "KLRB1", "pair", rose, "A lectin-like receptor shared by several lymphocyte populations. It is often prominent on human MAIT cells.");
+  protein("CD183", "CXCR3", "coil", aqua, "A chemokine receptor. In tissue, the cyan CXCL10 trail guides a CXCR3-positive CD8 cell toward its caller.");
+  protein("CD192", "CCR2", "coil", rose, "A chemokine receptor. Here a CCR2-positive monocyte can follow a CCL2 call and send a repair cue.");
+  protein("CD185", "CXCR5", "coil", aqua, "Senses CXCL13. B cells and follicular helpers use this cue to find B-cell follicles.");
+  protein("CD197", "CCR7", "coil", blue, "Responds to CCL19 and CCL21, helping cells find the T-cell zone of a lymph node.");
+  protein("CD62L", "L-selectin", "chain", lime, "Helps circulating lymphocytes tether and roll on high endothelial venules on the way into a node.");
+  protein("CD19", "B-cell coreceptor", "chain", aqua, "Modulates signals from the B-cell receptor. It does not itself confer specificity for the antigen.");
+  protein("CD20", "B-cell membrane protein", "coil", blue, "A membrane protein of many mature B cells, often lost during differentiation toward antibody secretion.");
+  protein("CD79a", "BCR signaling chain", "antibody", gold, "The Y-shaped membrane antibody binds intact antigen. Associated CD79a and CD79b carry its signal. Shown as one BCR complex.");
+  protein("CD21", "Complement receptor 2", "chain", lilac, "Binds complement fragments such as C3d. Helps B cells sense coated antigen and follicular dendritic cells retain it.");
+  protein("CD35", "Complement receptor 1", "chain", lime, "Recognizes C3b or C4b on coated material. Red cells can carry immune complexes without engulfing them.");
+  protein("CD38", "Surface enzyme", "lobe", aqua, "An enzyme that processes NAD. It is often abundant on antibody-secreting cells and is not exclusive to them.");
+  protein("CD138", "Syndecan-1", "brush", gold, "A proteoglycan involved in matrix interactions. A common marker of mature plasma cells, also present on epithelia.");
+  protein("CD56", "NCAM", "chain", aqua, "A neural adhesion protein also used to describe human natural killer subsets. CD56 by itself does not identify an NK cell.");
+  protein("CD16a", "Fc gamma receptor IIIa", "lobe", gold, "Binds the Fc region of IgG on a coated target. Some human NK cells use this route for antibody-dependent cytotoxicity.");
+  protein("CD16b", "Fc gamma receptor IIIb", "lobe", rose, "A membrane-anchored IgG receptor common on human neutrophils. It is distinct from the CD16a on many NK cells.");
+  protein("CD314", "NKG2D", "pair", rose, "Recognizes stress-induced ligands. The balance of activating and inhibitory signals matters, not stress alone.");
+  protein("KIR", "Inhibitory KIR", "chain", blue, "This example recognizes a self class I HLA molecule and inhibits the NK response. Other KIRs have different functions.");
+  protein("CD11b", "Integrin alpha M", "integrin", gold, "Pairs with CD18 to form Mac-1, also called CR3. Supports adhesion and uptake of material tagged with iC3b.");
+  protein("CD11c", "Integrin alpha X", "integrin", aqua, "Pairs with CD18 to form CR4. Contributes to adhesion and recognition of complement-coated material.");
+  protein("CD14", "Pattern-recognition coreceptor", "lobe", gold, "Helps present molecular patterns to signaling partners on myeloid cells. Shown on a classical monocyte.");
+  protein("CD64", "Fc gamma receptor I", "chain", aqua, "Binds the Fc region of IgG. When particles are coated, phagocytes can use this contact to help engulf them.");
+  protein("CD163", "Hemoglobin scavenger", "chain", rose, "Can bind hemoglobin-haptoglobin complexes for uptake. Often prominent on macrophages around brain vessels.");
+  protein("CD206", "Mannose receptor", "brush", aqua, "Binds selected sugar structures and takes up material. The example at the brain border differs from resting microglia.");
+  protein("CD1c", "Lipid presentation", "groove", gold, "Can display lipids to T cells. A marker of many human cDC2 cells, distinct from their peptide-presenting MHC II.");
+  protein("CD141", "Thrombomodulin", "chain", gold, "Also found on endothelium. Relatively high expression helps identify human cDC1 but does not perform cross-presentation.");
+  protein("CD303", "BDCA-2", "lobe", aqua, "A lectin receptor found on human plasmacytoid dendritic cells. Its signaling can modulate interferon release.");
+  protein("CD117", "KIT", "chain", gold, "The receptor for stem cell factor. Important for mast-cell development and survival; not the receptor for IgE.");
+  protein("CD123", "IL-3 receptor alpha", "lobe", blue, "The ligand-binding chain of the IL-3 receptor. Common on basophils and plasmacytoid dendritic cells.");
+  protein("CD125", "IL-5 receptor alpha", "lobe", gold, "Part of the receptor for IL-5, a signal supporting eosinophil development and survival.");
+  protein("CD127", "IL-7 receptor alpha", "lobe", aqua, "A receptor chain used by many lymphocytes for survival signals. Expression varies among innate lymphoid subsets.");
+  protein("CD294", "CRTH2", "coil", rose, "A receptor for prostaglandin D2, a lipid mediator that can attract type 2 responders.");
+  protein("FcERI", "High-affinity IgE receptor", "antibody", lime, "This receptor holds an IgE antibody by its stem. A matching allergen can link several bound antibodies and trigger granule release.", "Fc\u03b5RI");
+  protein("CD31", "PECAM-1", "chain", aqua, "An adhesion molecule at endothelial junctions and on several blood cells. Participates in leukocyte crossing.");
+  protein("CD54", "ICAM-1", "chain", rose, "Binds leukocyte integrins and supports firm adhesion to activated endothelium.");
+  protein("CD144", "VE-cadherin", "chain", gold, "Joins neighboring endothelial cells at adherens junctions. Not the same as a tight junction protein.");
+  protein("CD90", "Thy-1", "lobe", gold, "A membrane-anchored protein involved in cell interactions. Present on some, not all, fibroblasts.");
+  protein("CD44", "Hyaluronan receptor", "brush", rose, "Can bind hyaluronan in extracellular matrix, contributing to cell adhesion and migration.");
+  protein("CD47", "SIRP alpha ligand", "lobe", blue, "Can restrain engulfment by phagocytes. Many normal cells express CD47; it is not a cancer test.");
+  protein("CD235a", "Glycophorin A", "brush", gold, "A heavily glycosylated red-cell membrane protein. Its sugar chains contribute to the charged cell surface.");
+  protein("CD41", "Integrin alpha IIb", "integrin", gold, "Pairs with CD61 on platelets. The activated complex binds fibrinogen and helps platelets aggregate.");
+  protein("CD61", "Integrin beta 3", "integrin", aqua, "The beta partner of CD41 on a platelet. The two chains form one receptor, not two independent binding systems.");
+  protein("CD326", "EpCAM", "lobe", aqua, "An epithelial membrane protein. Display here denotes a representative epithelial phenotype, not every epithelium.");
+  protein("CD34", "Progenitor marker", "brush", rose, "A glycoprotein on many blood-forming progenitors and on some vascular cells. Not a unique stem-cell identifier.");
+  protein("MHC-I", "Class I peptide display", "groove", lime, "Displays intracellular peptides to CD8 T cells. Some class I molecules also supply inhibitory cues to NK cells.", "MHC I");
+  protein("MHC-II", "Class II peptide display", "groove", lilac, "Displays a processed peptide to a CD4 T cell. Recognition of the peptide and costimulation are separate checks.", "MHC II");
+
+  let group = "T cells";
+  function profile(id, markers, name, color, shape, description) {
+    const cell = Lumen.roles[id] || { id, name, color, shape, description };
+    cells[id] = { ...cell, group, markers: markers.split(" ").map(key => proteins[key]) };
+  }
+  profile("helper", "CD4 CD3 CD28 CD197 CD62L");
+  profile("tfh", "CD4 CD3 CD154 CD185 CD278 CD279", "Follicular helper T", "bca4ff", 1, "A primed CD4 helper follows the follicular cue CXCL13 via CXCR5. Contact with B cells supports further specialization.");
+  profile("th1", "CD4 CD3 CD154 CD183", "Type 1 helper T", "94b4ff", 1, "A primed helper can signal to a macrophage by contact and interferon gamma.");
+  profile("th2", "CD4 CD3 CD294 CD154", "Type 2 helper T", "ffbe82", 1, "Can supply IL-4, IL-5 and IL-13 in type 2 responses.");
+  profile("cd8", "CD8 CD3 CD183 CD45");
+  profile("treg", "CD4 CD3 CD25 CD152");
+  profile("trm", "CD69 CD3 CD103 CD8");
+  profile("tmem", "CD4 CD3 CD197 CD27", "Central memory T", "91eafe", 1, "An antigen-experienced CD4 cell that can revisit lymphoid organs.");
+  profile("gamma", "CD3 CD2 CD45");
+  profile("mait", "CD161 CD3 CD8 CD45");
+  profile("thymocyte", "CD4 CD8 CD3 CD45", "Double-positive thymocyte", "d3c1ff", 1, "A developing T cell displaying both coreceptors before selection.");
+  group = "B cells and antibody secretion";
+  profile("bcell", "CD19 CD20 CD79a CD40 MHC-II CD21 CD185");
+  profile("bmem", "CD27 CD19 CD79a CD40 MHC-II", "Memory B cell", "c3f486", 1, "A resting descendant of an antigen-experienced B cell. Not a continuously secreting plasma cell.");
+  profile("plasma", "CD138 CD38 CD27", "Plasma cell", "ffcf79", 0, "A specialized B-cell descendant that secretes antibodies. The surface is different from that of its precursor.");
+  group = "Innate lymphocytes";
+  profile("nk", "CD56 CD16a CD314 KIR");
+  profile("ilc1", "CD127 CD161 CD45");
+  profile("ilc2", "CD294 CD127 CD161");
+  profile("ilc3", "CD117 CD127 CD161");
+  group = "Granule-bearing cells";
+  profile("neutrophil", "CD11b CD16b CD45 CD35");
+  profile("eos", "CD125 CD294 CD11b CD45");
+  profile("mast", "CD117 FcERI CD45");
+  profile("baso", "CD123 FcERI CD294");
+  group = "Phagocytes and dendritic cells";
+  profile("mono", "CD14 CD192 CD11b CD64");
+  profile("macro", "CD11b CD64 CD40 MHC-II");
+  profile("micro", "CD11b CD45");
+  profile("pvm", "CD163 CD206 CD11b CD45");
+  profile("dc1", "CD141 CD11c CD86 MHC-I MHC-II CD80");
+  profile("dc2", "CD1c CD11c CD86 MHC-II");
+  profile("quiet", "CD1c CD11c MHC-II", "Resting DC example", "d68dc8", 2, "Presents the peptide but lacks sufficient costimulation in the T-zone demonstration.");
+  profile("pdc", "CD303 CD123 MHC-II");
+  group = "Blood and vessel wall";
+  profile("red", "CD235a CD35 CD47", "Erythrocyte", "ff726a", 1, "A biconcave red blood cell. Unlike a leukocyte, a mature human erythrocyte lacks CD45.");
+  profile("platelet", "CD41 CD61 CD31", "Platelet", "ffcfa1", 0, "A small disc-shaped fragment of a megakaryocyte, not a whole nucleated cell.");
+  profile("progenitor", "CD34 CD117 CD45", "Blood progenitor", "c5b2eb", 1, "A marrow precursor. The CD34-positive population includes many stages of blood-cell development.");
+  profile("endo", "CD31 CD54 CD144");
+  profile("pericyte", "CD90 CD44", "Pericyte", "f4a770", 3, "An example of a vessel-supporting mural cell. Position and morphology matter; these markers overlap with stromal cells.");
+  group = "Lymphoid stroma and tissue";
+  profile("fdc", "CD21 CD35 CD54", "Follicular dendritic cell", "ffd382", 2, "A stromal cell that holds intact coated antigen for B cells. It is not a conventional dendritic cell.");
+  profile("frc", "CD44 CD54", "Reticular cell", "70d8bd", 2, "A stromal cell that builds the T-zone scaffold and supplies guidance cues.");
+  profile("tec", "CD326 CD54 MHC-II", "Thymic epithelial cell", "feb487", 2, "Cortical and medullary epithelial cells have distinct roles in thymic selection.");
+  profile("fibro", "CD90 CD44");
+  profile("neuron", "CD56 CD90", "Neuron", "dd9bb6", 2, "Neural and immune cells can share surface proteins. NCAM is one example.");
+  profile("astro", "CD44 CD56", "Astrocyte", "60ebd0", 2, "A CD44-positive example of a glial cell. Endfeet surround the brain vascular unit.");
+  profile("cilia", "CD326 CD44", "Ciliated epithelial cell", "88dacb", 0, "Cilia move material along the airway surface.");
+  profile("host", "CD47 CD44 MHC-I", "Tissue cell", "eeac89", 0, "In a patrol, healthy and altered cells share this panel. A CD list cannot tell you the peptide match.");
+  profile("tumor", "CD47 CD44 MHC-I", "Tumor cell example", "fa88a3", 0, "A possible surface shared with healthy cells. There is no universal tumor CD profile.");
+
+  function strip(type, count = 3, featured = []) {
+    const panel = cells[type].markers;
+    const first = panel.filter(m => featured.includes(m.id));
+    return [...new Set([...first, ...panel])].slice(0, count).map(m =>
+      `<span style="--protein:#${m.color}">${m.label}</span>`).join("");
+  }
+  return { cells, proteins, strip };
+})();

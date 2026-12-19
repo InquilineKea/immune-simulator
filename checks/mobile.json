@@ -1,0 +1,10 @@
+[
+  {"js":"scenario('neurocovid','pvs')","check":"healthy()"},
+  {"check":"getComputedStyle(stick).display==='flex' && getComputedStyle(vertical).display==='flex'","shot":"mobile"},
+  {"js":"clickId('god');tick(2);","check":"!errors.length","shot":"mobile-god"},
+  {"js":"clickId('pilot');tick();approach();","check":"!document.getElementById('use').hidden && !errors.length","shot":"mobile-survey"},
+  {"js":"clickId('use');tick(12);approach();clickId('use');tick(3);finishFx()","check":"cellName.textContent==='Microglia' && !errors.length","shot":"mobile-brain"},
+  {"js":"window.fits=()=>panel.scrollWidth<=panel.clientWidth+1;clickId('browse');finishFx();pick('case','covid')","check":"panel.open && fits() && sceneName.textContent==='Alveolar tissue' && !errors.length","shot":"mobile-library"},
+  {"js":"clickId('startCase');tick(3);","check":"!panel.open && document.getElementById('location').textContent==='Alveolar tissue' && !errors.length","shot":"mobile-lung"},
+  {"js":"scenario('barrier','blood');approach();","check":"!document.getElementById('use').hidden && !errors.length && scene.getContext('webgl2').getError()===0","shot":"mobile-adhesion"}
+]
