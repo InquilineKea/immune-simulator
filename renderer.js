@@ -300,6 +300,22 @@
         }
       }
     }
+    // Pericytes sheath the peripheral venule on its abluminal side. Migrating
+    // leukocytes preferentially squeeze through gaps in this sheath, so the
+    // extravasation junction sits in one of those gaps.
+    mural(w, cam, god) {
+      for (let i = 0; i < 13; i++) {
+        const z = gate.z - 32 + i * 5.1, a = 0.7 + i * 2.1;
+        const da = Math.atan2(Math.sin(a - gate.angle), Math.cos(a - gate.angle));
+        if (Math.abs(da) < 0.62 && Math.abs(z - gate.z) < 12) continue;
+        const pos = vessel.wall(a, z, -1.7);
+        if (dot(sub(pos, cam.eye), cam.forward) < -4) continue;
+        this.specimen("pericyte", pos, 2.5, [0.4, 0.2 * i, a], i * 0.7, 0.02);
+        this.landmarks.push({ pos, name: "Pericyte", color: "ffad55", radius: 2.2, profile: "pericyte" });
+      }
+      const gapPos = vessel.wall(gate.angle + 0.28, gate.z + 7, -2);
+      this.landmarks.push({ pos: gapPos, name: "Pericyte gap", color: "ffd9a0", radius: 2.4 });
+    }
     landscape(w, cam, god, obscures) {
       const site = w.site;
       if (!this.layouts.has(site)) this.layouts.set(site, Lumen.anatomy.place(site));
@@ -341,6 +357,7 @@
         this.point(p, 1.4 + 1.7 * pulse, "99fff5", 0.26 + 0.38 * pulse);
       }
       if (w.neural) this.perivascular(w, cam, god);
+      else this.mural(w, cam, god);
       if (god || (!w.neural && dist(cam.eye, gate.pos) < 70) || w.phase || (w.crossing && !w.neural)) {
         // The lifted chase camera can enter an ellipsoid in the outer tissue shell.
         // Clear just the two sightlines, without moving either cell or opening a barrier.

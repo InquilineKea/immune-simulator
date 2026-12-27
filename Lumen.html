@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#130f1b">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fD3Ya57LXM5Pf0KwPVbpanvmjkq861837RcAcMBXO8k='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KtaFzD2X+18w+ewINXjmxTd2ECZIHdZw8XHo+QGfolc='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>Lumen &middot; Immune Ecology</title>
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NCA0NCIgZmlsbD0ibm9uZSI+CiAgPGcgc3Ryb2tlPSIjOTBmOGUzIiBzdHJva2Utd2lkdGg9IjEuOCI+CiAgICA8cGF0aCBkPSJNMTguNSAzLjVDMjggMSAzOSA4LjMgNDAgMTguN1MzNSAzNy4zIDI1LjMgNDAgNi4yIDM2IDMuOCAyNiA4LjMgNiAxOC41IDMuNVoiLz4KICAgIDxwYXRoIGQ9Ik04IDE2QzEyIDggMjEgOSAyNCAxM3MtLjUgMTAgNS41IDEzLjZjNSAzIDQgOS42LTMgMTIuOE0zNyAzMGMyLTcuNC02LjYtNi03LjgtMTMuMkMyOCA5IDI0IDUuNiAxOC44IDRNNyAyMmMxIDUuNSA4IDEwLjUgMTUgMTAuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8Y2lyY2xlIGN4PSIxNi4yIiBjeT0iMjAuNSIgcj0iNC41IiBmaWxsPSIjOTBmOGUzIi8+CiAgPC9nPgo8L3N2Zz4K" type="image/svg+xml">
   <style>:root {
@@ -968,10 +968,15 @@ dialog.encounter[open] {
 #journeys {
   position: absolute; top: calc(var(--top) + 6px); left: 52%; transform: translateX(-50%);
   display: flex; padding: 4px; background: #05172496; border-radius: 25px; z-index: 2; gap: 2px;
+  max-width: calc(100vw - 340px); overflow-x: auto; scrollbar-width: none;
 }
+#journeys::-webkit-scrollbar { display: none; }
 #journeys button {
   white-space: nowrap; border: 1px solid transparent; border-radius: 20px;
-  padding: 9px 14px; font-size: 13px; color: #cedde6; font-weight: 500;
+  padding: 8px 11px; font-size: 12.5px; color: #cedde6; font-weight: 500; flex: none;
+}
+@media (max-width: 720px) {
+  #journeys { max-width: calc(100vw - 24px); left: 12px; transform: none; }
 }
 #journeys [aria-pressed=true] { border-color: #95ffe044; color: var(--mint); background: #75eac51c; }
 .relayTools {
@@ -2812,6 +2817,9 @@ Lumen.markers = (() => {
   protein("CD154", "CD40 ligand", "cluster", rose, "An activated helper can briefly display CD40L to a B cell or macrophage. This ligand is not a secreted antibody.");
   protein("CD278", "ICOS", "pair", aqua, "An inducible costimulator that helps sustain follicular helper T cells during interactions with B cells.");
   protein("CD279", "PD-1", "lobe", lime, "An inhibitory receptor often abundant on germinal-center follicular helpers. Its presence alone does not mean the T cell is exhausted.");
+  protein("CD274", "PD-L1", "lobe", lilac, "A ligand that engages PD-1. Some tumors and some healthy cells display it; it restrains nearby T-cell attack but is not itself a cancer test.");
+  protein("CD366", "TIM-3", "chain", lilac, "A receptor associated with sustained stimulation. Together with other cues it can mark an exhausted state; alone it does not prove one.");
+  protein("CD169", "Sialoadhesin", "brush", gold, "Siglec-1. Binds sialylated material. Helps subcapsular sinus macrophages capture lymph-borne material for neighboring B cells.");
   protein("CD25", "IL-2 receptor alpha", "lobe", rose, "Part of the high-affinity IL-2 receptor. Often abundant on regulatory T cells and also induced on other activated T cells.");
   protein("CD152", "CTLA-4", "pair", lilac, "Binds CD80 and CD86 and can limit costimulation. Much CTLA-4 is intracellular; only a surface fraction is shown.");
   protein("CD2", "Adhesion receptor", "lobe", gold, "Can bind CD58 to help stabilize contact between a lymphocyte and another cell.");
@@ -2875,7 +2883,8 @@ Lumen.markers = (() => {
   profile("tfh", "CD4 CD3 CD154 CD185 CD278 CD279", "Follicular helper T", "bca4ff", 1, "A primed CD4 helper follows the follicular cue CXCL13 via CXCR5. Contact with B cells supports further specialization.");
   profile("th1", "CD4 CD3 CD154 CD183", "Type 1 helper T", "94b4ff", 1, "A primed helper can signal to a macrophage by contact and interferon gamma.");
   profile("th2", "CD4 CD3 CD294 CD154", "Type 2 helper T", "ffbe82", 1, "Can supply IL-4, IL-5 and IL-13 in type 2 responses.");
-  profile("cd8", "CD8 CD3 CD183 CD45");
+  profile("cd8", "CD8 CD3 CD183 CD28 CD279 CD45");
+  profile("cd8ex", "CD8 CD3 CD279 CD366 CD45", "Exhausted CD8 example", "7d95c9", 1, "Sustained stimulation can leave a CD8 cell with inhibitory receptors such as PD-1 and TIM-3. This is a state, not a separate lineage.");
   profile("treg", "CD4 CD3 CD25 CD152");
   profile("trm", "CD69 CD3 CD103 CD8");
   profile("tmem", "CD4 CD3 CD197 CD27", "Central memory T", "91eafe", 1, "An antigen-experienced CD4 cell that can revisit lymphoid organs.");
@@ -2899,6 +2908,7 @@ Lumen.markers = (() => {
   group = "Phagocytes and dendritic cells";
   profile("mono", "CD14 CD192 CD11b CD64");
   profile("macro", "CD11b CD64 CD40 MHC-II");
+  profile("ssm", "CD169 CD11b CD206 CD45", "Subcapsular sinus macrophage", "e8c169", 3, "A macrophage anchored beneath the lymph-node capsule. It captures lymph-borne material and can pass intact antigen toward follicular B cells.");
   profile("micro", "CD11b CD45");
   profile("pvm", "CD163 CD206 CD11b CD45");
   profile("dc1", "CD141 CD11c CD86 MHC-I MHC-II CD80");
@@ -2910,6 +2920,8 @@ Lumen.markers = (() => {
   profile("platelet", "CD41 CD61 CD31", "Platelet", "ffcfa1", 0, "A small disc-shaped fragment of a megakaryocyte, not a whole nucleated cell.");
   profile("progenitor", "CD34 CD117 CD45", "Blood progenitor", "c5b2eb", 1, "A marrow precursor. The CD34-positive population includes many stages of blood-cell development.");
   profile("endo", "CD31 CD54 CD144");
+  profile("hev", "CD31 CD54 CD34", "HEV endothelial cell", "f2a0b6", 3, "A plump endothelial cell of a high endothelial venule. Its CD34 can carry addressin sugars that L-selectin recognizes.");
+  profile("lymph", "CD144 CD31", "Lymphatic endothelial cell", "9fd8b9", 3, "A lymphatic vessel lining cell. Lymphatic endothelium has loose overlapping junctions that admit interstitial fluid, particles and migrating cells.");
   profile("pericyte", "CD90 CD44", "Pericyte", "f4a770", 3, "An example of a vessel-supporting mural cell. Position and morphology matter; these markers overlap with stromal cells.");
   group = "Lymphoid stroma and tissue";
   profile("fdc", "CD21 CD35 CD54", "Follicular dendritic cell", "ffd382", 2, "A stromal cell that holds intact coated antigen for B cells. It is not a conventional dendritic cell.");
@@ -2918,9 +2930,10 @@ Lumen.markers = (() => {
   profile("fibro", "CD90 CD44");
   profile("neuron", "CD56 CD90", "Neuron", "dd9bb6", 2, "Neural and immune cells can share surface proteins. NCAM is one example.");
   profile("astro", "CD44 CD56", "Astrocyte", "60ebd0", 2, "A CD44-positive example of a glial cell. Endfeet surround the brain vascular unit.");
-  profile("cilia", "CD326 CD44", "Ciliated epithelial cell", "88dacb", 0, "Cilia move material along the airway surface.");
+  profile("cilia", "CD326 CD44 MHC-I", "Ciliated epithelial cell", "88dacb", 0, "Cilia move material along the airway surface. Like other nucleated cells they display peptides on class I MHC; interferon can increase this display.");
   profile("host", "CD47 CD44 MHC-I", "Tissue cell", "eeac89", 0, "In a patrol, healthy and altered cells share this panel. A CD list cannot tell you the peptide match.");
   profile("tumor", "CD47 CD44 MHC-I", "Tumor cell example", "fa88a3", 0, "A possible surface shared with healthy cells. There is no universal tumor CD profile.");
+  profile("pdltumor", "CD47 CD44 MHC-I CD274", "Checkpoint-positive tumor example", "f2709d", 0, "A tumor example that also displays PD-L1. Some healthy cells express PD-L1 too; it is an evasion clue in context, not a diagnosis.");
 
   function strip(type, count = 3, featured = []) {
     const panel = cells[type].markers;
@@ -3071,6 +3084,113 @@ Lumen.relays = (() => {
           "This other clone responds strongly to self. Watch one possible outcome of negative selection.",
           "Strong self recognition", "This self-reactive clone undergoes deletion. Some other developing cells instead become regulatory T cells.", [recognition])
       ]
+    },
+    arrival: {
+      name: "Node entry", place: "Lymph node", fog: "103848",
+      cast: {
+        naiveT: actor("helper", [-24, 4, 10], { name: "Naive helper T cell" }),
+        hev: actor("hev", [-27, 5, 2], { name: "HEV endothelial cell" }),
+        ssm: actor("ssm", [18, 8, 6], { name: "Sinus macrophage" }),
+        drop: actor("cargo", [14, 6, 12], { cargo: "amber", name: "Lymph-borne antigen" }),
+        b: actor("bcell", [24, -2, -8], { bcr: "amber", name: "Matching B cell" }),
+        otherB: actor("bcell", [30, -4, -2], { bcr: "blue", name: "Nonmatching B cell" })
+      },
+      steps: [
+        step("High endothelial venule", "naiveT", "hev", "Exit vessel", "Roll, adhere, squeeze out",
+          "Naive lymphocytes enter the node from blood through high endothelial venules. L-selectin meets addressin-bearing CD34 on the plump endothelium.",
+          "CD62L / addressin-CD34   +   integrin adhesion",
+          "The helper squeezes between endothelial cells into the T zone. CCR7 ligands then guide it deeper.",
+          [["CD62L", "CD34"]]),
+        step("Subcapsular sinus", "ssm", "drop", "Capture", "Filter the incoming lymph",
+          "Afferent lymph delivers fluid and material beneath the capsule. Sinus macrophages capture much of it before it reaches the follicles.",
+          "CD169 / sialylated material",
+          "The macrophage holds captured material at the sinus floor instead of digesting everything at once."),
+        step("Sinus floor", "ssm", "b otherB", "Hand off", "Pass intact antigen to a B cell",
+          "Follicular B cells sample intact antigen held at the sinus. At this step the antigen is still whole. Compare what a helper T cell reads.",
+          "Intact antigen / BCR",
+          "The B cell carries the same intact antigen seen in the helper journey. Open that encounter to compare the two recognition tokens.")
+      ]
+    },
+    wound: {
+      name: "Wound repair", place: "Injured stroma", fog: "173b3b",
+      cast: {
+        neut: actor("neutrophil", [-8, 0, 12], { name: "First neutrophil" }),
+        debris: actor("cargo", [0, 2, -6], { complement: true, name: "Cell debris" }),
+        mono: actor("mono", [-16, -3, 0]),
+        debris2: actor("cargo", [6, 1, -24], { complement: true, name: "Damaged matrix remnant" }),
+        fibro: actor("fibro", [14, 2, -40]),
+        reg: actor("treg", [-4, 2, -58])
+      },
+      steps: [
+        step("Acute phase", "neut", "debris", "Engulf", "Clear fast, then retire",
+          "Neutrophils arrive first and work fast. Speed has a cost: these cells are short-lived.",
+          "CR3 / iC3b   +   granule enzymes",
+          "The debris is inside the neutrophil. Its work done, this neutrophil undergoes apoptosis, a planned retirement that limits collateral injury. A monocyte follows the chemical trail."),
+        step("Monocyte arrival", "mono", "debris2", "Scavenge", "From blood cell to tissue cell",
+          "This monocyte entered the tissue along a CCL2 trail. Scavenging continues, but watch what happens to the cell itself.",
+          "CCL2 trail / adhesion   +   uptake",
+          "The monocyte matures into a tissue macrophage. Compare its surface before and after in the membrane view: the lineage is continuous, the program has changed."),
+        step("Repair signal", "mono", "fibro", "Signal repair", "Ask the matrix builder",
+          "Macrophages do more than eat. Contact and cytokine cues can ask fibroblasts to rebuild matrix.",
+          "Repair cue / fibroblast program",
+          "The fibroblast deposits new matrix strands. The same program in excess becomes fibrosis. Repair is a dose, not a switch."),
+        step("Resolution", "reg", "mono", "Resolve", "Dial the response down",
+          "A regulatory T cell restrains the macrophage program and favors resolution over further recruitment.",
+          "IL-10 / restraint",
+          "Recruitment falls and repair completes the scene. Inflammation protected this tissue only because it also stopped.")
+      ]
+    },
+    virus: {
+      name: "Interferon relay", place: "Infected airway", fog: "2c3442",
+      cast: {
+        pdc: actor("pdc", [-10, 2, 12]),
+        infected: actor("cilia", [0, 1, -4], { stress: true, peptide: "amber", name: "Infected epithelial cell" }),
+        dc1: actor("dc1", [-16, -2, -6]),
+        naive: actor("cd8", [8, -1, -20], { tcr: "amber", name: "Naive CD8 T cell" }),
+        second: actor("cilia", [6, 3, -44], { stress: true, peptide: "amber", name: "Second infected cell" }),
+        healthy: actor("cilia", [14, 0, -38], { name: "Uninfected neighbor" })
+      },
+      steps: [
+        step("Sentinel", "pdc", "infected", "Sense", "Detect the viral pattern",
+          "A plasmacytoid dendritic cell samples material near the infected cell. It recognizes a viral pattern without becoming infected itself.",
+          "Type I interferon release",
+          "Interferon diffuses outward. It does not kill directly. It warns neighbors and supports antiviral programs in surrounding cells."),
+        step("Acquisition", "dc1", "infected", "Acquire", "Collect material from the dying cell",
+          "A cDC1 can take up material from infected cells. It does not need to be infected itself.",
+          "Uptake of dying-cell material",
+          "The dendritic cell now carries a viral peptide. It migrates toward the T zone to find a matching naive CD8 cell."),
+        step("T zone", "dc1", "naive", "Cross-prime", "Prime a naive killer",
+          "The cDC1 displays the acquired peptide on its own MHC I, the cross-presentation pathway. A matching naive CD8 still needs costimulation.",
+          "TCR + CD8 / MHC I peptide   &   CD28 / CD86",
+          "The CD8 cell is armed. It leaves the node and follows chemokine trails back toward infected tissue.",
+          [["MHC-I", "CD3"], ["CD86", "CD28"]]),
+        step("Effector return", "naive", "second healthy", "Engage", "Kill the infected cell, spare the neighbor",
+          "Back in tissue, the armed CD8 reads peptides on MHC I. The infected cell displays the viral peptide. Its neighbor does not.",
+          "TCR / MHC I peptide   +   granule release",
+          "The infected cell dies at the synapse and a phagocyte will clear it. Interferon warned the tissue. The killer finished the specific work.",
+          [["CD3", "MHC-I"]])
+      ]
+    },
+    checkpoint: {
+      name: "Tumor checkpoint", place: "Tumor margin", fog: "302641",
+      cast: {
+        cd8: actor("cd8", [-8, 0, 10], { primed: true, tcr: "amber", name: "Effector CD8 T cell" }),
+        tumorA: actor("pdltumor", [0, 2, -8], { peptide: "amber", name: "PD-L1-positive tumor cell" }),
+        drug: actor("cargo", [-14, -2, -4], { hidden: true, drug: true, name: "Checkpoint-blocking antibody" }),
+        neighbor: actor("host", [12, -1, -26], { name: "Healthy stromal cell" })
+      },
+      steps: [
+        step("Recognition", "cd8", "tumorA", "Engage", "The attack stalls",
+          "The peptide matches. Scan closely: this tumor also displays PD-L1, which engages PD-1 on the attacking T cell.",
+          "TCR / MHC I   &   PD-L1 / PD-1 brake",
+          "The synapse forms but PD-1 signaling blunts granule release. The tumor survives. Sustained exposure pushes the T cell toward exhaustion.",
+          [["CD3", "MHC-I"], ["CD279", "CD274"]]),
+        step("Blockade", "cd8", "tumorA neighbor", "Engage again", "Release the brake",
+          "A blocking antibody now occupies PD-1. Repeat the same contact with the brake held. This is the principle behind checkpoint inhibitor therapy, simplified.",
+          "TCR / MHC I   +   PD-1 blocked",
+          "With the brake blocked, granule release completes and the tumor cell dies. Real checkpoint therapy varies greatly between patients and tumors. This shows the mechanism, not the success rate.",
+          [["CD3", "MHC-I"]])
+      ]
     }
   };
 
@@ -3086,7 +3206,7 @@ Lumen.relays = (() => {
 
   function radius(type) {
     if (type === "cargo") return 1.9;
-    if (type === "host" || type === "macro" || type === "mast") return 3.85;
+    if (type === "host" || type === "macro" || type === "mast" || type === "pdltumor" || type === "tumor" || type === "cilia") return 3.85;
     return cells[type].shape === 2 ? 2.75 : 3.1;
   }
   function carries(a, id) { return cells[a.type]?.markers.some(m => m.id === id); }
@@ -3153,6 +3273,16 @@ Lumen.relays = (() => {
         if (!this.index && m.peptide !== t.tcr) return "The helper does not recognize this peptide.";
         if (this.index === 1 && !m.activated) return "The macrophage has not received help.";
       }
+      if (this.id === "arrival") {
+        if (this.index === 2 && this.actors.ssm.cargo !== a.bcr) {
+          return "This B cell's receptor does not bind the captured antigen. Try the other B cell.";
+        }
+      }
+      if (this.id === "virus" && this.index === 3) {
+        if (!this.actors.naive.primed) return "This CD8 cell has not been cross-primed.";
+        if (!a.peptide) return "No viral peptide on this neighbor's MHC I. Spare it.";
+      }
+      if (this.id === "checkpoint" && !a.peptide) return "No tumor peptide here. This healthy cell must be spared.";
       return "";
     }
     get reading() {
@@ -3169,6 +3299,27 @@ Lumen.relays = (() => {
       ][this.index];
       if (this.id === "thymus") return this.pilot.strong ? "Strong self recognition. This clone will not exit." :
         this.index ? "No strong reaction to this self peptide." : "Weak but useful recognition of class II MHC.";
+      if (this.id === "arrival") return [
+        "L-selectin meets addressin-bearing CD34. Rolling can become adhesion.",
+        "Lymph-borne material is within reach of CD169. Capture it at the sinus.",
+        "The captured antigen is intact and this receptor fits it. Hand it over."
+      ][this.index];
+      if (this.id === "wound") return [
+        "Complement-tagged debris is in reach. Engulf it.",
+        "The monocyte has followed the trail. Continue scavenging.",
+        "The matured macrophage can signal the fibroblast to rebuild.",
+        "The regulatory cell can restrain the macrophage program."
+      ][this.index];
+      if (this.id === "virus") return [
+        "A viral pattern is present here. Sound the interferon warning.",
+        "Material from the infected cell can be acquired for cross-presentation.",
+        "The peptide sits on the dendritic cell's MHC I. CD86 offers costimulation.",
+        "Viral peptide shows on this target's MHC I. This is a legitimate target."
+      ][this.index];
+      if (this.id === "checkpoint") return [
+        "Peptide matches, but PD-L1 is displayed here. The brake will engage.",
+        "PD-1 is occupied by the blocking antibody. The brake is held."
+      ][this.index];
       return this.step.signal;
     }
     nextPartner() {
@@ -3230,6 +3381,32 @@ Lumen.relays = (() => {
         if (!this.index) this.pilot.type = "helper";
         if (this.pilot.strong) this.pilot.hidden = true;
       } else if (this.id === "allergy") this.pilot.released = true;
+      else if (this.id === "arrival") {
+        const { naiveT, ssm, b } = this.actors;
+        if (!this.index) naiveT.destination = [-6, 1, -14];
+        else if (this.index === 1) { ssm.cargo = this.target.cargo; this.target.hidden = true; }
+        else { b.antigen = ssm.cargo; b.destination = [27, 0, -30]; }
+      } else if (this.id === "wound") {
+        const { neut, mono, fibro } = this.actors;
+        if (!this.index) { this.target.hidden = true; neut.hidden = true; }
+        else if (this.index === 1) { this.target.hidden = true; mono.type = "macro"; mono.destination = [10, 1, -34]; }
+        else if (this.index === 2) fibro.matrix = true;
+        else mono.restrained = true;
+      } else if (this.id === "virus") {
+        const { dc1, naive } = this.actors;
+        if (!this.index) this.target.ifn = true;
+        else if (this.index === 1) { dc1.peptide = "amber"; dc1.destination = [4, 0, -18]; }
+        else if (this.index === 2) {
+          Object.assign(naive, { primed: true, name: "Effector CD8 T cell", destination: [7, 1, -40] });
+        }
+        else this.target.hidden = true;
+      } else if (this.id === "checkpoint") {
+        const { cd8, drug } = this.actors;
+        if (!this.index) {
+          Object.assign(cd8, { type: "cd8ex", name: "Exhausted CD8 T cell" });
+          drug.hidden = false;
+        } else this.target.hidden = true;
+      }
       this.history.push({ time: this.time, pilot: this.step.pilot, partner: this.target.key, result: this.step.result });
       this.progress = this.choice = this.scan = 0;
       this.read = this.follow = false;
@@ -5361,6 +5538,22 @@ void main() {
         }
       }
     }
+    // Pericytes sheath the peripheral venule on its abluminal side. Migrating
+    // leukocytes preferentially squeeze through gaps in this sheath, so the
+    // extravasation junction sits in one of those gaps.
+    mural(w, cam, god) {
+      for (let i = 0; i < 13; i++) {
+        const z = gate.z - 32 + i * 5.1, a = 0.7 + i * 2.1;
+        const da = Math.atan2(Math.sin(a - gate.angle), Math.cos(a - gate.angle));
+        if (Math.abs(da) < 0.62 && Math.abs(z - gate.z) < 12) continue;
+        const pos = vessel.wall(a, z, -1.7);
+        if (dot(sub(pos, cam.eye), cam.forward) < -4) continue;
+        this.specimen("pericyte", pos, 2.5, [0.4, 0.2 * i, a], i * 0.7, 0.02);
+        this.landmarks.push({ pos, name: "Pericyte", color: "ffad55", radius: 2.2, profile: "pericyte" });
+      }
+      const gapPos = vessel.wall(gate.angle + 0.28, gate.z + 7, -2);
+      this.landmarks.push({ pos: gapPos, name: "Pericyte gap", color: "ffd9a0", radius: 2.4 });
+    }
     landscape(w, cam, god, obscures) {
       const site = w.site;
       if (!this.layouts.has(site)) this.layouts.set(site, Lumen.anatomy.place(site));
@@ -5402,6 +5595,7 @@ void main() {
         this.point(p, 1.4 + 1.7 * pulse, "99fff5", 0.26 + 0.38 * pulse);
       }
       if (w.neural) this.perivascular(w, cam, god);
+      else this.mural(w, cam, god);
       if (god || (!w.neural && dist(cam.eye, gate.pos) < 70) || w.phase || (w.crossing && !w.neural)) {
         // The lifted chase camera can enter an ellipsoid in the outer tissue shell.
         // Clear just the two sightlines, without moving either cell or opening a barrier.
@@ -5768,7 +5962,11 @@ Lumen.relayArt = (() => {
     cleanup: ["neutrophil", "mono", "macro", "th1", "treg", "trm", "fibro", "gamma"],
     nk: ["cd8", "nk", "pdc", "host", "trm", "host", "macro", "dc1"],
     allergy: ["ilc2", "eos", "mast", "baso", "th2", "mait", "host"],
-    thymus: ["thymocyte", "tec", "thymocyte", "dc1", "helper", "cd8", "progenitor", "treg"]
+    thymus: ["thymocyte", "tec", "thymocyte", "dc1", "helper", "cd8", "progenitor", "treg"],
+    arrival: ["helper", "ssm", "bcell", "frc", "tmem", "helper", "dc2", "bmem", "cd8", "treg"],
+    wound: ["neutrophil", "mono", "macro", "fibro", "treg", "host", "gamma", "trm", "platelet"],
+    virus: ["cilia", "pdc", "dc1", "cd8", "nk", "macro", "host", "mait", "ilc1"],
+    checkpoint: ["host", "tumor", "cd8", "treg", "macro", "nk", "fibro", "trm", "pdltumor"]
   };
   function plane(n) {
     const x = unit(cross(n, Math.abs(n[1]) > 0.93 ? zAxis : yAxis)), y = cross(n, x);
@@ -5804,10 +6002,11 @@ Lumen.relayArt = (() => {
   }
   function landscape(id) {
     const rand = random(4310), bodies = [], dust = [], types = casts[id];
+    const node = id === "helper" || id === "arrival";
     const follicle = ["bcell", "bcell", "bmem", "fdc", "bcell", "tfh"];
-    for (let i = 0; i < (id === "helper" ? 212 : 146); i++) {
+    for (let i = 0; i < (node ? 212 : 146); i++) {
       const a = i * 2.4, r = 0.39 + 0.58 * rand(), z = 27 - rand() * 113;
-      const b = id === "helper" && i > 135;
+      const b = node && i > 135;
       const pos = b ? [26 + r * 25 * Math.sin(a), r * 19 * Math.cos(a), -20 - rand() * 49] :
         [43 * r * Math.cos(a), 29 * r * Math.sin(a), z];
       const set = b ? follicle : types;
@@ -5830,11 +6029,34 @@ Lumen.relayArt = (() => {
     return obscures(cam, w.pilot.pos, p, radius) || obscures(cam, w.target.pos, p, radius) ||
       (w.showFates && obscures(cam, w.actors.memory.pos, p, radius));
   }
+  // Node connective anatomy in one mesh: the capsule is a curved shell plate,
+  // the afferent vessel enters beneath it into the subcapsular sinus, and the
+  // efferent vessel leaves the medulla.
+  function nodeAnatomy() {
+    const s = new meshes.Surface(), rand = random(511);
+    const afferent = t => mad(toward([38, 28, 26], [19, 12.5, 8], t), [5, 1, -4], Math.sin(t * Math.PI) * 0.42);
+    const efferent = t => mad(toward([7, -5, -62], [27, -11, -85], t), [3, -4, 2], Math.sin(t * Math.PI) * 0.3);
+    s.tube(afferent, 10, t => 2.7 - 1.1 * t, 7, false, rand());
+    s.tube(efferent, 10, t => 2.3 + 0.5 * Math.sin(t * 8.2), 7, false, rand());
+    for (const v of [0.34, 0.66]) s.orb(afferent(v), 2.9 - v, 8, 0.92);
+    s.orb(efferent(0.45), 2.8, 8, 0.92);
+    return s.finish();
+  }
+  function capsuleShell() {
+    const s = new meshes.Surface();
+    s.grid(16, 7, (u, v) => {
+      const x = -44 + 92 * u, z = 20 - 84 * v;
+      const y = 26.5 - 3 * Math.sin(u * Math.PI) + 1.1 * Math.sin(v * 6.3 + u * 4.1);
+      return [x, y, z, 1, 0.4];
+    }, false, false);
+    return s.finish();
+  }
   function backdrop(r, cam, w, scene, visible) {
     const t = w.time;
+    const node = w.id === "helper" || w.id === "arrival";
     r.ball.push(cam.eye, 267, zero, "ffffff", 9);
     r.shape("reticulum", () => lattice(false)).push(zero, 1, zero, w.id === "thymus" ? "eb9ba0" : "66c8c4", 4);
-    if (w.id === "helper") {
+    if (node) {
       r.shape("follicle", () => lattice(true)).push(zero, 1, zero, "ffbd78", 4);
       // A high endothelial venule at the side of the T zone. The red cells
       // stay inside its ring of plump endothelial cells.
@@ -5844,11 +6066,28 @@ Lumen.relayArt = (() => {
           const a = i * TAU / 10 + 0.06 * row;
           const p = [-29 + 7.5 * Math.cos(a), y + 7.5 * Math.sin(a), z];
           if (blocksContact(cam, w, p, 5)) continue;
-          r.coat(r.ball, "endo", p, [1.7, 2.7, 3.34], [-0.24, 0, a], "d76676", 2, row + i);
+          r.coat(r.ball, "hev", p, [1.7, 2.7, 3.34], [-0.24, 0, a], "d76676", 2, row + i);
         }
         r.specimen("red", [-29, y, z - (t * 4) % 5.2], 3.3, [0.29, 0.42, 0.78 * row]);
       }
-      visible.push({ pos: [-27, 7, 11], name: "High endothelial venule", type: "endo", radius: 6 });
+      visible.push({ pos: [-27, 7, 11], name: "High endothelial venule", type: "hev", radius: 6 });
+      // Capsule, lymphatics and the subcapsular sinus floor. Lymph enters
+      // through the afferent vessel, percolates the sinus and leaves by the
+      // efferent vessel at the medulla.
+      r.shape("lymphatics", nodeAnatomy).push(zero, 1, zero, "9fd8b9", 4);
+      r.shape("capsule", capsuleShell).push(zero, 1, zero, "d8a89a", 4);
+      const sinusRand = random(77);
+      for (let i = 0; i < 130; i++) {
+        const p = [4 + sinusRand() * 32, 10.5 + sinusRand() * 5.5, -4 + sinusRand() * 20];
+        if (dot(sub(p, cam.eye), cam.forward) < 0) continue;
+        const q = mad(p, yAxis, Math.sin(i + t * 0.5) * 0.8);
+        r.point(q, 0.5 + sinusRand(), "86f9ff", 0.38);
+      }
+      visible.push({ pos: [30, 21, 20], name: "Afferent lymphatic", type: "lymph", radius: 3 });
+      visible.push({ pos: [18, 13, 6], name: "Subcapsular sinus", type: "ssm", radius: 5 });
+      visible.push({ pos: [-20, 25, -8], name: "Capsule", type: "fibro", radius: 6 });
+      visible.push({ pos: [9, 0, -55], name: "Medullary cords", type: "plasma", radius: 6 });
+      visible.push({ pos: [16, -8, -73], name: "Efferent lymphatic", type: "lymph", radius: 3 });
     }
     if (w.id === "allergy") for (let i = 0; i < 72; i++) {
       const p = [-24 + i % 8 * 6.5, -22 + 1.5 * Math.sin(i), 11 - Math.floor(i / 8) * 8];
@@ -5894,7 +6133,9 @@ Lumen.relayArt = (() => {
       const hero = o === w.pilot || o === a || (w.showFates && o === w.actors.memory);
       if (!hero && blocksContact(cam, w, o.pos, o.radius + 3.5)) continue;
       let pos = o.pos, size = o.radius;
-      if (o === a && (w.id === "nk" && w.nkAttack || w.id === "cleanup" && o.type === "cargo")) {
+      const killing = w.id === "nk" && w.nkAttack || w.id === "virus" && w.index === 3 && o.peptide ||
+        w.id === "checkpoint" && w.index === 1 && o.type === "pdltumor";
+      if (o === a && (killing || (w.id === "cleanup" || w.id === "wound") && o.type === "cargo")) {
         size *= 1 - 0.97 * smooth(0.5, 1, u);
         if (o.type === "cargo") pos = toward(pos, w.pilot.pos, smooth(0.24, 1, u));
       }
@@ -5902,7 +6143,7 @@ Lumen.relayArt = (() => {
       const rot = [0.15 * Math.sin(t * 0.6 + i), t * 0.091 + i * 0.65, t * 0.083 + i];
       if (o.type === "cargo") {
         r.fragment.push(pos, size * 0.87, rot, o.complement ? mint : "ee8159", 5, i);
-        if (o.coated || o.complement) coating(r, o, pos, size, t, 18);
+        if (o.coated || o.complement || o.drug) coating(r, o, pos, size, t, 18);
       } else {
         r.specimen(o.type, pos, size, rot, 0.05 + i, hero ? 0.052 : -0.04, hero);
         if (o !== a && o !== w.pilot) visible.push(o);
@@ -5915,6 +6156,10 @@ Lumen.relayArt = (() => {
             r.point(q, o.cargo ? 2.3 : 1.45, cargo, 0.68);
           }
         }
+      }
+      if (o.matrix) for (let j = 0; j < 7; j++) {
+        const a2 = j * 2.4 + 0.4, lean = [0.4 * Math.sin(a2), a2, 0.3 * j];
+        r.matrix.push(mad(pos, direction(random(40 + j)), size + 2 + j % 3), [1.6, 1.6, 8 + 3 * (j % 2)], lean, "d9c9a8", 4, j);
       }
       if (o === a || o === w.pilot) r.point(pos, size * 6.2, o === a ? gold : mint, 0.19 + 0.04 * Math.cos(3 * t));
       if (o.type === "pdc" && w.id === "nk" && dist(o.pos, w.pilot.pos) < 31) particles(r, pos, w.pilot.pos, sky, t * 0.44, 18);
@@ -5988,17 +6233,31 @@ Lumen.relayArt = (() => {
           r.point(p, 2.2, i % 4 ? gold : pink, 0.82 * (1 - v));
         }
       }
-    } else if (w.id === "cleanup" && b.type === "cargo") {
+    } else if ((w.id === "cleanup" || w.id === "wound") && b.type === "cargo") {
       for (let i = 0; i < 13; i++) {
         const v = i / 13 * TAU, p = mad(origin, ring(v), 2.24 - smooth(0.39, 0.9, u));
         const tip = mad(p, dir, 2.4 * spread - 0.82);
         r.ball.push(tip, 0.61 + spread * 0.47, zero, markers.cells[a.type].color, 2, i);
       }
     } else {
-      const color = w.id === "nk" && w.nkAttack || a.strong ? pink : mint;
+      const killContact = w.id === "nk" && w.nkAttack || w.id === "checkpoint" && w.index === 1 || w.id === "virus" && w.index === 3;
+      const color = killContact || a.strong ? pink : mint;
       synapse(r, w, dir, ring);
       r.point(midpoint, 8, color, 0.23 * spread);
-      if (w.id === "nk" && w.nkAttack) particles(r, a.pos, b.pos, gold, t, 80, 2.6);
+      if (killContact) particles(r, a.pos, b.pos, gold, t, 80, 2.6);
+      if (w.id === "virus" && !w.index) {
+        particles(r, origin, target, sky, t, 24, 2.2);
+        const rand = random(411), wave = smooth(0.42, 1, u);
+        for (let i = 0; i < 44 * wave; i++) {
+          const n = direction(rand), d = b.radius + 1 + 9.5 * wave * (0.25 + 0.75 * ((i % 9) / 9));
+          const p = mad(b.pos, n, d);
+          r.point(p, 1.6, sky, 0.55 * wave * (1 - d / 14));
+          if (i % 4 === 0) r.speck.push(p, 0.1, zero, sky, 8);
+        }
+      }
+      if (w.id === "arrival" && w.index === 2) particles(r, a.pos, b.pos, gold, t, 30, 1.8);
+      if (w.id === "wound" && w.index === 2) particles(r, a.pos, b.pos, gold, t, 60, 3);
+      if (w.id === "wound" && w.index === 3) particles(r, a.pos, b.pos, mint, t, 44, 3.2);
       if (a.type === "bcell" && b.type === "tfh") particles(r, b.pos, a.pos, pink, t, 48, 3.9);
       if (a.type === "tfh" || a.type === "th1") particles(r, a.pos, b.pos, sky, t, 50, 4.2);
       if (w.id === "helper" && w.index === 3 && u > 0.37) {
@@ -6221,7 +6480,7 @@ Lumen.cellView = (() => {
     const w = relay, scene = relayArt.landscape(w.id), visible = [], held = new Set();
     body.innerHTML = `
       <nav id="journeys" aria-label="Immune encounters" class="glass">
-        ${Object.entries(relays.journeys).map(([id, path]) => `<button data-journey="${id}" aria-pressed="${id === w.id}">${path.name}</button>`).join("")}
+        ${Object.entries(relays.journeys).map(([id, path]) => `<button data-journey="${id}" aria-pressed="${id === w.id}" title="${path.name}">${({ helper: "Helper T", cleanup: "Cleanup", nk: "NK", allergy: "Allergy", thymus: "Thymus", arrival: "Node entry", wound: "Wound", virus: "Interferon", checkpoint: "Checkpoint" })[id] || path.name}</button>`).join("")}
       </nav>
       <div id="relayHeader"><div class="eyebrow" id="relayZone"></div><h2 id="relayTitle"></h2></div>
       <div class="relayTools">
@@ -8097,7 +8356,7 @@ Lumen.navigation = (() => {
       <h3>Visit a lymph node</h3>
       <p>Press J to enter the helper T zone. Switch partners with T to compare a mismatched peptide with a match that lacks costimulation. In the follicle, capture gold antigen as a B cell. At the border, the helper checks a peptide (mint) from that antigen, not the intact protein.</p>
       <p>Follow one B-cell clone into two fates: a plasma cell secretes antibodies and a memory B cell retains its receptor. Choose <strong>Test memory</strong> to pilot that memory cell and meet a CD4 memory cell from the first response. Each handoff changes your viewpoint, not the cell&rsquo;s lineage.</p>
-      <p>Choose another encounter to explore phagocytosis and complement, NK restraint, allergy or thymic selection. F approaches, Q scans and E acts. P pauses a contact. Drag to orbit. Closing returns to the suspended flight.</p>
+      <p>Choose another encounter to explore phagocytosis and complement, NK restraint, allergy or thymic selection. Follow a naive lymphocyte in through a high endothelial venule and watch a sinus macrophage hand intact antigen to a B cell; resolve a wound from neutrophil to macrophage, fibroblast and regulatory T cell; relay interferon into cross-priming and a precise CD8 kill; or test a tumor's PD-L1 brake and release it with a blocking antibody. F approaches, Q scans and E acts. P pauses a contact. Drag to orbit. Closing returns to the suspended flight.</p>
       <p>Z or the CD tags under your pilot open a 3D membrane. Tap a label to highlight the protein, or pick a different cell from the atlas. CD numbers name many kinds of molecules. TCR and BCR complexes are grouped with their signaling chains. Shapes, colors, locations and counts are schematic.</p>
       <div class="buttonRow">${button("node", "Visit helper T zone", "calls")}${button("surface", "Inspect CD markers", "search")}</div>
       <h3>Travel by blood</h3>
@@ -8108,7 +8367,7 @@ Lumen.navigation = (() => {
       <p>From tissue, choose Venous return to follow a circulating cell. This pauses the local case; it does not move a resident cell into blood. Arteries carry blood away from the heart, even when oxygen-poor. Red and blue on the map indicate vessels, not blood color.</p>
       <p>G cuts away the vessel and shows two modeled heartbeats at the pilot&rsquo;s position. The map represents selected pathways. Cells are enlarged and distances and times compressed. Steering and pulse speeds are teaching aids, not a flow solver.</p>
       <h3>Arrive at a site</h3>
-      <p>In the local view, follow the teal signal, adhere, then squeeze through the endothelial junction.</p>
+      <p>In the local view, follow the teal signal, adhere, then squeeze through the endothelial junction. Scan the venule wall: flattened pericytes sheath its outer surface, and migrating cells exit through the gaps in that sheath.</p>
       ${touch ? "<p>Use the left stick to move and the right arrows to rise or dive. Drag to turn, pinch to zoom and tap the glowing marker to approach it.</p>" : ""}
       <dl class="controls">${commands.map(([k, v]) => `<div><dt>${k}</dt><dd><kbd>${v}</kbd></dd></div>`).join("")}</dl>
       <h3>Inside the brain</h3>

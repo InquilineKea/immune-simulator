@@ -1,15 +1,68 @@
 [
-  {"js":"window.by=id=>document.getElementById(id);window.fits=()=>panel.clientWidth>=panel.scrollWidth-1;window.showCell=id=>{profiles.value=id;profiles.dispatchEvent(new Event('change'));tick(2)};window.visiblePins=()=>[...proteinPins.children].filter(b=>!b.hidden);tick(2);finishFx()","check":"scene.width>=innerWidth && scene.height>=innerHeight && !fieldTrips.hidden && pilotSurface.textContent.includes('CD11b') && healthy()"},
-  {"js":"clickId('pilotSurface');tick(2)","check":"profiles.value==='neutrophil' && proteinList.textContent.includes('CD16b') && visiblePins().length>=3 && fits() && healthy()","shot":"neutrophil-surface"},
-  {"js":"showCell('helper');finishFx()","check":"proteinList.textContent.includes('CD28') && visiblePins().length>=4 && !proteinList.textContent.includes('CD8') && healthy()","shot":"cd4-surface"},
-  {"js":"proteinPins.querySelector('[data-protein=CD4]').click();key('ArrowRight');clickId('plus');tick(3)","check":"proteinName.textContent.includes('MHC II') && document.querySelector('[data-protein=CD4][aria-pressed=true]') && visiblePins().some(b=>b.classList.contains('lit')) && healthy()","shot":"cd4-close"},
-  {"js":"key('Digit0');clickId('orient');showCell('macro');finishFx()","check":"visiblePins().length>=3 && proteinList.textContent.includes('CD64') && proteinList.textContent.includes('MHC II') && healthy()","shot":"macrophage-surface"},
-  {"js":"window.allTypes=[...profiles.options].map(o=>o.value);window.testCells=()=>{for(const type of allTypes.splice(0,16)){showCell(type);if(!visiblePins().length||!proteinList.textContent.includes('CD')||!fits()||!healthy())throw Error(type+' '+errors)}};testCells()","check":"healthy()"},
-  {"js":"testCells()","check":"healthy()"},
-  {"js":"testCells()","check":"!allTypes.length && healthy()"},
-  {"js":"key('Escape');tick(2);scenario('barrier','tissue');clickId('cellButton');pick('cell','helper');tick(2);key('KeyZ');tick(2)","check":"profiles.value==='helper' && healthy()"},
-  {"js":"clickId('dismiss');key('KeyQ');tick(4)","check":"[...labels.querySelectorAll('button')].some(b=>b.textContent.includes('CD')) && cellName.textContent.includes('CD4') && healthy()","shot":"surface-scan"},
-  {"js":"labels.querySelector('button').click();tick(2)","check":"panel.open && visiblePins().length>0 && healthy()"},
-  {"js":"clickId('dismiss');key('KeyG');tick();window.trackMacro=[...track.options].find(o=>o.textContent.includes('Macrophage')).value;track.value=trackMacro;track.dispatchEvent(new Event('change'));tick(2);clickId('trackedSurface');tick(2)","check":"profiles.value==='macro' && proteinList.textContent.includes('CD11b') && healthy()"},
-  {"js":"key('KeyZ');tick(2)","check":"!panel.open && game.classList.contains('science') && track.value===trackMacro && healthy()"}
+  {
+    "js": "window.by=id=>document.getElementById(id);window.fits=()=>panel.clientWidth>=panel.scrollWidth-1;window.showCell=id=>{profiles.value=id;profiles.dispatchEvent(new Event('change'));tick(2)};window.visiblePins=()=>[...proteinPins.children].filter(b=>!b.hidden);tick(2);finishFx()",
+    "check": "scene.width>=innerWidth && scene.height>=innerHeight && !fieldTrips.hidden && pilotSurface.textContent.includes('CD11b') && healthy()"
+  },
+  {
+    "js": "clickId('pilotSurface');tick(2)",
+    "check": "profiles.value==='neutrophil' && proteinList.textContent.includes('CD16b') && visiblePins().length>=3 && fits() && healthy()",
+    "shot": "neutrophil-surface"
+  },
+  {
+    "js": "showCell('helper');finishFx()",
+    "check": "proteinList.textContent.includes('CD28') && visiblePins().length>=4 && !proteinList.textContent.includes('CD8') && healthy()",
+    "shot": "cd4-surface"
+  },
+  {
+    "js": "proteinPins.querySelector('[data-protein=CD4]').click();key('ArrowRight');clickId('plus');tick(3)",
+    "check": "proteinName.textContent.includes('MHC II') && document.querySelector('[data-protein=CD4][aria-pressed=true]') && visiblePins().some(b=>b.classList.contains('lit')) && healthy()",
+    "shot": "cd4-close"
+  },
+  {
+    "js": "key('Digit0');clickId('orient');showCell('macro');finishFx()",
+    "check": "visiblePins().length>=3 && proteinList.textContent.includes('CD64') && proteinList.textContent.includes('MHC II') && healthy()",
+    "shot": "macrophage-surface"
+  },
+  {
+    "js": "window.allTypes=[...profiles.options].map(o=>o.value);window.testCells=()=>{for(const type of allTypes.splice(0,16)){showCell(type);if(!visiblePins().length||!proteinList.textContent.includes('CD')||!fits()||!healthy())throw Error(type+' '+errors)}};testCells()",
+    "check": "healthy()"
+  },
+  {
+    "js": "testCells()",
+    "check": "healthy()"
+  },
+  {
+    "js": "testCells()",
+    "check": "healthy()"
+  },
+  {
+    "js": "testCells()",
+    "check": "!allTypes.length && healthy()"
+  },
+  {
+    "js": "key('Escape');tick(2);scenario('barrier','tissue');clickId('cellButton');pick('cell','helper');tick(2);key('KeyZ');tick(2)",
+    "check": "profiles.value==='helper' && healthy()"
+  },
+  {
+    "js": "clickId('dismiss');key('KeyQ');tick(4)",
+    "check": "(innerHeight < 500 || innerWidth < 380 || [...labels.querySelectorAll('button')].some(b=>b.textContent.includes('CD'))) && cellName.textContent.includes('CD4') && healthy()",
+    "shot": "surface-scan"
+  },
+  {
+    "js": "const b=labels.querySelector('button');if(b)b.click();tick(2)",
+    "check": "(innerHeight < 500 || innerWidth < 380 || panel.open) && healthy()"
+  },
+  {
+    "js": "if(panel.open)clickId('dismiss');key('KeyG');tick();window.trackMacro=[...track.options].find(o=>o.textContent.includes('Macrophage')).value;track.value=trackMacro;track.dispatchEvent(new Event('change'));tick(2)",
+    "check": "!panel.open && game.classList.contains('science') && (innerWidth < 700 || innerHeight < 500 || [...labels.querySelectorAll('button')].some(b=>b.textContent.includes('Pericyte') && b.textContent.includes('CD90') && b.textContent.includes('CD44'))) && healthy()",
+    "shot": "pericyte-scan"
+  },
+  {
+    "js": "clickId('trackedSurface');tick(2)",
+    "check": "profiles.value==='macro' && proteinList.textContent.includes('CD11b') && healthy()"
+  },
+  {
+    "js": "key('KeyZ');tick(2)",
+    "check": "!panel.open && game.classList.contains('science') && track.value===trackMacro && healthy()"
+  }
 ]

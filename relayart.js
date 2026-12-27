@@ -11,7 +11,11 @@ Lumen.relayArt = (() => {
     cleanup: ["neutrophil", "mono", "macro", "th1", "treg", "trm", "fibro", "gamma"],
     nk: ["cd8", "nk", "pdc", "host", "trm", "host", "macro", "dc1"],
     allergy: ["ilc2", "eos", "mast", "baso", "th2", "mait", "host"],
-    thymus: ["thymocyte", "tec", "thymocyte", "dc1", "helper", "cd8", "progenitor", "treg"]
+    thymus: ["thymocyte", "tec", "thymocyte", "dc1", "helper", "cd8", "progenitor", "treg"],
+    arrival: ["helper", "ssm", "bcell", "frc", "tmem", "helper", "dc2", "bmem", "cd8", "treg"],
+    wound: ["neutrophil", "mono", "macro", "fibro", "treg", "host", "gamma", "trm", "platelet"],
+    virus: ["cilia", "pdc", "dc1", "cd8", "nk", "macro", "host", "mait", "ilc1"],
+    checkpoint: ["host", "tumor", "cd8", "treg", "macro", "nk", "fibro", "trm", "pdltumor"]
   };
   function plane(n) {
     const x = unit(cross(n, Math.abs(n[1]) > 0.93 ? zAxis : yAxis)), y = cross(n, x);
@@ -47,10 +51,11 @@ Lumen.relayArt = (() => {
   }
   function landscape(id) {
     const rand = random(4310), bodies = [], dust = [], types = casts[id];
+    const node = id === "helper" || id === "arrival";
     const follicle = ["bcell", "bcell", "bmem", "fdc", "bcell", "tfh"];
-    for (let i = 0; i < (id === "helper" ? 212 : 146); i++) {
+    for (let i = 0; i < (node ? 212 : 146); i++) {
       const a = i * 2.4, r = 0.39 + 0.58 * rand(), z = 27 - rand() * 113;
-      const b = id === "helper" && i > 135;
+      const b = node && i > 135;
       const pos = b ? [26 + r * 25 * Math.sin(a), r * 19 * Math.cos(a), -20 - rand() * 49] :
         [43 * r * Math.cos(a), 29 * r * Math.sin(a), z];
       const set = b ? follicle : types;
@@ -73,11 +78,34 @@ Lumen.relayArt = (() => {
     return obscures(cam, w.pilot.pos, p, radius) || obscures(cam, w.target.pos, p, radius) ||
       (w.showFates && obscures(cam, w.actors.memory.pos, p, radius));
   }
+  // Node connective anatomy in one mesh: the capsule is a curved shell plate,
+  // the afferent vessel enters beneath it into the subcapsular sinus, and the
+  // efferent vessel leaves the medulla.
+  function nodeAnatomy() {
+    const s = new meshes.Surface(), rand = random(511);
+    const afferent = t => mad(toward([38, 28, 26], [19, 12.5, 8], t), [5, 1, -4], Math.sin(t * Math.PI) * 0.42);
+    const efferent = t => mad(toward([7, -5, -62], [27, -11, -85], t), [3, -4, 2], Math.sin(t * Math.PI) * 0.3);
+    s.tube(afferent, 10, t => 2.7 - 1.1 * t, 7, false, rand());
+    s.tube(efferent, 10, t => 2.3 + 0.5 * Math.sin(t * 8.2), 7, false, rand());
+    for (const v of [0.34, 0.66]) s.orb(afferent(v), 2.9 - v, 8, 0.92);
+    s.orb(efferent(0.45), 2.8, 8, 0.92);
+    return s.finish();
+  }
+  function capsuleShell() {
+    const s = new meshes.Surface();
+    s.grid(16, 7, (u, v) => {
+      const x = -44 + 92 * u, z = 20 - 84 * v;
+      const y = 26.5 - 3 * Math.sin(u * Math.PI) + 1.1 * Math.sin(v * 6.3 + u * 4.1);
+      return [x, y, z, 1, 0.4];
+    }, false, false);
+    return s.finish();
+  }
   function backdrop(r, cam, w, scene, visible) {
     const t = w.time;
+    const node = w.id === "helper" || w.id === "arrival";
     r.ball.push(cam.eye, 267, zero, "ffffff", 9);
     r.shape("reticulum", () => lattice(false)).push(zero, 1, zero, w.id === "thymus" ? "eb9ba0" : "66c8c4", 4);
-    if (w.id === "helper") {
+    if (node) {
       r.shape("follicle", () => lattice(true)).push(zero, 1, zero, "ffbd78", 4);
       // A high endothelial venule at the side of the T zone. The red cells
       // stay inside its ring of plump endothelial cells.
@@ -87,11 +115,28 @@ Lumen.relayArt = (() => {
           const a = i * TAU / 10 + 0.06 * row;
           const p = [-29 + 7.5 * Math.cos(a), y + 7.5 * Math.sin(a), z];
           if (blocksContact(cam, w, p, 5)) continue;
-          r.coat(r.ball, "endo", p, [1.7, 2.7, 3.34], [-0.24, 0, a], "d76676", 2, row + i);
+          r.coat(r.ball, "hev", p, [1.7, 2.7, 3.34], [-0.24, 0, a], "d76676", 2, row + i);
         }
         r.specimen("red", [-29, y, z - (t * 4) % 5.2], 3.3, [0.29, 0.42, 0.78 * row]);
       }
-      visible.push({ pos: [-27, 7, 11], name: "High endothelial venule", type: "endo", radius: 6 });
+      visible.push({ pos: [-27, 7, 11], name: "High endothelial venule", type: "hev", radius: 6 });
+      // Capsule, lymphatics and the subcapsular sinus floor. Lymph enters
+      // through the afferent vessel, percolates the sinus and leaves by the
+      // efferent vessel at the medulla.
+      r.shape("lymphatics", nodeAnatomy).push(zero, 1, zero, "9fd8b9", 4);
+      r.shape("capsule", capsuleShell).push(zero, 1, zero, "d8a89a", 4);
+      const sinusRand = random(77);
+      for (let i = 0; i < 130; i++) {
+        const p = [4 + sinusRand() * 32, 10.5 + sinusRand() * 5.5, -4 + sinusRand() * 20];
+        if (dot(sub(p, cam.eye), cam.forward) < 0) continue;
+        const q = mad(p, yAxis, Math.sin(i + t * 0.5) * 0.8);
+        r.point(q, 0.5 + sinusRand(), "86f9ff", 0.38);
+      }
+      visible.push({ pos: [30, 21, 20], name: "Afferent lymphatic", type: "lymph", radius: 3 });
+      visible.push({ pos: [18, 13, 6], name: "Subcapsular sinus", type: "ssm", radius: 5 });
+      visible.push({ pos: [-20, 25, -8], name: "Capsule", type: "fibro", radius: 6 });
+      visible.push({ pos: [9, 0, -55], name: "Medullary cords", type: "plasma", radius: 6 });
+      visible.push({ pos: [16, -8, -73], name: "Efferent lymphatic", type: "lymph", radius: 3 });
     }
     if (w.id === "allergy") for (let i = 0; i < 72; i++) {
       const p = [-24 + i % 8 * 6.5, -22 + 1.5 * Math.sin(i), 11 - Math.floor(i / 8) * 8];
@@ -137,7 +182,9 @@ Lumen.relayArt = (() => {
       const hero = o === w.pilot || o === a || (w.showFates && o === w.actors.memory);
       if (!hero && blocksContact(cam, w, o.pos, o.radius + 3.5)) continue;
       let pos = o.pos, size = o.radius;
-      if (o === a && (w.id === "nk" && w.nkAttack || w.id === "cleanup" && o.type === "cargo")) {
+      const killing = w.id === "nk" && w.nkAttack || w.id === "virus" && w.index === 3 && o.peptide ||
+        w.id === "checkpoint" && w.index === 1 && o.type === "pdltumor";
+      if (o === a && (killing || (w.id === "cleanup" || w.id === "wound") && o.type === "cargo")) {
         size *= 1 - 0.97 * smooth(0.5, 1, u);
         if (o.type === "cargo") pos = toward(pos, w.pilot.pos, smooth(0.24, 1, u));
       }
@@ -145,7 +192,7 @@ Lumen.relayArt = (() => {
       const rot = [0.15 * Math.sin(t * 0.6 + i), t * 0.091 + i * 0.65, t * 0.083 + i];
       if (o.type === "cargo") {
         r.fragment.push(pos, size * 0.87, rot, o.complement ? mint : "ee8159", 5, i);
-        if (o.coated || o.complement) coating(r, o, pos, size, t, 18);
+        if (o.coated || o.complement || o.drug) coating(r, o, pos, size, t, 18);
       } else {
         r.specimen(o.type, pos, size, rot, 0.05 + i, hero ? 0.052 : -0.04, hero);
         if (o !== a && o !== w.pilot) visible.push(o);
@@ -158,6 +205,10 @@ Lumen.relayArt = (() => {
             r.point(q, o.cargo ? 2.3 : 1.45, cargo, 0.68);
           }
         }
+      }
+      if (o.matrix) for (let j = 0; j < 7; j++) {
+        const a2 = j * 2.4 + 0.4, lean = [0.4 * Math.sin(a2), a2, 0.3 * j];
+        r.matrix.push(mad(pos, direction(random(40 + j)), size + 2 + j % 3), [1.6, 1.6, 8 + 3 * (j % 2)], lean, "d9c9a8", 4, j);
       }
       if (o === a || o === w.pilot) r.point(pos, size * 6.2, o === a ? gold : mint, 0.19 + 0.04 * Math.cos(3 * t));
       if (o.type === "pdc" && w.id === "nk" && dist(o.pos, w.pilot.pos) < 31) particles(r, pos, w.pilot.pos, sky, t * 0.44, 18);
@@ -231,17 +282,31 @@ Lumen.relayArt = (() => {
           r.point(p, 2.2, i % 4 ? gold : pink, 0.82 * (1 - v));
         }
       }
-    } else if (w.id === "cleanup" && b.type === "cargo") {
+    } else if ((w.id === "cleanup" || w.id === "wound") && b.type === "cargo") {
       for (let i = 0; i < 13; i++) {
         const v = i / 13 * TAU, p = mad(origin, ring(v), 2.24 - smooth(0.39, 0.9, u));
         const tip = mad(p, dir, 2.4 * spread - 0.82);
         r.ball.push(tip, 0.61 + spread * 0.47, zero, markers.cells[a.type].color, 2, i);
       }
     } else {
-      const color = w.id === "nk" && w.nkAttack || a.strong ? pink : mint;
+      const killContact = w.id === "nk" && w.nkAttack || w.id === "checkpoint" && w.index === 1 || w.id === "virus" && w.index === 3;
+      const color = killContact || a.strong ? pink : mint;
       synapse(r, w, dir, ring);
       r.point(midpoint, 8, color, 0.23 * spread);
-      if (w.id === "nk" && w.nkAttack) particles(r, a.pos, b.pos, gold, t, 80, 2.6);
+      if (killContact) particles(r, a.pos, b.pos, gold, t, 80, 2.6);
+      if (w.id === "virus" && !w.index) {
+        particles(r, origin, target, sky, t, 24, 2.2);
+        const rand = random(411), wave = smooth(0.42, 1, u);
+        for (let i = 0; i < 44 * wave; i++) {
+          const n = direction(rand), d = b.radius + 1 + 9.5 * wave * (0.25 + 0.75 * ((i % 9) / 9));
+          const p = mad(b.pos, n, d);
+          r.point(p, 1.6, sky, 0.55 * wave * (1 - d / 14));
+          if (i % 4 === 0) r.speck.push(p, 0.1, zero, sky, 8);
+        }
+      }
+      if (w.id === "arrival" && w.index === 2) particles(r, a.pos, b.pos, gold, t, 30, 1.8);
+      if (w.id === "wound" && w.index === 2) particles(r, a.pos, b.pos, gold, t, 60, 3);
+      if (w.id === "wound" && w.index === 3) particles(r, a.pos, b.pos, mint, t, 44, 3.2);
       if (a.type === "bcell" && b.type === "tfh") particles(r, b.pos, a.pos, pink, t, 48, 3.9);
       if (a.type === "tfh" || a.type === "th1") particles(r, a.pos, b.pos, sky, t, 50, 4.2);
       if (w.id === "helper" && w.index === 3 && u > 0.37) {

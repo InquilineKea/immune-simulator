@@ -200,7 +200,7 @@ Lumen.cellView = (() => {
     const w = relay, scene = relayArt.landscape(w.id), visible = [], held = new Set();
     body.innerHTML = `
       <nav id="journeys" aria-label="Immune encounters" class="glass">
-        ${Object.entries(relays.journeys).map(([id, path]) => `<button data-journey="${id}" aria-pressed="${id === w.id}">${path.name}</button>`).join("")}
+        ${Object.entries(relays.journeys).map(([id, path]) => `<button data-journey="${id}" aria-pressed="${id === w.id}" title="${path.name}">${({ helper: "Helper T", cleanup: "Cleanup", nk: "NK", allergy: "Allergy", thymus: "Thymus", arrival: "Node entry", wound: "Wound", virus: "Interferon", checkpoint: "Checkpoint" })[id] || path.name}</button>`).join("")}
       </nav>
       <div id="relayHeader"><div class="eyebrow" id="relayZone"></div><h2 id="relayTitle"></h2></div>
       <div class="relayTools">

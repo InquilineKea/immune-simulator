@@ -16,15 +16,21 @@ int main(int argc, const char **argv) {
             @"proteins": @"cd4-close", @"node-portrait": @"mobile-node",
             @"memory-portrait": @"mobile-recall", @"nk": @"nk-check",
             @"allergy": @"mast-release", @"eosinophil": @"eosinophil",
-            @"regulation": @"regulation"
+            @"regulation": @"regulation", @"homing": @"hev-exit",
+            @"sinus": @"sinus-capture", @"handoff": @"antigen-handoff",
+            @"wound": @"wound-acute", @"matrix": @"wound-repair",
+            @"interferon": @"ifn-wave", @"priming": @"cross-priming",
+            @"checkpoint": @"checkpoint-synapse", @"blockade": @"checkpoint-kill"
         };
         NSArray *images = @[@"aorta", @"map", @"microcirculation", @"pulmonary-branch",
             @"bbb-capillary", @"bbb-venule", @"pvs", @"neural", @"venule", @"tissue",
-            @"cutaway", @"call", @"recruit", @"arrival", @"signals", @"synapse",
+            @"cutaway", @"pericyte-scan", @"call", @"recruit", @"arrival", @"signals", @"synapse",
             @"infected", @"spare", @"tumor-in-blood", @"bystander-injury", @"portrait",
             @"node", @"antigen-capture", @"linked-help", @"fates", @"memory",
             @"surface", @"proteins", @"node-portrait", @"memory-portrait",
-            @"nk", @"allergy", @"eosinophil", @"regulation", @"thymus"];
+            @"nk", @"allergy", @"eosinophil", @"regulation", @"thymus",
+            @"homing", @"sinus", @"handoff", @"wound", @"matrix",
+            @"interferon", @"priming", @"checkpoint", @"blockade"];
         for (NSString *name in images) @autoreleasepool {
             NSString *file = [NSString stringWithFormat:@"checks/%@.png", aliases[name] ?: name];
             NSURL *src = [root URLByAppendingPathComponent:file];

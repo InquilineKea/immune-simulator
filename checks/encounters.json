@@ -1,31 +1,255 @@
 [
-  {"js":"window.run=()=>{tick(2);finishFx()};window.actNode=()=>{clickId('relayAct');run()};window.buttonHas=s=>relayAct.textContent.includes(s);window.scanNode=()=>{until(()=>!relayAct.disabled);if(buttonHas('Approach'))actNode();until(()=>buttonHas('Scan'));actNode()};window.replyNode=()=>{actNode();until(()=>!relayAct.disabled,90);run()};window.readyNode=()=>panel.scrollWidth<=panel.clientWidth+1&&healthy();clickId('quickNode');run()","check":"relayZone.textContent.includes('Paracortex') && pilotPin.textContent.includes('CD4') && partnerPin.textContent.includes('dendritic') && readyNode()","shot":"helper-zone"},
-  {"js":"key('KeyT');scanNode()","check":"relayText.textContent.includes('Different peptide') && buttonHas('Try next') && readyNode()"},
-  {"js":"actNode();scanNode()","check":"relayText.textContent.includes('no CD86') && !partnerPin.textContent.includes('CD86') && !relaySignal.textContent.includes('CD86') && readyNode()","shot":"missing-costimulation"},
-  {"js":"actNode();scanNode()","check":"buttonHas('Prime CD4') && relayText.textContent.includes('CD28') && readyNode()"},
-  {"js":"actNode();tick(11);key('KeyP');tick(2)","check":"buttonHas('Resume') && readyNode()","shot":"helper-priming"},
-  {"js":"window.pausedAt=relayProgress.style.getPropertyValue('--fraction');clickId('partnerPin');run()","check":"profiles.value==='dc2' && proteinList.textContent.includes('CD86') && readyNode()"},
-  {"js":"clickId('dismiss');tick(5)","check":"buttonHas('Resume') && relayProgress.style.getPropertyValue('--fraction')===pausedAt && partnerPin.textContent.includes('MHC II') && readyNode()"},
-  {"js":"key('KeyP');until(()=>pilotPin.textContent.includes('B cell'));tick(2)","check":"relayZone.textContent.includes('follicle') && readyNode()","shot":"b-follicle"},
-  {"js":"scanNode();actNode();tick(11)","check":"relaySignal.textContent.includes('BCR') && pilotPin.textContent.includes('CD79a') && partnerPin.textContent.includes('CD21') && readyNode()","shot":"b-capture"},
-  {"js":"until(()=>!relayAct.disabled);scanNode()","check":"relayZone.textContent.includes('T-B border') && relaySignal.textContent.includes('CD40') && pilotPin.textContent.includes('CD40') && partnerPin.textContent.includes('CD154') && buttonHas('Request help') && readyNode()","shot":"linked-recognition"},
-  {"js":"actNode();tick(12)","check":"relayAct.disabled && partnerPin.textContent.includes('Follicular helper') && readyNode()","shot":"tb-contact"},
-  {"js":"until(()=>!relayAct.disabled,90);scanNode();actNode();tick(22)","check":"relayZone.textContent.includes('Germinal') && pilotPin.textContent.includes('Follicular helper') && readyNode()","shot":"clones"},
-  {"js":"until(()=>!relayAct.disabled,90);scanNode();actNode();tick(19)","check":"relayZone.textContent.includes('Medullary') && pilotPin.textContent.includes('Plasma') && readyNode()","shot":"antibodies"},
-  {"js":"tick(23)","check":"relayTitle.textContent.includes('complete') && relayText.textContent.includes('memory') && !memoryPin.hidden && readyNode()","shot":"node-recall"},
-  {"js":"clickId('memoryPin');run()","check":"profiles.value==='bmem' && proteinList.textContent.includes('CD27') && !proteinList.textContent.includes('CD138') && readyNode()"},
-  {"js":"pick('do','resume');run()","check":"buttonHas('Replay') && !relayRecall.hidden && !memoryPin.hidden && readyNode()"},
-  {"js":"key('KeyT');run();scanNode()","check":"pilotPin.textContent.includes('Memory B') && relayText.textContent.includes('does not bind') && buttonHas('Try next') && memoryPin.hidden && readyNode()","shot":"memory-miss"},
-  {"js":"actNode();scanNode();replyNode();scanNode();actNode();tick(12)","check":"pilotPin.textContent.includes('MHC II') && partnerPin.textContent.includes('Central memory T') && partnerPin.textContent.includes('CD3') && readyNode()","shot":"memory-pair"},
-  {"js":"until(()=>!relayAct.disabled);actNode()","check":"relayZone.textContent.includes('Paracortex') && relayProgress.children.length===5 && readyNode()"},
-  {"js":"pick('journey','nk');run();scanNode();actNode()","check":"relayText.textContent.includes('withheld') && !relaySpare.hidden && readyNode()","shot":"nk-check"},
-  {"js":"clickId('relaySpare');run();until(()=>!relayAct.disabled);scanNode();clickId('relaySpare');run();until(()=>!relayAct.disabled);scanNode();replyNode()","check":"relayTitle.textContent.includes('complete') && readyNode()"},
-  {"js":"pick('journey','allergy');run();scanNode();actNode();tick(11)","check":"relayText.textContent.includes('histamine') && readyNode()","shot":"mast-release"},
-  {"js":"until(()=>!relayAct.disabled);scanNode();replyNode();scanNode();actNode();tick(10)","check":"relaySignal.textContent.includes('IL-5') && partnerPin.textContent.includes('CD125') && readyNode()","shot":"eosinophil"},
-  {"js":"pick('journey','cleanup');run();scanNode();replyNode();scanNode();actNode();tick(9)","check":"relayZone.textContent.includes('Opsonization') && readyNode()","shot":"uptake"},
-  {"js":"until(()=>!relayAct.disabled);scanNode();replyNode();scanNode();actNode();tick(9)","check":"pilotPin.textContent.includes('CD152') && partnerPin.textContent.includes('CD86') && readyNode()","shot":"regulation"},
-  {"js":"pick('journey','thymus');run();scanNode()","check":"pilotPin.textContent.includes('CD4') && pilotPin.textContent.includes('CD8') && readyNode()","shot":"thymus"},
-  {"js":"replyNode();key('KeyZ');run()","check":"profiles.value==='helper' && !proteinList.textContent.includes('CD8') && readyNode()"},
-  {"js":"key('Escape');run();key('Escape');run()","check":"!panel.open && goalTitle.textContent==='Aortic root' && healthy()"},
-  {"js":"scenario('barrier','tissue');key('KeyX');pick('cell','bcell');run();approach();key('KeyQ');key('KeyE');run();window.prior=[phaseNumber.textContent,caseHint.textContent,cellName.textContent,health.textContent,targetName.textContent].join('/');key('KeyJ');run();pick('journey','cleanup');run();key('KeyJ');run()","check":"!panel.open && cellName.textContent==='B cell' && prior===[phaseNumber.textContent,caseHint.textContent,cellName.textContent,health.textContent,targetName.textContent].join('/') && healthy()"}
+  {
+    "js": "[window.location.hash,goalTitle.textContent,cellName.textContent].join(' / ')",
+    "check": "!panel.open && goalTitle.textContent==='Aortic root' && !fieldTrips.hidden && healthy()"
+  },
+  {
+    "js": "window.run=()=>{tick(2);finishFx()};window.actNode=()=>{clickId('relayAct');run()};window.buttonHas=s=>relayAct.textContent.includes(s);window.scanNode=()=>{until(()=>!relayAct.disabled);if(buttonHas('Approach'))actNode();until(()=>buttonHas('Scan'));actNode()};window.replyNode=()=>{actNode();until(()=>!relayAct.disabled,90);run()};window.readyNode=()=>panel.scrollWidth<=panel.clientWidth+1&&healthy();clickId('quickNode');run()",
+    "check": "relayZone.textContent.includes('Paracortex') && pilotPin.textContent.includes('CD4') && partnerPin.textContent.includes('dendritic') && readyNode()",
+    "shot": "helper-zone"
+  },
+  {
+    "js": "key('KeyT');scanNode()",
+    "check": "relayText.textContent.includes('Different peptide') && buttonHas('Try next') && readyNode()"
+  },
+  {
+    "js": "actNode();scanNode()",
+    "check": "relayText.textContent.includes('no CD86') && !partnerPin.textContent.includes('CD86') && !relaySignal.textContent.includes('CD86') && readyNode()",
+    "shot": "missing-costimulation"
+  },
+  {
+    "js": "actNode();scanNode()",
+    "check": "buttonHas('Prime CD4') && relayText.textContent.includes('CD28') && readyNode()"
+  },
+  {
+    "js": "actNode();tick(11);key('KeyP');tick(2)",
+    "check": "buttonHas('Resume') && readyNode()",
+    "shot": "helper-priming"
+  },
+  {
+    "js": "window.pausedAt=relayProgress.style.getPropertyValue('--fraction');clickId('partnerPin');run()",
+    "check": "profiles.value==='dc2' && proteinList.textContent.includes('CD86') && readyNode()"
+  },
+  {
+    "js": "clickId('dismiss');tick(5)",
+    "check": "buttonHas('Resume') && relayProgress.style.getPropertyValue('--fraction')===pausedAt && partnerPin.textContent.includes('MHC II') && readyNode()"
+  },
+  {
+    "js": "key('KeyP');until(()=>pilotPin.textContent.includes('B cell'));tick(2)",
+    "check": "relayZone.textContent.includes('follicle') && readyNode()",
+    "shot": "b-follicle"
+  },
+  {
+    "js": "scanNode();actNode();tick(11)",
+    "check": "relaySignal.textContent.includes('BCR') && pilotPin.textContent.includes('CD79a') && partnerPin.textContent.includes('CD21') && readyNode()",
+    "shot": "b-capture"
+  },
+  {
+    "js": "until(()=>!relayAct.disabled);scanNode()",
+    "check": "relayZone.textContent.includes('T-B border') && relaySignal.textContent.includes('CD40') && pilotPin.textContent.includes('CD40') && partnerPin.textContent.includes('CD154') && buttonHas('Request help') && readyNode()",
+    "shot": "linked-recognition"
+  },
+  {
+    "js": "actNode();tick(12)",
+    "check": "relayAct.disabled && partnerPin.textContent.includes('Follicular helper') && readyNode()",
+    "shot": "tb-contact"
+  },
+  {
+    "js": "until(()=>!relayAct.disabled,90);scanNode();actNode();tick(22)",
+    "check": "relayZone.textContent.includes('Germinal') && pilotPin.textContent.includes('Follicular helper') && readyNode()",
+    "shot": "clones"
+  },
+  {
+    "js": "until(()=>!relayAct.disabled,90);scanNode();actNode();tick(19)",
+    "check": "relayZone.textContent.includes('Medullary') && pilotPin.textContent.includes('Plasma') && readyNode()",
+    "shot": "antibodies"
+  },
+  {
+    "js": "tick(23)",
+    "check": "relayTitle.textContent.includes('complete') && relayText.textContent.includes('memory') && !memoryPin.hidden && readyNode()",
+    "shot": "node-recall"
+  },
+  {
+    "js": "clickId('memoryPin');run()",
+    "check": "profiles.value==='bmem' && proteinList.textContent.includes('CD27') && !proteinList.textContent.includes('CD138') && readyNode()"
+  },
+  {
+    "js": "pick('do','resume');run()",
+    "check": "buttonHas('Replay') && !relayRecall.hidden && !memoryPin.hidden && readyNode()"
+  },
+  {
+    "js": "key('KeyT');run();scanNode()",
+    "check": "pilotPin.textContent.includes('Memory B') && relayText.textContent.includes('does not bind') && buttonHas('Try next') && memoryPin.hidden && readyNode()",
+    "shot": "memory-miss"
+  },
+  {
+    "js": "actNode();scanNode();replyNode();scanNode();actNode();tick(12)",
+    "check": "pilotPin.textContent.includes('MHC II') && partnerPin.textContent.includes('Central memory T') && partnerPin.textContent.includes('CD3') && readyNode()",
+    "shot": "memory-pair"
+  },
+  {
+    "js": "until(()=>!relayAct.disabled);actNode()",
+    "check": "relayZone.textContent.includes('Paracortex') && relayProgress.children.length===5 && readyNode()"
+  },
+  {
+    "js": "pick('journey','nk');run();scanNode();actNode()",
+    "check": "relayText.textContent.includes('withheld') && !relaySpare.hidden && readyNode()",
+    "shot": "nk-check"
+  },
+  {
+    "js": "clickId('relaySpare');run();until(()=>!relayAct.disabled);scanNode();clickId('relaySpare');run();until(()=>!relayAct.disabled);scanNode();replyNode()",
+    "check": "relayTitle.textContent.includes('complete') && readyNode()"
+  },
+  {
+    "js": "pick('journey','allergy');run();scanNode();actNode();tick(11)",
+    "check": "relayText.textContent.includes('histamine') && readyNode()",
+    "shot": "mast-release"
+  },
+  {
+    "js": "until(()=>!relayAct.disabled);scanNode();replyNode();scanNode();actNode();tick(10)",
+    "check": "relaySignal.textContent.includes('IL-5') && partnerPin.textContent.includes('CD125') && readyNode()",
+    "shot": "eosinophil"
+  },
+  {
+    "js": "pick('journey','cleanup');run();scanNode();replyNode();scanNode();actNode();tick(9)",
+    "check": "relayZone.textContent.includes('Opsonization') && readyNode()",
+    "shot": "uptake"
+  },
+  {
+    "js": "until(()=>!relayAct.disabled);scanNode();replyNode();scanNode();actNode();tick(9)",
+    "check": "pilotPin.textContent.includes('CD152') && partnerPin.textContent.includes('CD86') && readyNode()",
+    "shot": "regulation"
+  },
+  {
+    "js": "pick('journey','thymus');run();scanNode()",
+    "check": "pilotPin.textContent.includes('CD4') && pilotPin.textContent.includes('CD8') && readyNode()",
+    "shot": "thymus"
+  },
+  {
+    "js": "replyNode();key('KeyZ');run()",
+    "check": "profiles.value==='helper' && !proteinList.textContent.includes('CD8') && readyNode()"
+  },
+  {
+    "js": "clickId('dismiss');run();pick('journey','arrival');run();scanNode()",
+    "check": "relayZone.textContent.includes('venule') && relaySignal.textContent.includes('CD62L') && partnerPin.textContent.includes('CD34') && readyNode()",
+    "shot": "hev-exit"
+  },
+  {
+    "js": "actNode();tick(9);until(()=>!relayAct.disabled,90);scanNode()",
+    "check": "relayZone.textContent.includes('sinus') && pilotPin.textContent.includes('CD169') && readyNode()",
+    "shot": "sinus-capture"
+  },
+  {
+    "js": "replyNode();scanNode()",
+    "check": "relayZone.textContent.includes('Sinus floor') && buttonHas('Hand off') && readyNode()"
+  },
+  {
+    "js": "key('KeyT');scanNode()",
+    "check": "relayText.textContent.includes('does not bind') && buttonHas('Try next') && readyNode()",
+    "shot": "handoff-miss"
+  },
+  {
+    "js": "actNode();scanNode();replyNode()",
+    "check": "relayTitle.textContent.includes('complete') && relayText.textContent.includes('intact antigen') && readyNode()",
+    "shot": "antigen-handoff"
+  },
+  {
+    "js": "pick('journey','wound');run();scanNode()",
+    "check": "relayZone.textContent.includes('Acute') && pilotPin.textContent.includes('CD16b') && readyNode()",
+    "shot": "wound-acute"
+  },
+  {
+    "js": "actNode();tick(4)",
+    "check": "relayText.textContent.includes('apoptosis') && relayAct.disabled && readyNode()"
+  },
+  {
+    "js": "scanNode()",
+    "check": "pilotPin.textContent.includes('Monocyte') && pilotPin.textContent.includes('CD14') && relayZone.textContent.includes('Monocyte') && readyNode()"
+  },
+  {
+    "js": "replyNode();scanNode()",
+    "check": "relayZone.textContent.includes('Repair') && pilotPin.textContent.includes('Macrophage') && pilotPin.textContent.includes('CD40') && partnerPin.textContent.includes('CD90') && readyNode()",
+    "shot": "wound-repair"
+  },
+  {
+    "js": "replyNode();scanNode()",
+    "check": "pilotPin.textContent.includes('CD25') && relayZone.textContent.includes('Resolution') && readyNode()"
+  },
+  {
+    "js": "replyNode()",
+    "check": "relayTitle.textContent.includes('complete') && relayText.textContent.includes('stopped') && readyNode()",
+    "shot": "wound-resolution"
+  },
+  {
+    "js": "pick('journey','virus');run();scanNode()",
+    "check": "relayZone.textContent.includes('Sentinel') && pilotPin.textContent.includes('CD303') && readyNode()",
+    "shot": "ifn-sense"
+  },
+  {
+    "js": "actNode();tick(7)",
+    "check": "relaySignal.textContent.includes('interferon') && readyNode()",
+    "shot": "ifn-wave"
+  },
+  {
+    "js": "until(()=>!relayAct.disabled,90);scanNode();replyNode();scanNode()",
+    "check": "relayZone.textContent.includes('T zone') && relaySignal.textContent.includes('CD28') && partnerPin.textContent.includes('Naive CD8') && partnerPin.textContent.includes('CD28') && readyNode()",
+    "shot": "cross-priming"
+  },
+  {
+    "js": "replyNode();scanNode()",
+    "check": "relayZone.textContent.includes('Effector') && pilotPin.textContent.includes('Effector CD8') && buttonHas('Engage') && readyNode()"
+  },
+  {
+    "js": "key('KeyT');scanNode()",
+    "check": "relayText.textContent.includes('Spare') && buttonHas('Try next') && readyNode()",
+    "shot": "virus-spare"
+  },
+  {
+    "js": "actNode();scanNode();replyNode()",
+    "check": "relayTitle.textContent.includes('complete') && relayText.textContent.includes('phagocyte') && readyNode()",
+    "shot": "virus-kill"
+  },
+  {
+    "js": "pick('journey','checkpoint');run();scanNode()",
+    "check": "relayZone.textContent.includes('Recognition') && pilotPin.textContent.includes('Effector CD8') && relayText.textContent.includes('PD-L1') && partnerPin.textContent.includes('CD274') && readyNode()",
+    "shot": "checkpoint-brake"
+  },
+  {
+    "js": "actNode();tick(6)",
+    "check": "relayAct.disabled && relayText.textContent.includes('exhaustion') && readyNode()",
+    "shot": "checkpoint-synapse"
+  },
+  {
+    "js": "until(()=>!relayAct.disabled,90);run()",
+    "check": "pilotPin.textContent.includes('Exhausted CD8') && readyNode()"
+  },
+  {
+    "js": "clickId('pilotPin');run()",
+    "check": "profiles.value==='cd8ex' && proteinList.textContent.includes('CD366') && readyNode()"
+  },
+  {
+    "js": "clickId('dismiss');scanNode()",
+    "check": "relayText.textContent.includes('blocking antibody') && buttonHas('Engage again') && readyNode()"
+  },
+  {
+    "js": "key('KeyT');scanNode()",
+    "check": "relayText.textContent.includes('spared') && buttonHas('Try next') && readyNode()"
+  },
+  {
+    "js": "actNode();scanNode();actNode();tick(6)",
+    "check": "relayAct.disabled && readyNode()",
+    "shot": "checkpoint-kill"
+  },
+  {
+    "js": "until(()=>!relayAct.disabled,90);run()",
+    "check": "relayTitle.textContent.includes('complete') && relayText.textContent.includes('varies greatly') && readyNode()"
+  },
+  {
+    "js": "key('Escape');run()",
+    "check": "!panel.open && goalTitle.textContent==='Aortic root' && !fieldTrips.hidden && healthy()"
+  },
+  {
+    "js": "scenario('barrier','tissue');key('KeyX');pick('cell','bcell');run();approach();key('KeyQ');key('KeyE');run();window.prior=[phaseNumber.textContent,caseHint.textContent,cellName.textContent,health.textContent,targetName.textContent].join('/');key('KeyJ');run();pick('journey','cleanup');run();key('KeyJ');run()",
+    "check": "!panel.open && cellName.textContent==='B cell' && prior===[phaseNumber.textContent,caseHint.textContent,cellName.textContent,health.textContent,targetName.textContent].join('/') && healthy()"
+  }
 ]

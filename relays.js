@@ -138,6 +138,113 @@ Lumen.relays = (() => {
           "This other clone responds strongly to self. Watch one possible outcome of negative selection.",
           "Strong self recognition", "This self-reactive clone undergoes deletion. Some other developing cells instead become regulatory T cells.", [recognition])
       ]
+    },
+    arrival: {
+      name: "Node entry", place: "Lymph node", fog: "103848",
+      cast: {
+        naiveT: actor("helper", [-24, 4, 10], { name: "Naive helper T cell" }),
+        hev: actor("hev", [-27, 5, 2], { name: "HEV endothelial cell" }),
+        ssm: actor("ssm", [18, 8, 6], { name: "Sinus macrophage" }),
+        drop: actor("cargo", [14, 6, 12], { cargo: "amber", name: "Lymph-borne antigen" }),
+        b: actor("bcell", [24, -2, -8], { bcr: "amber", name: "Matching B cell" }),
+        otherB: actor("bcell", [30, -4, -2], { bcr: "blue", name: "Nonmatching B cell" })
+      },
+      steps: [
+        step("High endothelial venule", "naiveT", "hev", "Exit vessel", "Roll, adhere, squeeze out",
+          "Naive lymphocytes enter the node from blood through high endothelial venules. L-selectin meets addressin-bearing CD34 on the plump endothelium.",
+          "CD62L / addressin-CD34   +   integrin adhesion",
+          "The helper squeezes between endothelial cells into the T zone. CCR7 ligands then guide it deeper.",
+          [["CD62L", "CD34"]]),
+        step("Subcapsular sinus", "ssm", "drop", "Capture", "Filter the incoming lymph",
+          "Afferent lymph delivers fluid and material beneath the capsule. Sinus macrophages capture much of it before it reaches the follicles.",
+          "CD169 / sialylated material",
+          "The macrophage holds captured material at the sinus floor instead of digesting everything at once."),
+        step("Sinus floor", "ssm", "b otherB", "Hand off", "Pass intact antigen to a B cell",
+          "Follicular B cells sample intact antigen held at the sinus. At this step the antigen is still whole. Compare what a helper T cell reads.",
+          "Intact antigen / BCR",
+          "The B cell carries the same intact antigen seen in the helper journey. Open that encounter to compare the two recognition tokens.")
+      ]
+    },
+    wound: {
+      name: "Wound repair", place: "Injured stroma", fog: "173b3b",
+      cast: {
+        neut: actor("neutrophil", [-8, 0, 12], { name: "First neutrophil" }),
+        debris: actor("cargo", [0, 2, -6], { complement: true, name: "Cell debris" }),
+        mono: actor("mono", [-16, -3, 0]),
+        debris2: actor("cargo", [6, 1, -24], { complement: true, name: "Damaged matrix remnant" }),
+        fibro: actor("fibro", [14, 2, -40]),
+        reg: actor("treg", [-4, 2, -58])
+      },
+      steps: [
+        step("Acute phase", "neut", "debris", "Engulf", "Clear fast, then retire",
+          "Neutrophils arrive first and work fast. Speed has a cost: these cells are short-lived.",
+          "CR3 / iC3b   +   granule enzymes",
+          "The debris is inside the neutrophil. Its work done, this neutrophil undergoes apoptosis, a planned retirement that limits collateral injury. A monocyte follows the chemical trail."),
+        step("Monocyte arrival", "mono", "debris2", "Scavenge", "From blood cell to tissue cell",
+          "This monocyte entered the tissue along a CCL2 trail. Scavenging continues, but watch what happens to the cell itself.",
+          "CCL2 trail / adhesion   +   uptake",
+          "The monocyte matures into a tissue macrophage. Compare its surface before and after in the membrane view: the lineage is continuous, the program has changed."),
+        step("Repair signal", "mono", "fibro", "Signal repair", "Ask the matrix builder",
+          "Macrophages do more than eat. Contact and cytokine cues can ask fibroblasts to rebuild matrix.",
+          "Repair cue / fibroblast program",
+          "The fibroblast deposits new matrix strands. The same program in excess becomes fibrosis. Repair is a dose, not a switch."),
+        step("Resolution", "reg", "mono", "Resolve", "Dial the response down",
+          "A regulatory T cell restrains the macrophage program and favors resolution over further recruitment.",
+          "IL-10 / restraint",
+          "Recruitment falls and repair completes the scene. Inflammation protected this tissue only because it also stopped.")
+      ]
+    },
+    virus: {
+      name: "Interferon relay", place: "Infected airway", fog: "2c3442",
+      cast: {
+        pdc: actor("pdc", [-10, 2, 12]),
+        infected: actor("cilia", [0, 1, -4], { stress: true, peptide: "amber", name: "Infected epithelial cell" }),
+        dc1: actor("dc1", [-16, -2, -6]),
+        naive: actor("cd8", [8, -1, -20], { tcr: "amber", name: "Naive CD8 T cell" }),
+        second: actor("cilia", [6, 3, -44], { stress: true, peptide: "amber", name: "Second infected cell" }),
+        healthy: actor("cilia", [14, 0, -38], { name: "Uninfected neighbor" })
+      },
+      steps: [
+        step("Sentinel", "pdc", "infected", "Sense", "Detect the viral pattern",
+          "A plasmacytoid dendritic cell samples material near the infected cell. It recognizes a viral pattern without becoming infected itself.",
+          "Type I interferon release",
+          "Interferon diffuses outward. It does not kill directly. It warns neighbors and supports antiviral programs in surrounding cells."),
+        step("Acquisition", "dc1", "infected", "Acquire", "Collect material from the dying cell",
+          "A cDC1 can take up material from infected cells. It does not need to be infected itself.",
+          "Uptake of dying-cell material",
+          "The dendritic cell now carries a viral peptide. It migrates toward the T zone to find a matching naive CD8 cell."),
+        step("T zone", "dc1", "naive", "Cross-prime", "Prime a naive killer",
+          "The cDC1 displays the acquired peptide on its own MHC I, the cross-presentation pathway. A matching naive CD8 still needs costimulation.",
+          "TCR + CD8 / MHC I peptide   &   CD28 / CD86",
+          "The CD8 cell is armed. It leaves the node and follows chemokine trails back toward infected tissue.",
+          [["MHC-I", "CD3"], ["CD86", "CD28"]]),
+        step("Effector return", "naive", "second healthy", "Engage", "Kill the infected cell, spare the neighbor",
+          "Back in tissue, the armed CD8 reads peptides on MHC I. The infected cell displays the viral peptide. Its neighbor does not.",
+          "TCR / MHC I peptide   +   granule release",
+          "The infected cell dies at the synapse and a phagocyte will clear it. Interferon warned the tissue. The killer finished the specific work.",
+          [["CD3", "MHC-I"]])
+      ]
+    },
+    checkpoint: {
+      name: "Tumor checkpoint", place: "Tumor margin", fog: "302641",
+      cast: {
+        cd8: actor("cd8", [-8, 0, 10], { primed: true, tcr: "amber", name: "Effector CD8 T cell" }),
+        tumorA: actor("pdltumor", [0, 2, -8], { peptide: "amber", name: "PD-L1-positive tumor cell" }),
+        drug: actor("cargo", [-14, -2, -4], { hidden: true, drug: true, name: "Checkpoint-blocking antibody" }),
+        neighbor: actor("host", [12, -1, -26], { name: "Healthy stromal cell" })
+      },
+      steps: [
+        step("Recognition", "cd8", "tumorA", "Engage", "The attack stalls",
+          "The peptide matches. Scan closely: this tumor also displays PD-L1, which engages PD-1 on the attacking T cell.",
+          "TCR / MHC I   &   PD-L1 / PD-1 brake",
+          "The synapse forms but PD-1 signaling blunts granule release. The tumor survives. Sustained exposure pushes the T cell toward exhaustion.",
+          [["CD3", "MHC-I"], ["CD279", "CD274"]]),
+        step("Blockade", "cd8", "tumorA neighbor", "Engage again", "Release the brake",
+          "A blocking antibody now occupies PD-1. Repeat the same contact with the brake held. This is the principle behind checkpoint inhibitor therapy, simplified.",
+          "TCR / MHC I   +   PD-1 blocked",
+          "With the brake blocked, granule release completes and the tumor cell dies. Real checkpoint therapy varies greatly between patients and tumors. This shows the mechanism, not the success rate.",
+          [["CD3", "MHC-I"]])
+      ]
     }
   };
 
@@ -153,7 +260,7 @@ Lumen.relays = (() => {
 
   function radius(type) {
     if (type === "cargo") return 1.9;
-    if (type === "host" || type === "macro" || type === "mast") return 3.85;
+    if (type === "host" || type === "macro" || type === "mast" || type === "pdltumor" || type === "tumor" || type === "cilia") return 3.85;
     return cells[type].shape === 2 ? 2.75 : 3.1;
   }
   function carries(a, id) { return cells[a.type]?.markers.some(m => m.id === id); }
@@ -220,6 +327,16 @@ Lumen.relays = (() => {
         if (!this.index && m.peptide !== t.tcr) return "The helper does not recognize this peptide.";
         if (this.index === 1 && !m.activated) return "The macrophage has not received help.";
       }
+      if (this.id === "arrival") {
+        if (this.index === 2 && this.actors.ssm.cargo !== a.bcr) {
+          return "This B cell's receptor does not bind the captured antigen. Try the other B cell.";
+        }
+      }
+      if (this.id === "virus" && this.index === 3) {
+        if (!this.actors.naive.primed) return "This CD8 cell has not been cross-primed.";
+        if (!a.peptide) return "No viral peptide on this neighbor's MHC I. Spare it.";
+      }
+      if (this.id === "checkpoint" && !a.peptide) return "No tumor peptide here. This healthy cell must be spared.";
       return "";
     }
     get reading() {
@@ -236,6 +353,27 @@ Lumen.relays = (() => {
       ][this.index];
       if (this.id === "thymus") return this.pilot.strong ? "Strong self recognition. This clone will not exit." :
         this.index ? "No strong reaction to this self peptide." : "Weak but useful recognition of class II MHC.";
+      if (this.id === "arrival") return [
+        "L-selectin meets addressin-bearing CD34. Rolling can become adhesion.",
+        "Lymph-borne material is within reach of CD169. Capture it at the sinus.",
+        "The captured antigen is intact and this receptor fits it. Hand it over."
+      ][this.index];
+      if (this.id === "wound") return [
+        "Complement-tagged debris is in reach. Engulf it.",
+        "The monocyte has followed the trail. Continue scavenging.",
+        "The matured macrophage can signal the fibroblast to rebuild.",
+        "The regulatory cell can restrain the macrophage program."
+      ][this.index];
+      if (this.id === "virus") return [
+        "A viral pattern is present here. Sound the interferon warning.",
+        "Material from the infected cell can be acquired for cross-presentation.",
+        "The peptide sits on the dendritic cell's MHC I. CD86 offers costimulation.",
+        "Viral peptide shows on this target's MHC I. This is a legitimate target."
+      ][this.index];
+      if (this.id === "checkpoint") return [
+        "Peptide matches, but PD-L1 is displayed here. The brake will engage.",
+        "PD-1 is occupied by the blocking antibody. The brake is held."
+      ][this.index];
       return this.step.signal;
     }
     nextPartner() {
@@ -297,6 +435,32 @@ Lumen.relays = (() => {
         if (!this.index) this.pilot.type = "helper";
         if (this.pilot.strong) this.pilot.hidden = true;
       } else if (this.id === "allergy") this.pilot.released = true;
+      else if (this.id === "arrival") {
+        const { naiveT, ssm, b } = this.actors;
+        if (!this.index) naiveT.destination = [-6, 1, -14];
+        else if (this.index === 1) { ssm.cargo = this.target.cargo; this.target.hidden = true; }
+        else { b.antigen = ssm.cargo; b.destination = [27, 0, -30]; }
+      } else if (this.id === "wound") {
+        const { neut, mono, fibro } = this.actors;
+        if (!this.index) { this.target.hidden = true; neut.hidden = true; }
+        else if (this.index === 1) { this.target.hidden = true; mono.type = "macro"; mono.destination = [10, 1, -34]; }
+        else if (this.index === 2) fibro.matrix = true;
+        else mono.restrained = true;
+      } else if (this.id === "virus") {
+        const { dc1, naive } = this.actors;
+        if (!this.index) this.target.ifn = true;
+        else if (this.index === 1) { dc1.peptide = "amber"; dc1.destination = [4, 0, -18]; }
+        else if (this.index === 2) {
+          Object.assign(naive, { primed: true, name: "Effector CD8 T cell", destination: [7, 1, -40] });
+        }
+        else this.target.hidden = true;
+      } else if (this.id === "checkpoint") {
+        const { cd8, drug } = this.actors;
+        if (!this.index) {
+          Object.assign(cd8, { type: "cd8ex", name: "Exhausted CD8 T cell" });
+          drug.hidden = false;
+        } else this.target.hidden = true;
+      }
       this.history.push({ time: this.time, pilot: this.step.pilot, partner: this.target.key, result: this.step.result });
       this.progress = this.choice = this.scan = 0;
       this.read = this.follow = false;

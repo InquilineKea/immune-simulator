@@ -108,6 +108,27 @@
         check(w.block && !b.helped, "Unrelated B cell received help");
         b.peptide = peptide;
       }
+      if (id === "arrival" && i === 2) {
+        w.nextPartner();
+        approach(w);
+        check(w.block.includes("receptor"), "Nonmatching B cell accepted the antigen");
+        w.act();
+        approach(w);
+      }
+      if (id === "virus" && i === 3) {
+        w.nextPartner();
+        approach(w);
+        check(w.block.includes("Spare"), "Uninfected neighbor attackable");
+        w.act();
+        approach(w);
+      }
+      if (id === "checkpoint" && i === 1) {
+        w.nextPartner();
+        approach(w);
+        check(w.block.includes("spared"), "Healthy stromal cell attackable");
+        w.act();
+        approach(w);
+      }
       act(w, id === "nk" && i !== 2);
     }
     check(w.complete && w.history.length === path.steps.length, `Unfinished ${id}`);
@@ -135,6 +156,14 @@
     if (id === "cleanup") check(a.coated.hidden && a.fragment.hidden && !has(a.dc.type, "CD86"), "Uptake or regulation failed");
     if (id === "thymus") check(a.developing.type === "helper" && !a.developing.hidden && a.reactive.hidden, "Selection failed");
     if (id === "allergy") check(a.mast.released && a.baso.released && a.th2.released, "Missing mediator release");
+    if (id === "arrival") check(a.ssm.cargo === "amber" && a.drop.hidden && a.b.antigen === "amber" &&
+      !a.otherB.antigen && !a.naiveT.destination, "Sinus handoff failed");
+    if (id === "wound") check(a.neut.hidden && a.debris.hidden && a.debris2.hidden && a.mono.type === "macro" &&
+      a.fibro.matrix && a.mono.restrained, "Wound program failed");
+    if (id === "virus") check(a.infected.ifn && a.dc1.peptide === "amber" && a.naive.primed &&
+      a.second.hidden && !a.healthy.hidden, "Interferon relay failed");
+    if (id === "checkpoint") check(a.cd8.type === "cd8ex" && !a.drug.hidden && a.tumorA.hidden &&
+      !a.neighbor.hidden, "Checkpoint brake failed");
   }
   print(`PASS: ${Object.keys(cells).length} surface profiles, ${Object.keys(proteins).length} protein entries, ${Object.keys(journeys).length} encounters and negative controls`);
 })();

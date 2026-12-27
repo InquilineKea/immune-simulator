@@ -347,7 +347,7 @@
       <h3>Visit a lymph node</h3>
       <p>Press J to enter the helper T zone. Switch partners with T to compare a mismatched peptide with a match that lacks costimulation. In the follicle, capture gold antigen as a B cell. At the border, the helper checks a peptide (mint) from that antigen, not the intact protein.</p>
       <p>Follow one B-cell clone into two fates: a plasma cell secretes antibodies and a memory B cell retains its receptor. Choose <strong>Test memory</strong> to pilot that memory cell and meet a CD4 memory cell from the first response. Each handoff changes your viewpoint, not the cell&rsquo;s lineage.</p>
-      <p>Choose another encounter to explore phagocytosis and complement, NK restraint, allergy or thymic selection. F approaches, Q scans and E acts. P pauses a contact. Drag to orbit. Closing returns to the suspended flight.</p>
+      <p>Choose another encounter to explore phagocytosis and complement, NK restraint, allergy or thymic selection. Follow a naive lymphocyte in through a high endothelial venule and watch a sinus macrophage hand intact antigen to a B cell; resolve a wound from neutrophil to macrophage, fibroblast and regulatory T cell; relay interferon into cross-priming and a precise CD8 kill; or test a tumor's PD-L1 brake and release it with a blocking antibody. F approaches, Q scans and E acts. P pauses a contact. Drag to orbit. Closing returns to the suspended flight.</p>
       <p>Z or the CD tags under your pilot open a 3D membrane. Tap a label to highlight the protein, or pick a different cell from the atlas. CD numbers name many kinds of molecules. TCR and BCR complexes are grouped with their signaling chains. Shapes, colors, locations and counts are schematic.</p>
       <div class="buttonRow">${button("node", "Visit helper T zone", "calls")}${button("surface", "Inspect CD markers", "search")}</div>
       <h3>Travel by blood</h3>
@@ -358,7 +358,7 @@
       <p>From tissue, choose Venous return to follow a circulating cell. This pauses the local case; it does not move a resident cell into blood. Arteries carry blood away from the heart, even when oxygen-poor. Red and blue on the map indicate vessels, not blood color.</p>
       <p>G cuts away the vessel and shows two modeled heartbeats at the pilot&rsquo;s position. The map represents selected pathways. Cells are enlarged and distances and times compressed. Steering and pulse speeds are teaching aids, not a flow solver.</p>
       <h3>Arrive at a site</h3>
-      <p>In the local view, follow the teal signal, adhere, then squeeze through the endothelial junction.</p>
+      <p>In the local view, follow the teal signal, adhere, then squeeze through the endothelial junction. Scan the venule wall: flattened pericytes sheath its outer surface, and migrating cells exit through the gaps in that sheath.</p>
       ${touch ? "<p>Use the left stick to move and the right arrows to rise or dive. Drag to turn, pinch to zoom and tap the glowing marker to approach it.</p>" : ""}
       <dl class="controls">${commands.map(([k, v]) => `<div><dt>${k}</dt><dd><kbd>${v}</kbd></dd></div>`).join("")}</dl>
       <h3>Inside the brain</h3>

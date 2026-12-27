@@ -17,6 +17,9 @@ Lumen.markers = (() => {
   protein("CD154", "CD40 ligand", "cluster", rose, "An activated helper can briefly display CD40L to a B cell or macrophage. This ligand is not a secreted antibody.");
   protein("CD278", "ICOS", "pair", aqua, "An inducible costimulator that helps sustain follicular helper T cells during interactions with B cells.");
   protein("CD279", "PD-1", "lobe", lime, "An inhibitory receptor often abundant on germinal-center follicular helpers. Its presence alone does not mean the T cell is exhausted.");
+  protein("CD274", "PD-L1", "lobe", lilac, "A ligand that engages PD-1. Some tumors and some healthy cells display it; it restrains nearby T-cell attack but is not itself a cancer test.");
+  protein("CD366", "TIM-3", "chain", lilac, "A receptor associated with sustained stimulation. Together with other cues it can mark an exhausted state; alone it does not prove one.");
+  protein("CD169", "Sialoadhesin", "brush", gold, "Siglec-1. Binds sialylated material. Helps subcapsular sinus macrophages capture lymph-borne material for neighboring B cells.");
   protein("CD25", "IL-2 receptor alpha", "lobe", rose, "Part of the high-affinity IL-2 receptor. Often abundant on regulatory T cells and also induced on other activated T cells.");
   protein("CD152", "CTLA-4", "pair", lilac, "Binds CD80 and CD86 and can limit costimulation. Much CTLA-4 is intracellular; only a surface fraction is shown.");
   protein("CD2", "Adhesion receptor", "lobe", gold, "Can bind CD58 to help stabilize contact between a lymphocyte and another cell.");
@@ -80,7 +83,8 @@ Lumen.markers = (() => {
   profile("tfh", "CD4 CD3 CD154 CD185 CD278 CD279", "Follicular helper T", "bca4ff", 1, "A primed CD4 helper follows the follicular cue CXCL13 via CXCR5. Contact with B cells supports further specialization.");
   profile("th1", "CD4 CD3 CD154 CD183", "Type 1 helper T", "94b4ff", 1, "A primed helper can signal to a macrophage by contact and interferon gamma.");
   profile("th2", "CD4 CD3 CD294 CD154", "Type 2 helper T", "ffbe82", 1, "Can supply IL-4, IL-5 and IL-13 in type 2 responses.");
-  profile("cd8", "CD8 CD3 CD183 CD45");
+  profile("cd8", "CD8 CD3 CD183 CD28 CD279 CD45");
+  profile("cd8ex", "CD8 CD3 CD279 CD366 CD45", "Exhausted CD8 example", "7d95c9", 1, "Sustained stimulation can leave a CD8 cell with inhibitory receptors such as PD-1 and TIM-3. This is a state, not a separate lineage.");
   profile("treg", "CD4 CD3 CD25 CD152");
   profile("trm", "CD69 CD3 CD103 CD8");
   profile("tmem", "CD4 CD3 CD197 CD27", "Central memory T", "91eafe", 1, "An antigen-experienced CD4 cell that can revisit lymphoid organs.");
@@ -104,6 +108,7 @@ Lumen.markers = (() => {
   group = "Phagocytes and dendritic cells";
   profile("mono", "CD14 CD192 CD11b CD64");
   profile("macro", "CD11b CD64 CD40 MHC-II");
+  profile("ssm", "CD169 CD11b CD206 CD45", "Subcapsular sinus macrophage", "e8c169", 3, "A macrophage anchored beneath the lymph-node capsule. It captures lymph-borne material and can pass intact antigen toward follicular B cells.");
   profile("micro", "CD11b CD45");
   profile("pvm", "CD163 CD206 CD11b CD45");
   profile("dc1", "CD141 CD11c CD86 MHC-I MHC-II CD80");
@@ -115,6 +120,8 @@ Lumen.markers = (() => {
   profile("platelet", "CD41 CD61 CD31", "Platelet", "ffcfa1", 0, "A small disc-shaped fragment of a megakaryocyte, not a whole nucleated cell.");
   profile("progenitor", "CD34 CD117 CD45", "Blood progenitor", "c5b2eb", 1, "A marrow precursor. The CD34-positive population includes many stages of blood-cell development.");
   profile("endo", "CD31 CD54 CD144");
+  profile("hev", "CD31 CD54 CD34", "HEV endothelial cell", "f2a0b6", 3, "A plump endothelial cell of a high endothelial venule. Its CD34 can carry addressin sugars that L-selectin recognizes.");
+  profile("lymph", "CD144 CD31", "Lymphatic endothelial cell", "9fd8b9", 3, "A lymphatic vessel lining cell. Lymphatic endothelium has loose overlapping junctions that admit interstitial fluid, particles and migrating cells.");
   profile("pericyte", "CD90 CD44", "Pericyte", "f4a770", 3, "An example of a vessel-supporting mural cell. Position and morphology matter; these markers overlap with stromal cells.");
   group = "Lymphoid stroma and tissue";
   profile("fdc", "CD21 CD35 CD54", "Follicular dendritic cell", "ffd382", 2, "A stromal cell that holds intact coated antigen for B cells. It is not a conventional dendritic cell.");
@@ -123,9 +130,10 @@ Lumen.markers = (() => {
   profile("fibro", "CD90 CD44");
   profile("neuron", "CD56 CD90", "Neuron", "dd9bb6", 2, "Neural and immune cells can share surface proteins. NCAM is one example.");
   profile("astro", "CD44 CD56", "Astrocyte", "60ebd0", 2, "A CD44-positive example of a glial cell. Endfeet surround the brain vascular unit.");
-  profile("cilia", "CD326 CD44", "Ciliated epithelial cell", "88dacb", 0, "Cilia move material along the airway surface.");
+  profile("cilia", "CD326 CD44 MHC-I", "Ciliated epithelial cell", "88dacb", 0, "Cilia move material along the airway surface. Like other nucleated cells they display peptides on class I MHC; interferon can increase this display.");
   profile("host", "CD47 CD44 MHC-I", "Tissue cell", "eeac89", 0, "In a patrol, healthy and altered cells share this panel. A CD list cannot tell you the peptide match.");
   profile("tumor", "CD47 CD44 MHC-I", "Tumor cell example", "fa88a3", 0, "A possible surface shared with healthy cells. There is no universal tumor CD profile.");
+  profile("pdltumor", "CD47 CD44 MHC-I CD274", "Checkpoint-positive tumor example", "f2709d", 0, "A tumor example that also displays PD-L1. Some healthy cells express PD-L1 too; it is an evasion clue in context, not a diagnosis.");
 
   function strip(type, count = 3, featured = []) {
     const panel = cells[type].markers;

@@ -14,7 +14,7 @@ The flight opens at the **aortic root** with a course to the brain. Four buttons
 | [Capillary lap](Lumen.html#neural/loop) | Follow the highlighted stages back to the aorta. Press G immediately to see the two channels rejoin. |
 | [Brain venule](Lumen.html#neural/blood) | Follow the junction, enter the PVS, survey its macrophage and hand off to microglia. |
 | [Immune signals](Lumen.html#barrier/tissue) | Press Y to follow a macrophage call as a responder or track a recruit. |
-| [Helper T zone](Lumen.html#node) | Press J for five guided encounters, from dendritic-cell priming to B-cell memory. |
+| [Helper T zone](Lumen.html#node) | Press J for nine guided encounters, from dendritic-cell priming to B-cell memory, node entry, wound repair, interferon and tumor checkpoints. |
 | [Cell atlas](Lumen.html#cells/helper) | Press Z to orbit any cell and select its enlarged surface proteins. |
 | [Stray tumor cells](Lumen.html#tumor/tissue) | Pilot a primed killer T cell. Compare with the [infected-cell patrol](Lumen.html#infected/tissue). |
 | [Circulating tumor cell](Lumen.html#tumor/blood) | Scan with Q before crossing the vessel wall. The sighting is separate from the tissue patrol. |
@@ -49,9 +49,17 @@ In tissue, choose [Signals](previews/signals.jpg) or press **Y**. A neighbor can
 
 ![A macrophage calls CD8 cells over CXCL10](previews/call.jpg)
 
+## Read the vessel wall
+
+Open [barrier stroma](Lumen.html#barrier/tissue), press **G** and track a macrophage. Orbit toward the venule to see the flattened **pericytes** on its outer wall. Select a pericyte label to inspect CD90 and CD44. These markers are shared with other cells, so look at the cell's shape and position too.
+
+The pericyte sheath has gaps. The model places the crossing used by migrating cells in one of them. In the brain, the BBB cutaway shows pericytes within the basement-membrane layers instead.
+
+![Pericyte labeled CD90 and CD44 beside the venule crossing](previews/pericyte-scan.jpg)
+
 ## Visit the helper T zone
 
-**J** opens five guided encounters. In the [lymph node](Lumen.html#node), a migratory dendritic cell arrives in the paracortex carrying a peptide on MHC II. Switch partners with **T** to compare a mismatched peptide with a match that arrives without CD86 costimulation: only peptide recognition plus the CD28 second signal primes the CD4 cell.
+**J** opens nine guided encounters. In the [lymph node](Lumen.html#node), a migratory dendritic cell arrives in the paracortex carrying a peptide on MHC II. Switch partners with **T** to compare a mismatched peptide with a match that arrives without CD86 costimulation: only peptide recognition plus the CD28 second signal primes the CD4 cell.
 
 You then follow the same clone to the B-cell follicle. As a B cell, your BCR tests the intact gold antigen held by a follicular dendritic cell; the wrong FDC carries a nonmatching antigen. Capture yields a processed peptide (mint) on MHC II. At the T&ndash;B border, the primed helper recognizes that peptide and grants help through CD154/CD40 plus IL-21. In the germinal center, helper support selects a clone; in the medullary cord, a plasma cell secretes antibodies against the matching antigen while a memory B cell retains its BCR.
 
@@ -63,9 +71,23 @@ The other journeys are [Tissue cleanup](Lumen.html#node/cleanup) (helper licensi
 
 ![Two memory cells check antigen and peptide](previews/memory.jpg)
 
+## Enter the node, repair a wound, relay interferon
+
+Four further encounters trace whole immune programs across several cell types.
+
+[Node entry](Lumen.html#node/arrival) follows a naive helper T cell rolling out of a [high endothelial venule](previews/homing.jpg) as CD62L meets addressin-bearing CD34, then moves to the subcapsular sinus, where a CD169-positive [sinus macrophage](previews/sinus.jpg) filters incoming lymph and [hands intact antigen](previews/handoff.jpg) to a matching follicular B cell — the same antigen the helper journey later reads as a peptide. The node itself now shows its capsule, afferent and efferent lymphatics, sinus floor and medullary cords; scan to label them.
+
+![A sinus macrophage filters lymph-borne antigen](previews/sinus.jpg)
+
+[Wound repair](Lumen.html#node/wound) resolves inflammation in order: a neutrophil engulfs debris and undergoes apoptosis, a monocyte scavenges and matures into a tissue macrophage — compare its surface before and after — the matured macrophage asks a fibroblast to deposit [new matrix](previews/matrix.jpg), and a regulatory T cell resolves the scene. Inflammation protects tissue only because it also stops.
+
+[Interferon relay](Lumen.html#node/virus) chains four cells against a viral infection: a plasmacytoid dendritic cell senses the pattern and broadcasts [type I interferon](previews/interferon.jpg), a cDC1 acquires dying-cell material, [cross-primes a naive CD8](previews/priming.jpg) through peptide-MHC I plus CD86 costimulation, and the armed killer returns to eliminate the infected cell while sparing the uninfected neighbor that lacks the viral peptide.
+
+[Tumor checkpoint](Lumen.html#node/checkpoint) shows a single braking mechanism twice. A primed CD8 recognizes a tumor peptide, but the tumor's PD-L1 engages PD-1 and [the attack stalls](previews/checkpoint.jpg) into exhaustion — watch the surface gain TIM-3. Repeating the same contact with a blocking antibody occupying PD-1 [releases the brake](previews/blockade.jpg) and the tumor dies. Real checkpoint therapy varies greatly between patients and tumors; the scene isolates the mechanism, not the success rate.
+
 ## Inspect a cell's surface
 
-**Z** or the CD tags under the pilot open the cell atlas: a rotatable membrane view for each of the 44 modeled profiles. Pin-shaped labels on the surface select individual proteins; the list shows 63 entries, including 59 CD molecules plus KIR, Fc&epsilon;RI and MHC I/II as named non-CD structures. Number keys select a protein, bracket keys change the cell profile and **R** resets the view. The same profiles decorate cells in the world and in contact scenes.
+**Z** or the CD tags under the pilot open the cell atlas: a rotatable membrane view for each of the 49 modeled profiles. Pin-shaped labels on the surface select individual proteins; the list shows 66 entries, including 62 CD molecules plus KIR, Fc&epsilon;RI and MHC I/II as named non-CD structures. Number keys select a protein, bracket keys change the cell profile and **R** resets the view. The same profiles decorate cells in the world and in contact scenes.
 
 ![Surface proteins on a CD4 helper T cell](previews/proteins.jpg)
 
@@ -107,7 +129,7 @@ The vessel, aperture, red blood cells, migrating agents and tissue fibers are in
 
 The game uses a fixed 30 Hz agent clock and 10 Hz field updates. Alarm, resolution, CXCL10 and CCL2 share a 27 x 15 x 29 lattice with reflecting outer boundaries. A six-neighbor stencil diffuses and decays each field; resolution damps the alarm. The brain model bounds the two named chemokines to parenchyma. A separate systemic relay recruits cells in blood. Hill occupancy, finite-difference gradients, stochastic drift and neighborhood anchoring determine local responses.
 
-There are **16 playable roles**, ten available in circulation. Resident macrophages, cDC1, cDC2, resident memory T cells, PVS macrophages and microglia have compartment restrictions. ILC1/2/3, basophils, mast cells, plasmacytoid dendritic cells, fibroblasts and endothelium contribute as simulated neighbors. The encounter scenes add specialized states such as follicular helper T cells, plasma cells and memory cells. Each of the 44 cell profiles carries a named surface-protein panel; CD molecules are marked separately from receptors and other structures such as KIR, Fc&epsilon;RI, the BCR and MHC.
+There are **16 playable roles**, ten available in circulation. Resident macrophages, cDC1, cDC2, resident memory T cells, PVS macrophages and microglia have compartment restrictions. ILC1/2/3, basophils, mast cells, plasmacytoid dendritic cells, fibroblasts and endothelium contribute as simulated neighbors. The encounter scenes add specialized states such as follicular helper T cells, plasma cells, memory cells, subcapsular sinus macrophages, exhausted CD8 cells and checkpoint-positive tumor cells. Each of the 49 cell profiles carries a named surface-protein panel; CD molecules are marked separately from receptors and other structures such as KIR, Fc&epsilon;RI, the BCR and MHC.
 
 **God mode** cuts away the near vessel wall. Drag to orbit, scroll to zoom and move with WASD. In circulation, inspect two modeled heartbeats and change the flow scale. In tissue, track a cell, compare the four fields, vary the clock, switch feedback laws and change diffusion, sensing, drift, flow, recruitment, resolution or memory parameters. The controls are bounded and do not evaluate arbitrary code.
 
@@ -149,11 +171,11 @@ Drag the atlas to orbit XYZ data. Quantitative analysis is explicitly **XY**: un
 - `analysis.js`, `spatial.js`, `lab.js`: numerical models and interactive views.
 - `checks/pack.py`: standard-library packer. It inlines the local resources and hashes the script in the portable page's content security policy. After editing, regenerate `Lumen.html` with this script.
 - `checks/models.js`, `checks/routes.js`, `checks/surfaces.js`: numerical, mission, route and surface/encounter regressions. Load `space.js`, `cases.js`, `ecology.js`, `markers.js`, `relays.js`, `meshes.js`, `circulation.js`, `vasculature.js`, `anatomy.js`, `barrier.js`, `analysis.js`, `spatial.js`, `relayart.js` and the three checks in a shared JavaScriptCore shell.
-- `checks/Viewer.m` and the scenario JSON files: optional Apple WebKit harness. It uses an offscreen nonpersistent view, file URLs and a synthetic animation clock. Build with Apple Clang, ARC, AppKit and WebKit. Arguments are the absolute checks directory, width, height, scenario path (or `-` for an opening image), then `index` or `portable` to select the source or standalone edition. For `checks/shortcuts.json`, pass the desired fragment without `#` as the last argument, for example `portable neural/bbb`.
+- `checks/Viewer.m` and the scenario JSON files: optional Apple WebKit harness. It uses an offscreen nonpersistent view, file URLs and a synthetic animation clock. Build with Apple Clang, ARC, AppKit and WebKit. Arguments are the absolute checks directory, width, height, scenario path (or `-` for an opening image), then `index` or `portable` to select the source or standalone edition. For encounters and membranes, stop there: the dimensions already set the viewport, and both suites start at the aortic root. An extra argument is a URL fragment, not a device name. For example, use `portable neural/bbb` with `checks/shortcuts.json` to test the BBB link.
 - `checks/Previews.m`: optional guide image builder. Compile with Apple Clang, ARC, AppKit, ImageIO and CoreGraphics. Pass the project root to regenerate the JPEGs from the WebKit captures.
 - `checks/preview.py`: optional loopback-only preview on port 8975. It reads `Lumen.html` on each request, not at server startup. Opening the file directly is sufficient.
 
-The model checks cover all 76 scenarios, branch continuity, shared outlets, downstream reachability, repeated circuits, compartment boundaries, recruitment, CD8 contact, numerical lab results, 44 surface profiles and all five encounters with their negative controls. WebKit checks exercise the catalog, live controls, route choices, BBB layers, patrols, signals, helper-T priming and recall, the cell atlas, reports, labs and a synthetic cell-table import. The narrow viewport is 390 x 844 CSS pixels. This is not testing on a physical phone, profiling every GPU or validating the science empirically.
+The model checks cover all 76 scenarios, branch continuity, shared outlets, downstream reachability, repeated circuits, compartment boundaries, recruitment, CD8 contact, numerical lab results, 49 surface profiles, 66 protein entries and all nine encounters with negative controls. WebKit checks exercise the catalog, live controls, route choices, BBB layers, patrols, signals, helper-T priming and recall, the return to flight, the cell atlas, reports, labs and a synthetic cell-table import. The narrow viewport is 390 x 844 CSS pixels. This is not testing on a physical phone, profiling every GPU or validating the science empirically.
 
 There are no imported code packages, CDN assets, telemetry or remote requests. WebKit and JavaScriptCore checks used system tools and the code in this directory. This does not audit the browser, OS or GPU drivers. Only import a table you are permitted to use. Reloading discards game progress and in-memory data.
 
