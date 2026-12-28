@@ -9,10 +9,11 @@ Lumen.navigation = (() => {
   }
   const labels = {
     brain: [271, 33], lung: [49, 126], airway: [51, 74], heart: [306, 146],
-    skin: [309, 258], stroma: [49, 180], gut: [57, 284], liver: [55, 232], joint: [300, 344]
+    skin: [309, 258], stroma: [49, 180], gut: [57, 284], liver: [55, 232], joint: [300, 344],
+    kidney: [312, 204], foot: [290, 410]
   };
   const landmarks = {
-    infra: "Mesenteric origin", svcLower: "Azygos junction", ivcUpper: "Hepatic junction", ra: "Tricuspid inflow"
+    infra: "Mesenteric origin", lowerAorta: "Renal and iliac branches", svcLower: "Azygos junction", ivcUpper: "Hepatic junction", ra: "Tricuspid inflow"
   };
   const areas = {
     root: ["Heart muscle", "Head, arms & trunk"],
@@ -21,7 +22,9 @@ Lumen.navigation = (() => {
     distalArch: ["Left arm", "Chest & abdomen"],
     descending: ["Airway", "Abdomen & legs"],
     abdomen: ["Liver", "Intestine & legs"],
-    infra: ["Intestine", "Knee"],
+    infra: ["Intestine", "Kidney & legs"],
+    lowerAorta: ["Kidney", "Legs"],
+    popliteal: ["Knee", "Lower leg & foot"],
     trunk: ["Right lung", "Left lung"]
   };
   const facts = {
@@ -48,13 +51,18 @@ Lumen.navigation = (() => {
     bronchialV: "This route carries blood from the right airway wall to the azygos vein.",
     portal: "The portal vein brings intestinal blood to the liver before it reaches the heart.",
     hepaticV: "Hepatic veins drain the liver into the inferior vena cava.",
+    renalA: "The left renal artery branches from the abdominal aorta. The kidney is a waypoint here, with no local scene.",
+    renalV: "The left renal vein passes in front of the aorta to join the inferior vena cava.",
+    tibial: "The anterior tibial artery runs down the front of the lower leg.",
+    dorsalis: "The dorsalis pedis artery, its continuation, supplies the top of the foot. The foot is a waypoint with no local scene.",
+    dorsalVein: "The dorsal venous arch collects blood from the foot and drains into leg veins.",
     trunk: "The pulmonary trunk divides into right and left pulmonary arteries."
   };
   const describe = n => notes[n.id] || (n.micro && n.fork ? "The arteriole divides. Both channels drain to the same venule." :
     n.micro ? "Two capillaries converge here. Watch the cells spread out in the widening lumen." :
     n.valve === "Venous valve" ?
     "Paired valve leaflets help limit reverse flow in this limb vein." : facts[n.type]);
-  const shortName = site => site === "brain" ? "Brain" : sites[site].name;
+  const shortName = circulation.goalName;
   const xy = n => `${n.x} ${n.y}`;
   const silhouette = `
     <path class="bodyOutline" d="M180 4C152 4 148 23 153 43Q156 59 168 65L166 76L123 85Q102 88 98 108L83 162Q75 171 72 189L56 230Q43 243 45 257L44 272Q52 279 60 264L69 247L72 227Q96 196 102 172L125 129Q128 153 137 178L132 225Q119 253 128 287L144 351Q142 372 155 411L149 430Q153 437 171 433L174 414L173 355L178 280H182L187 355L186 414L189 433Q207 437 211 430L205 411Q218 372 216 351L232 287Q241 253 228 225L223 178Q232 153 235 129L258 172Q264 196 288 227L291 247L300 264Q308 279 316 272L315 257Q317 243 304 230L288 189Q285 171 277 162L262 108Q258 88 237 85L194 76L192 65Q204 59 207 43C212 23 208 4 180 4Z"/>
@@ -97,7 +105,7 @@ Lumen.navigation = (() => {
 
   function planner(body, world, trip, launch, resume, returnOnly, outflow, lap) {
     let goal = trip?.goal || world.site.id;
-    let returning = !!returnOnly;
+    let returning = !!returnOnly, fromBrain = false;
     const links = Object.entries(labels).map(([site, [x, y]]) =>
       `<button data-bed="${site}" style="left:${x / 3.6}%;top:${y / 4.4}%">${shortName(site)}</button>`).join("");
     body.innerHTML = `
@@ -111,39 +119,39 @@ Lumen.navigation = (() => {
           <div class="eyebrow">Destination</div>
           <h3 id="courseTitle"></h3>
           ${trip ? "" : `<div id="departures" role="group" aria-label="Start from">
-            <button data-from="heart">Heart</button><button data-from="vein">Venous return</button></div>`}
+            <button data-from="heart">Heart</button><button data-from="vein">Venous return</button><button data-from="brain">Brain</button></div>`}
           <p id="courseDetail"></p>
           <ol id="itinerary" aria-label="Vessels in flow order" tabindex="0"></ol>
-          <label class="courseStop"><input type="checkbox" id="interrupt" ${trip && !trip.stop ? "" : "checked"}>Stop at the selected tissue</label>
+          <label class="courseStop"><input type="checkbox" id="interrupt" ${trip && !trip.stop ? "" : "checked"}>Stop at the selected tissue or waypoint</label>
           <div class="buttonRow"><button id="sail" class="accent"><svg><use href="#i-follow"/></svg><span></span></button>
           ${trip ? `<button id="backToSite"></button>` : ""}</div>
           <button id="startLap"><svg><use href="#i-loop"/></svg><span></span></button>
         </div>
       </div>
-      <p class="routeNote">Front view. White marks ${trip ? "your position" : "the start"}. Cells are enlarged, lengths and travel times compressed. ${trip ?
+      <p class="routeNote">Front view. White marks ${trip ? "your position" : "the start"}. Cells are enlarged, lengths and travel times compressed. Foot and Kidney are fixed teaching waypoints with no local scene. ${trip ?
         "Changing course follows the flow, even if that means another lap." : "Your local case pauses. Resident cells stay in tissue."}</p>`;
     function refresh() {
-      const start = returning ? outflow || startFor(world.site.id, true) : startFor(goal);
+      const start = fromBrain ? circulation.capillaryFor("brain") : returning ? outflow || startFor(world.site.id, true) : startFor(goal);
       const route = trip ? trip.routeTo(goal) : path(start, goal);
       const target = vessels[route[route.length - 1]];
       $("networkMap").innerHTML = diagram(route, true);
       if (trip) locate($("networkMap"), trip);
       for (const b of $("bedLinks").children) b.setAttribute("aria-pressed", String(goal === b.dataset.bed));
-      if (!trip) for (const b of $("departures").children) b.setAttribute("aria-pressed", String(returning === (b.dataset.from === "vein")));
-      text($("courseTitle"), sites[goal].name);
+      if (!trip) for (const b of $("departures").children) b.setAttribute("aria-pressed", String(b.dataset.from === (fromBrain ? "brain" : returning ? "vein" : "heart")));
+      text($("courseTitle"), shortName(goal));
       text($("startLap").querySelector("span"), `New lap from ${vessels[circulation.capillaryFor(goal)].name.toLowerCase()}`);
       const origin = vessels[route[0]].name;
       const via = route.includes("trunk") && route.includes("root", 1) ? " via the lungs and back through the aorta" :
         route.includes("cs") && goal === "lung" ? " via coronary return" : "";
       const leg = route.length === 1 ? `At ${target.name.toLowerCase()}.` :
         `${origin} to ${target.name.toLowerCase()}${via}.`;
-      text($("courseDetail"), `${leg} ${goal === world.site.id ? `Case: ${world.case.name}.` : "Choose a local case on arrival."}`);
+      text($("courseDetail"), `${leg} ${goal === world.site.id ? `Case: ${world.case.name}.` : sites[goal] ? "Choose a local case on arrival." : "Fixed waypoint, no local scene."}`);
       const enter = trip?.docked && trip.node.site === goal && $("interrupt").checked;
       text($("sail").querySelector("span"), enter ? `Enter ${shortName(goal)}` : trip ? "Follow course" : "Enter circulation");
       if (trip) {
         const paused = world.started || !world.inside;
         text($("backToSite"), paused ? `Resume ${shortName(world.site.id)}` : `Skip to ${shortName(goal)}`);
-        $("backToSite").hidden = enter && !paused;
+        $("backToSite").hidden = !paused && (enter || !sites[goal]);
         $("backToSite").onclick = () => resume(paused ? world.site.id : goal);
       }
       $("itinerary").innerHTML = route.map(id => {
@@ -159,9 +167,9 @@ Lumen.navigation = (() => {
     $("interrupt").onchange = refresh;
     if (!trip) $("departures").onclick = event => {
       const from = event.target.closest("[data-from]")?.dataset.from;
-      if (from) { returning = from === "vein"; refresh(); }
+      if (from) { returning = from === "vein"; fromBrain = from === "brain"; refresh(); }
     };
-    $("sail").onclick = () => launch(goal, returning, $("interrupt").checked);
+    $("sail").onclick = () => launch(goal, returning, $("interrupt").checked, fromBrain ? "brain" : undefined);
     $("startLap").onclick = () => lap(goal);
     refresh();
   }
@@ -209,7 +217,7 @@ Lumen.navigation = (() => {
     text($("caseName"), n.kind);
     text($("phaseNumber"), oxygen);
     text($("goalTitle"), n.name);
-    const step = trip.docked ? "Enter the local vessel or continue downstream." :
+    const step = trip.docked ? n.site ? "Enter the local vessel or continue downstream." : "Waypoint reached. Continue downstream." :
       !trip.params.flow ? "Flow is off. Move manually or raise flow in God mode." :
       trip.atBed ? "Enter this site now, or stay in the current." :
       trip.canTurn ? n.micro ? describe(n) : "Choose a branch or follow the marked course." :
@@ -234,8 +242,10 @@ Lumen.navigation = (() => {
     }
     locate(map, trip);
     text($("destinationLabel"), trip.stop ? "Course" : "Loop");
-    text($("destinationName"), shortName(trip.goal));
-    text($("flowState"), trip.docked ? "At site" : trip.cruise && trip.params.flow ? "Riding flow" : trip.speed > 1 ? "Manual" : "Holding");
+    // trip.route is replanned from the current vessel, so it shrinks as the pilot advances.
+    const left = trip.route.length - 1;
+    text($("destinationName"), left > 0 ? `${shortName(trip.goal)} / ${left} ${left === 1 ? "vessel" : "vessels"} to go` : shortName(trip.goal));
+    text($("flowState"), trip.docked ? n.site ? "At site" : "At waypoint" : trip.cruise && trip.params.flow ? "Riding flow" : trip.speed > 1 ? "Manual" : "Holding");
     text($("nextLabel"), n.valve && trip.s < n.valveAt ? n.valve : "Up next");
     const next = vessels[trip.output];
     text($("nextVessel"), next.name === n.name ? landmarks[next.id] : next.name);
@@ -271,5 +281,5 @@ Lumen.navigation = (() => {
     dialog.showModal();
     dialog.scrollTop = 0;
   }
-  return { menu, planner, signs, readout, describe, pulse, diagram, locate };
+  return { menu, planner, signs, readout, describe, pulse, diagram, locate, areas };
 })();

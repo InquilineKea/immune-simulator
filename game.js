@@ -2,7 +2,7 @@
 
 (() => {
   const { V, roles, defaults, World, chemokines, clamp, mix, view, vessel, random, markers } = Lumen;
-  const { Flight, startFor, vessels } = Lumen.circulation;
+  const { Flight, startFor, capillaryFor, vessels } = Lumen.circulation;
   const { sub, add, mul, mad, len, dist, unit, basis, angles, angleDelta } = V;
   const $ = id => document.getElementById(id);
   const text = (id, value) => {
@@ -181,7 +181,7 @@
     localPose = null;
     if (w.outcome) report();
   }
-  function sail(goal, returning, stop) {
+  function sail(goal, returning, stop, origin) {
     if (trip) {
       if (trip.docked && trip.node.site === goal && stop) { activate(); return; }
       trip.docked = false;
@@ -197,7 +197,7 @@
         if (w.inside && !w.crossing && w.player.type !== trip.player.type) trip.switchTo(w.player.type);
         trip.depart(goal);
       } else {
-        const from = returning ? startFor(w.site.id, true) : startFor(goal);
+        const from = origin === "brain" ? capillaryFor("brain") : returning ? startFor(w.site.id, true) : startFor(goal);
         trip = new Flight(goal, w.params, from, w.inside && !w.crossing ? w.player.type : "neutrophil");
       }
     }
@@ -338,7 +338,7 @@
   }
   function pause() {
     show("pause", "Immune Simulator", "Paused", `
-      <p>${trip ? `${trip.location} &nbsp; / &nbsp; Course: ${Lumen.sites[trip.goal].name} &nbsp; / &nbsp; ${trip.clock.toFixed(1)} model seconds` :
+      <p>${trip ? `${trip.location} &nbsp; / &nbsp; Course: ${Lumen.circulation.goalName(trip.goal)} &nbsp; / &nbsp; ${trip.clock.toFixed(1)} model seconds` :
         `${w.case.name} &nbsp; / &nbsp; ${w.location} &nbsp; / &nbsp; ${w.time.toFixed(1)} model seconds &nbsp; / &nbsp; ${w.cleared} of 3 ${w.patrol ? "cells checked" : "foci cleared"}`}</p>
       <div class="menu">
         ${button("resume", "Resume", "play", true)}
@@ -369,7 +369,8 @@
       ["God mode", "G"], ["Sites & infections", "I"], ["Circulation map", "B"], ["Choose branch", "1 / 2"],
       ["BBB layers", "N"], ["Tissues & cells", "O"], ["Helper T zone", "J"], ["CD markers", "Z"], ["Pause / return", "Esc"]
     ];
-    const place = trip ? Lumen.sites[trip.goal] : w.site;
+    const place = trip ? Lumen.sites[trip.goal] || { name: Lumen.circulation.goalName(trip.goal),
+      landscape: "This waypoint is a fixed teaching stop on the route. It has no local scene." } : w.site;
     const introduction = trip ? `<h3>${trip.location} &rarr; ${place.name}</h3>
       <p>${Lumen.navigation.describe(trip.node)} ${place.landscape}</p>` :
       `<h3>${w.case.name} &middot; ${place.name}</h3><p>${w.case.note}</p>
@@ -962,7 +963,7 @@
         text("observedInfo", Lumen.navigation.describe(trip.node));
         text("elapsed", `${trip.clock.toFixed(1)} s`);
         text("telemetry", `${trip.role.name} / ${trip.node.kind}\nNext: ${vessels[trip.output].name}\n` +
-          `Course: ${Lumen.sites[trip.goal].name}\nAortic returns ${trip.laps}`);
+          `Course: ${Lumen.circulation.goalName(trip.goal)}\nAortic returns ${trip.laps}`);
         Lumen.navigation.pulse(trip);
       } else Lumen.navigation.readout(trip);
       drawLabels();
