@@ -37,13 +37,16 @@
 
   const patterns = {
     sweep: { name: "Sweep", hint: "Scan before acting to avoid a bystander response." },
-    patrol: { name: "CD8 patrol", hint: "Approach three host cells. Scan at contact, engage a match and spare nonmatches. Stay in contact until the synapse closes." },
+    patrol: { kind: "patrol", name: "CD8 patrol", hint: "Approach three host cells. Scan at contact, engage a match and spare nonmatches. Stay in contact until the synapse closes." },
+    uptake: { kind: "bacterial", name: "Phagocytosis", hint: "Scan up close to see the iC3b coating. As a phagocyte, choose Engulf and hold contact with each of three particles." },
+    wound: { kind: "bacterial", name: "Wound cleanup", hint: "Scan at contact. Engulf two tagged particles and take control of a macrophage to clear a dying neutrophil." },
     verify: { name: "Faint signals", hint: "Keep a scan active to identify and clear each focus." },
     pulse: { name: "Flares", hint: "Bright flares raise the cost of acting. Wait for a dimmer pulse or scan first." },
     echo: { name: "Echo", hint: "One alarm moves after your first action. Follow it to its second location." }
   };
   function entry(id, site, name, agent, glyph, pattern, note, deep = false) {
-    cases[id] = { id, site, name, agent, glyph, pattern, note, deep };
+    const kind = glyph === "fragment" ? "training" : patterns[pattern].kind || "viral";
+    cases[id] = { id, site, name, agent, glyph, pattern, note, deep, kind };
   }
   entry("covid", "lung", "COVID-19", "SARS-CoV-2", "crown", "pulse",
     "Severe COVID-19 pneumonia can injure both air sacs and small vessels. This scene represents severe lung involvement, not the usual course of every infection.");
@@ -53,6 +56,10 @@
     "Not an infection. Pilot a primed killer T cell among scattered tumor cells and a stressed healthy neighbor. Only the matching peptide on MHC I permits engagement in this model. A cell seen in blood does not imply metastasis.");
   entry("infected", "airway", "Infected-cell patrol", "Model virus / CD8 killer T cell", "infected", "patrol",
     "In this training scene, some airway cells display a matching viral peptide on MHC I. A stress signal alone cannot tell a killer T cell which neighbor to engage. No specific virus or clinical outcome is modeled.");
+  entry("bacterial-lung", "lung", "Bacterial lung infection", "Model extracellular bacteria", "cocci", "uptake",
+    "Near an air sac, complement fragments coat bacterial particles. An activated macrophage can use CR3 to help take them up. This is one route of recognition, not a CD8 check of a host cell.");
+  entry("bacterial-wound", "skin", "Bacterial wound infection", "Model extracellular bacteria", "bacillus", "wound",
+    "Neutrophils can engulf bacteria in a wound. Macrophages also remove dying neutrophils. This second kind of cleanup, called efferocytosis, helps resolve inflammation.");
 
   entry("powassan", "brain", "Powassan", "Powassan virus (POWV)", "halo", "echo",
     "Some infections are silent. A neurological presentation can involve inflammation of the brain, its coverings, or both.", true);
@@ -214,6 +221,7 @@
   reading("covid", "Lung pathology in severe COVID-19. PubMed 35784976, 33279630.");
   reading("neurocovid", "COVID-19 neuropathology review and perivascular study. PubMed 34339563, 34769052.");
   reading("tumor infected", "CD8 recognition and cytolytic synapses: PMC7853123, PMC4101800, PMC3244531. The simplified targets and match rules are fictional.");
+  reading("bacterial-lung bacterial-wound", "Complement and uptake: NCBI Bookshelf NBK27100, PMC7905230. Wound cleanup: PMC3596046. Fictional examples, not species or disease models.");
   reading("powassan stlouis lacrosse jamestown cache oropouche", "CDC disease-specific clinical signs and symptoms summaries.");
   reading("usutu westnile tbe", "Usutu, West Nile, and Tick-Borne Encephalitis Viruses. PMC9608063.");
   reading("japanese hsv1 mumps rabies", "Clinical reviews of viral encephalitis. PMC7173605, PMC5415352, PMC7149562.");
@@ -239,7 +247,7 @@
   reading("barrier", "Leukocyte adhesion and transmigration. PubMed 17717539.");
 
   function defaultEntry(c) {
-    if (c.glyph === "fragment") return "blood";
+    if (c.kind === "training") return "blood";
     return c.site === "brain" ? "pvs" : "tissue";
   }
   Object.assign(Lumen, { sites, cases, patterns, defaultEntry });

@@ -24,7 +24,7 @@
     "shot": "macrophage-surface"
   },
   {
-    "js": "window.allTypes=[...profiles.options].map(o=>o.value);window.testCells=()=>{for(const type of allTypes.splice(0,16)){showCell(type);if(!visiblePins().length||!proteinList.textContent.includes('CD')||!fits()||!healthy())throw Error(type+' '+errors)}};testCells()",
+    "js": "window.allTypes=[...profiles.options].map(o=>o.value);window.testCells=()=>{for(const type of allTypes.splice(0,Math.ceil(profiles.options.length/4))){showCell(type);if(!visiblePins().length||!proteinList.textContent.includes('CD')||!fits()||!healthy())throw Error(type+' '+errors)}};testCells()",
     "check": "healthy()"
   },
   {

@@ -3,12 +3,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 
-page = Path(__file__).resolve().parent.parent / "Lumen.html"
+page = Path(__file__).resolve().parent.parent / "ImmuneSimulator.html"
 
 
 class Preview(BaseHTTPRequestHandler):
     def serve(self, body):
-        if self.path.partition("?")[0] not in ("/", "/index.html", "/Lumen.html") or page.is_symlink():
+        if self.path.partition("?")[0] not in ("/", "/index.html", "/ImmuneSimulator.html", "/Lumen.html") or page.is_symlink():
             self.send_error(404)
             return
         try:

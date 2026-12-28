@@ -22,8 +22,10 @@ html = html.replace('src="mark.svg"', f'src="data:image/svg+xml;base64,{mark}"')
 html = html.replace('<link rel="stylesheet" href="style.css">', f"<style>{css}</style>")
 html = html.replace("</body>", f"<script>{js}</script>\n</body>")
 assert "<script defer" not in html and html.count("<script>") == 1
-output = root / "Lumen.html"
-if output.is_symlink():
+# Keep existing file bookmarks fully offline, including their scene fragments.
+outputs = [root / "ImmuneSimulator.html", root / "Lumen.html"]
+if any(path.is_symlink() for path in outputs):
     raise ValueError("Refusing to write through a link")
-output.write_text(html, encoding="utf-8")
-print(output.name, len(html.encode("utf-8")), "bytes", sha256(output.read_bytes()).hexdigest())
+for output in outputs:
+    output.write_text(html, encoding="utf-8")
+    print(output.name, len(html.encode("utf-8")), "bytes", sha256(output.read_bytes()).hexdigest())

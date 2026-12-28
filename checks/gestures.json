@@ -1,0 +1,43 @@
+[
+  {
+    "js": "window.rect=el=>el.getBoundingClientRect();window.center=el=>{const r=rect(el);return [r.x+r.width/2,r.y+r.height/2]};window.tappable=el=>rect(el).width>0 && el.contains(document.elementFromPoint(...center(el)));window.pointer=(el,event,x,y,id=1)=>el.dispatchEvent(new PointerEvent('pointer'+event,{pointerId:id,pointerType:'touch',clientX:x,clientY:y,bubbles:true}));window.point=()=>[fieldDot.getAttribute('cx'),fieldDot.getAttribute('cy')].join('/');window.mode=()=>tissueStage.dataset.mode;window.rest=()=>{const p=point();tick(4);return p===point()};window.pin=()=>fieldPins.querySelector('.mainPin:not([hidden])').style.top;clickId('quickExplore');clickId('tissuePause');tick(3);finishFx();window.here=point();window.start=pin();window.finger=(e,dx=0,dy=0,id=1)=>{const [x,y]=center(fieldWindow);pointer(tissueStage,e,x+dx,y+dy,id)};void 0",
+    "check": "[fieldStick,fieldUp,fieldDown,fieldMap,fieldScan,rideFlow,roam].every(tappable) && [fieldLift,fieldPalette,roam].every(el=>{const a=rect(el),b=rect(fieldStick);return a.left>=b.right || b.left>=a.right || a.top>=b.bottom || b.top>=a.bottom}) && healthy()"
+  },
+  {
+    "js": "const [sx,sy]=center(fieldStick);pointer(fieldStick,'down',sx,sy);pointer(fieldStick,'move',sx+28,sy);tick(5);pointer(fieldStick,'cancel',sx+28,sy);tick()",
+    "check": "mode()==='free' && point()!==here && !fieldStick.firstElementChild.style.transform && rest() && healthy()"
+  },
+  {
+    "js": "window.before=point();pointer(fieldUp,'down',...center(fieldUp));tick(3);pointer(fieldUp,'up',...center(fieldUp));window.above=point();tick()",
+    "check": "+above.split('/')[1]>+before.split('/')[1] && rest() && healthy()"
+  },
+  {
+    "js": "pointer(fieldDown,'down',...center(fieldDown));tick(3);pointer(fieldDown,'cancel',...center(fieldDown));tick();window.below=point();void 0",
+    "check": "+below.split('/')[1]<+above.split('/')[1] && rest() && healthy()"
+  },
+  {
+    "js": "finger('down');finger('move',38,-19);finger('up',38,-19);tick(2)",
+    "check": "mode()==='free' && below!==point() && rest() && tappable(fieldBack) && healthy()"
+  },
+  {
+    "js": "clickId('fieldBack');tick(3)",
+    "check": "mode()==='trace' && point()===here && pin()===start && healthy()"
+  },
+  {
+    "note": "WebKit cannot capture a second synthetic touch. Record both capture requests and dispatch the pinch directly to the stage.",
+    "js": "window.captures=new Set();tissueStage.setPointerCapture=id=>captures.add(id);finger('down',-30);finger('down',30,0,2);finger('move',60,0,2);finger('up',60,0,2);finger('up',-30);delete tissueStage.setPointerCapture;tick(3)",
+    "check": "captures.has(1) && captures.has(2) && mode()==='trace' && pin()!==start && tappable(orient) && healthy()"
+  },
+  {
+    "js": "clickId('orient');tick(3);window.tap=()=>{finger('down');finger('up');tick(3)};tap()",
+    "check": "mode()==='watch' && fieldTitle.textContent.includes('Naive CD8') && tappable(inspectCell) && healthy()"
+  },
+  {
+    "js": "tap();finishFx()",
+    "check": "profiles.value==='naive8' && tappable(document.querySelector('[data-do=resume]')) && healthy()"
+  },
+  {
+    "js": "pick('do','resume');tick(3);clickId('fieldBack');tick(3)",
+    "check": "mode()==='trace' && point()===here && fieldKind.textContent.includes('Paused') && healthy()"
+  }
+]

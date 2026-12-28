@@ -1,0 +1,133 @@
+[
+  {
+    "js": "window.hit=el=>{const r=el.getBoundingClientRect();return r.width>0 && r.left>=-1 && r.right<=innerWidth+1 && r.top>=-1 && r.bottom<=innerHeight+1 && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};window.settle=()=>{tick(3);finishFx()};window.advance=n=>{while(n-->0)clickId('fieldAction');settle()};window.at=title=>fieldTitle.textContent===title;window.phase=()=>tissueNav.querySelector('[aria-current]').textContent;window.progress=()=>fieldProgress.style.getPropertyValue('--done');window.good=()=>[fieldAction,inspectCell,timeline,fieldMap,...tissueNav.querySelectorAll('[data-phase]:not(:disabled)')].every(hit) && panel.scrollWidth<=innerWidth+1 && fieldWindow.getBoundingClientRect().height>80 && healthy();window.tags=()=>[...fieldPins.querySelectorAll('.mainPin:not([hidden])')].map(e=>e.textContent).join('/');void 0",
+    "check": "document.title==='Immune Simulator' && hit(quickResponse) && hit(quickExplore) && healthy()"
+  },
+  {
+    "js": "clickId('quickResponse');settle();tick(13)",
+    "check": "at('An airway cell raises the alarm') && panelTitle.textContent==='Airway' && phase()==='Airway' && tissueStage.dataset.mode==='response' && good()",
+    "shot": "response-airway"
+  },
+  {
+    "js": "clickId('tissuePause');advance(2);window.rest=progress();tick(5)",
+    "check": "rest===progress() && at('Early help arrives') && fieldKind.textContent.includes('Paused') && hit(responseRate) && good()"
+  },
+  {
+    "js": "key('KeyP');advance(3);tick(18)",
+    "check": "phase()==='Lymph' && at('Leaving the airway') && fieldKind.textContent.includes('D4') && good()",
+    "shot": "response-lymph"
+  },
+  {
+    "js": "key('KeyE');settle()",
+    "check": "panelTitle.textContent==='Lymph node' && fieldKind.textContent.includes('D4') && at('Under the node capsule') && good()"
+  },
+  {
+    "js": "advance(5);tick(15);key('KeyP');settle();window.contact=progress()",
+    "check": "phase()==='Node' && at('CD4 licenses the DC') && tags().includes('D4') && good()"
+  },
+  {
+    "js": "key('KeyZ');settle()",
+    "check": "profiles.value==='active4' && contactMarker.textContent.includes('CD154 / CD40') && hit(document.querySelector('[data-do=resume]')) && healthy()"
+  },
+  {
+    "js": "pick('do','resume');settle();window.still=progress()===contact;key('KeyP');advance(2);tick(16)",
+    "check": "still && at('Naive CD8 checks class I') && tags().includes('T7') && tags().includes('D4') && good()",
+    "shot": "response-priming"
+  },
+  {
+    "js": "advance(3)",
+    "check": "phase()==='Exit' && fieldKind.textContent.includes('T7.1') && good()"
+  },
+  {
+    "js": "advance(2)",
+    "check": "phase()==='Blood' && vesselNow.textContent.includes('brachiocephalic') && fieldKind.textContent.includes('T7.1') && !vesselFeed.hidden && good()"
+  },
+  {
+    "js": "advance(1);tick(8);window.before=progress();key('KeyZ');tick(10);window.inspectBlood=profiles.value;key('Escape');tick(1,0);finishFx()",
+    "check": "inspectBlood==='cd8' && progress()===before && vesselNow.textContent==='Right atrium' && good()"
+  },
+  {
+    "js": "advance(1);clickId('fieldMap');clickId('fieldScan');tick(12)",
+    "check": "at('Through the lungs') && fieldMap.getAttribute('aria-pressed')==='true' && fieldScan.getAttribute('aria-pressed')==='true' && good()"
+  },
+  {
+    "js": "clickId('fieldMap');clickId('fieldScan');advance(2);tick(5)",
+    "check": "at('A branch off the aorta') && vesselNow.textContent==='Aortic root' && phase()==='Blood' && good()",
+    "shot": "response-aorta"
+  },
+  {
+    "js": "clickId('timeline');settle();window.liveTitle=fieldTitle.textContent;window.liveProgress=progress();tick(7)",
+    "check": "responseEvents.children.length===23 && liveProgress===progress() && hit(restartResponse) && hit(hideTimeline) && hit(responseEvents.lastElementChild) && healthy()",
+    "shot": "response-timeline"
+  },
+  {
+    "js": "pick('event','11');settle()",
+    "check": "fieldKind.textContent.includes('Review') && at('CD4 licenses the DC') && hit(goLive) && phase()==='Node' && good()"
+  },
+  {
+    "js": "clickId('goLive');tick(1,0);finishFx()",
+    "check": "liveProgress===progress() && at(liveTitle) && phase()==='Blood' && good()"
+  },
+  {
+    "js": "advance(2);tick(10)",
+    "check": "phase()==='Return' && at('Back at the bronchial venule') && fieldKind.textContent.includes('T7.1') && panelTitle.textContent==='Airway' && vesselFeed.hidden && hit(roam) && good()"
+  },
+  {
+    "js": "advance(2)",
+    "check": "at('Check the neighbour') && hit(otherChoice) && fieldAction.textContent==='Spare' && otherChoice.textContent==='Engage' && good()"
+  },
+  {
+    "js": "clickId('otherChoice');settle()",
+    "check": "at('No synapse forms') && otherChoice.hidden && good()"
+  },
+  {
+    "js": "advance(1);tick(17)",
+    "check": "at('A matching contact') && tags().includes('T7.1') && hit(otherChoice) && otherChoice.textContent==='Spare' && fieldAction.textContent==='Engage' && good()",
+    "shot": "response-target"
+  },
+  {
+    "js": "key('Digit1');settle();tick(70)",
+    "check": "at('The alarm persists') && fieldAction.textContent==='Re-engage' && otherChoice.hidden && tissueNav.querySelector('[data-phase=\"6\"]').disabled && good()"
+  },
+  {
+    "js": "advance(2);tick(7)",
+    "check": "at('Clearing the remnant') && good()"
+  },
+  {
+    "js": "advance(2);tick(6)",
+    "check": "phase()==='Memory' && fieldAction.textContent==='Test recall' && fieldKind.textContent.includes('T7.1') && good()",
+    "shot": "response-memory"
+  },
+  {
+    "js": "clickId('timeline');settle();window.spared=[...responseEvents.children].find(b=>b.textContent.includes('A matching contact'));spared.click();settle()",
+    "check": "spared.textContent.includes('Spare') && at('A matching contact') && otherChoice.hidden && hit(goLive) && fieldKind.textContent.includes('Review') && good()"
+  },
+  {
+    "js": "advance(1);window.then=fieldTitle.textContent;clickId('goLive');settle()",
+    "check": "then==='The alarm persists' && at('A memory stays behind') && good()"
+  },
+  {
+    "js": "clickId('inspectCell');settle()",
+    "check": "profiles.value==='trm' && proteinList.textContent.includes('CD103') && healthy()"
+  },
+  {
+    "js": "key('Escape');settle();clickId('roam');settle()",
+    "check": "tissueStage.dataset.mode==='free' && hit(rejoinResponse) && hit(traceReturn) && healthy()"
+  },
+  {
+    "js": "clickId('rejoinResponse');advance(1)",
+    "check": "at('Recognition on a later visit') && fieldKind.textContent.includes('T7.1') && good()"
+  },
+  {
+    "js": "advance(2);pick('phase','1');settle()",
+    "check": "phase()==='Lymph' && at('Into a lymphatic') && hit(goLive) && good()"
+  },
+  {
+    "js": "clickId('goLive');settle();window.end=fieldTitle.textContent;clickId('timeline');responseVariant.value='mismatch';clickId('restartResponse');advance(14)",
+    "check": "end==='From alarm to recall' && at('No robust CD8 priming') && fieldAction.textContent==='Try full run' && tissueNav.querySelector('[data-phase=\"4\"]').disabled && good()"
+  },
+  {
+    "js": "clickId('fieldAction');settle();key('Escape');settle()",
+    "check": "!panel.open && goalTitle.textContent==='Aortic root' && cellName.textContent==='Neutrophil' && healthy()"
+  }
+]

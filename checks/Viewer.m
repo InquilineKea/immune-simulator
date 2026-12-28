@@ -46,7 +46,12 @@ static void after(double delay, void (^next)(void)) {
 }
 
 static void runStep(NSArray *steps, NSUInteger index) {
-    if (index == steps.count) { finish(0); return; }
+    if (index == steps.count) {
+        evaluate(@"if(!healthy()||scene.getContext('webgl2').isContextLost())throw Error('Unhealthy final frame: '+errors);"
+                  "if(performance.getEntriesByType('resource').some(r=>/^https?:/.test(r.name)))throw Error('Remote resource loaded')",
+                 ^(id value) { finish(0); });
+        return;
+    }
     NSDictionary *step = steps[index];
     evaluate(step[@"js"] ?: @"void 0", ^(id value) {
         after([step[@"wait"] doubleValue], ^{
@@ -85,6 +90,9 @@ static void runStep(NSArray *steps, NSUInteger index) {
 int main(int argc, const char **argv) {
     @autoreleasepool {
         if (argc < 4) return 2;
+        NSString *edition = argc > 5 ? @(argv[5]) : @"index";
+        NSDictionary *pages = @{@"index": @"index.html", @"portable": @"ImmuneSimulator.html", @"legacy": @"Lumen.html"};
+        if (!pages[edition]) return 2;
         [NSApplication sharedApplication];
         [NSApp setActivationPolicy:NSApplicationActivationPolicyProhibited];
         outDir = [NSURL fileURLWithPath:@(argv[1]) isDirectory:YES];
@@ -124,11 +132,10 @@ int main(int argc, const char **argv) {
         page.navigationDelegate = observer;
         host.contentView = page;
         [host orderFrontRegardless];
-        BOOL portable = argc > 5 && !strcmp(argv[5], "portable");
-        NSURL *file = [root URLByAppendingPathComponent:portable ? @"Lumen.html" : @"index.html"];
+        NSURL *file = [root URLByAppendingPathComponent:pages[edition]];
         NSURLComponents *url = [NSURLComponents componentsWithURL:file resolvingAgainstBaseURL:NO];
         if (argc > 6) url.fragment = @(argv[6]);
-        [page loadFileURL:url.URL allowingReadAccessToURL:portable ? file : root];
+        [page loadFileURL:url.URL allowingReadAccessToURL:[edition isEqual:@"index"] ? root : file];
         after(110, ^{ NSLog(@"WebKit timed out"); finish(1); });
         [NSApp run];
     }

@@ -11,5 +11,7 @@
   {"js":"document.querySelector('[data-cell=macro]').click(); key('KeyF');tick(49);","check":"cellName.textContent==='Macrophage' && !document.getElementById('use').hidden","shot":"second"},
   {"js":"key('KeyE'); key('KeyF'); tick(61); key('KeyE'); tick();","check":"phaseNumber.textContent==='03 / 03'","shot":"repair"},
   {"js":"key('KeyF');tick(48);key('KeyE');tick(2);document.getAnimations().forEach(a=>{if(a.effect.getTiming().iterations===1)a.finish()});","check":"panel.open && panelTitle.textContent==='Balance restored' && errors.length===0 && scene.getContext('webgl2').getError()===0","shot":"report"},
+  {"js":"clickId('menuButton');finishFx()","check":"destinations.open && pilotLink.textContent==='Case report' && healthy()"},
+  {"js":"pick('go','response');tick(3);window.following=tissueStage.dataset.mode;key('Escape');tick(2);finishFx()","check":"following==='response' && panelTitle.textContent==='Balance restored' && panel.querySelector('[data-do=wave]')!==null && healthy()"},
   {"js":"document.querySelector('[data-do=wave]').click();tick(3);key('KeyT');tick(3);","check":"phaseNumber.textContent.includes('Wave 2') && targetName.textContent==='Metabolite focus' && !errors.length"}
 ]

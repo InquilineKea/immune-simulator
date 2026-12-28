@@ -129,6 +129,22 @@ Lumen.anatomy = (() => {
     }
     return s.finish(!villus);
   }
+  function goblet() {
+    const s = new Surface();
+    // Polarized cutaway: narrow basal end, flared cup and an apical store of mucin.
+    s.grid(36, 32, (u, v) => {
+      const a = -TAU * u, y = spherical(u, v)[2], neck = Lumen.smooth(-0.54, 0.33, y);
+      const r = (0.57 + 0.45 * neck) * Math.sqrt(1 - y ** 6) * (1 + 0.035 * Math.sin(a * 7 + y));
+      return [r * Math.cos(a), y - 0.23 * Math.max(0, y) ** 7, r * Math.sin(a), 1, 0];
+    });
+    s.orb([0, -0.6, 0.29], 0.37, 12, 0.5);
+    for (let i = 0; i < 32; i++) {
+      const a = 2.4 * i, r = 0.84 * Math.sqrt((i + 0.5) / 32);
+      s.orb([r * Math.cos(a), 0.89 - r * r * 0.33 + 0.055 * Math.sin(i * 7), r * Math.sin(a)],
+        0.135 + 0.048 * Math.cos(i * 9), 9, 1);
+    }
+    return s.finish(true);
+  }
   function muscle() {
     const s = new Surface(), path = t => [0.17 * Math.sin(7 * t), 0.09 * Math.sin(8 * t), 2 * t - 1];
     s.grid(22, 60, (u, v) => {
@@ -186,9 +202,18 @@ Lumen.anatomy = (() => {
     return s.finish(true);
   }
 
-  // Enlarged graphic emblems for cases, not scale models of viral particles.
+  // Enlarged graphic emblems for cases, not scale models of pathogens.
   function emblem(style) {
     const s = new Surface();
+    if (style === "cocci" || style === "bacillus") {
+      s.grid(36, 36, (u, v) => {
+        const [x, y, z] = spherical(u, v), paired = style === "cocci";
+        const seam = Math.exp(-68 * z * z);
+        const r = paired ? 0.69 * (1 - 0.4 * seam) : 0.53 * (1 + 0.45 * z * z);
+        return [x * r, y * r, z * 1.18, 1, paired ? seam : 0.2 + 0.18 * Math.sin(42 * v)];
+      });
+      return s.finish(true);
+    }
     if (style === "host") {
       s.orb(zero, 0.6, 18);
       for (let i = 0; i < 3; i++) {
@@ -227,7 +252,7 @@ Lumen.anatomy = (() => {
   function build(name) {
     const shapes = { glia, feet, relay, neuron: () => neuron(false), astro: () => neuron(true), axon, alveolus,
       tumor: () => hostCell(true), infected: () => hostCell(false),
-      cilia: () => epithelium(false), villus: () => epithelium(true), muscle, tile, fold };
+      cilia: () => epithelium(false), villus: () => epithelium(true), goblet, muscle, tile, fold };
     return shapes[name] ? shapes[name]() : emblem(name);
   }
   function place(site) {
@@ -287,7 +312,9 @@ Lumen.anatomy = (() => {
             put("villus", [x, y, z], [5, 11 + 7 * rand(), 4.8], [0.1, rand() * 5, rand() * 0.25],
               color, 14, "Intestinal villus", 8);
           } else if (airway) {
-            put("cilia", [x, y + 5, z], [3.4, 6.1, 3.4], [0.1, 0, 0.06], color, 13, "Ciliated cell", 6);
+            if ((i + 2 * row) % 6 === 1) {
+              put("goblet", [x, y + 5, z], [3.4, 6.1, 3.4], [0.1, 0, 0.06], "74e2c3", 24, "Goblet cell", 6);
+            } else put("cilia", [x, y + 5, z], [3.4, 6.1, 3.4], [0.1, 0, 0.06], color, 13, "Ciliated cell", 6);
           } else {
             const layers = skin ? [1, 2, 3] : [1, -1];
             for (const j of layers) {

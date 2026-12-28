@@ -1,0 +1,74 @@
+[
+  {
+    "js": "window.hit=el=>{const r=el.getBoundingClientRect();return r.width>0 && r.left>=-1 && r.right<=innerWidth+1 && r.top>=-1 && r.bottom<=innerHeight+1 && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};window.refresh=()=>{tick(3);finishFx()};window.chooseKind=id=>{pick('kind',id);refresh()};window.press=()=>{clickId('use');refresh()};window.act=s=>document.getElementById('use').textContent.startsWith(s)&&hit(document.getElementById('use'));window.readParticle=()=>{approach();clickId('scan');refresh()};window.swallow=()=>{press();tick(15);finishFx()};key('KeyI');refresh();chooseKind('viral')",
+    "check": "caseList.children.length===72 && !!document.querySelector('[data-case=flua]') && !tryAntiviral.hidden && !document.querySelector('[data-case=bacterial-lung]') && healthy()"
+  },
+  {
+    "js": "clickId('tryAntiviral');refresh()",
+    "check": "journeys.querySelector('[aria-pressed=true]').dataset.journey==='virus' && hit(menuButton) && healthy()"
+  },
+  {
+    "js": "clickId('menuButton');pick('go','cases');chooseKind('patrol')",
+    "check": "caseList.children.length===2 && !!document.querySelector('[data-case=infected]') && !!document.querySelector('[data-case=tumor]') && healthy()"
+  },
+  {
+    "js": "chooseKind('bacterial');window.siteTotal=id=>siteNav.querySelector('[data-site='+id+'] small').textContent;void 0",
+    "check": "siteTotal('all')==='2' && siteTotal('lung')==='1' && siteTotal('skin')==='1' && siteTotal('brain')==='0' && healthy()"
+  },
+  {
+    "js": "pick('site','brain');refresh()",
+    "check": "!noMatch.hidden && dossier.hidden && !caseList.children.length && healthy()"
+  },
+  {
+    "js": "clickId('clearFilter');window.total=caseList.children.length;chooseKind('bacterial');pick('case','bacterial-lung');caseKinds.scrollIntoView({block:'center'});refresh()",
+    "check": "total===78 && caseList.children.length===2 && sceneName.textContent==='Alveolar tissue' && challenge.textContent.includes('iC3b') && !tryCleanup.hidden && panel.scrollWidth<=innerWidth+1 && [...caseKinds.children].every(hit) && healthy()",
+    "shot": "bacterial-library"
+  },
+  {
+    "js": "startCase.scrollIntoView({block:'center'});refresh()",
+    "check": "hit(startCase) && hit(menuButton) && healthy()"
+  },
+  {
+    "js": "clickId('startCase');refresh();clickId('scan');refresh()",
+    "check": "cellName.textContent==='Macrophage' && callRoute.textContent.includes('CCL2') && targetName.textContent==='Lung focus 1' && healthy()"
+  },
+  {
+    "js": "readParticle()",
+    "check": "act('Engulf') && distance.textContent.includes('iC3b') && instruction.textContent.includes('CR3') && healthy()",
+    "shot": "bacterial-coat"
+  },
+  {
+    "js": "press();tick(5);finishFx()",
+    "check": "act('Engulfing') && document.getElementById('use').disabled && goalTitle.textContent==='Phagocytosis' && distance.textContent.includes('%') && healthy()",
+    "shot": "bacterial-uptake"
+  },
+  {
+    "js": "key('KeyW');tick();key('KeyW',false);refresh()",
+    "check": "act('Engulf') && !document.getElementById('use').disabled && caseHint.textContent.includes('0 / 3') && healthy()"
+  },
+  {
+    "js": "swallow();readParticle();swallow();readParticle();swallow();approach();press()",
+    "check": "panelTitle.textContent==='Balance restored' && panelBody.textContent.includes('three tagged') && healthy()"
+  },
+  {
+    "js": "clickId('menuButton');pick('go','cases');chooseKind('bacterial');pick('case','bacterial-wound');clickId('startCase');refresh();readParticle()",
+    "check": "cellName.textContent==='Neutrophil' && document.getElementById('location').textContent==='Dermal interface' && act('Engulf') && healthy()"
+  },
+  {
+    "js": "swallow();readParticle();swallow();readParticle()",
+    "check": "targetName.textContent==='Dying neutrophil' && act('Macrophage') && caseHint.textContent.includes('2 / 3') && healthy()"
+  },
+  {
+    "js": "press()",
+    "check": "cellName.textContent==='Macrophage' && act('Engulf') && goalTitle.textContent==='Efferocytosis' && healthy()",
+    "shot": "wound-cleanup"
+  },
+  {
+    "js": "swallow();approach();press()",
+    "check": "panelTitle.textContent==='Balance restored' && panelBody.textContent.includes('apoptotic neutrophil') && healthy()"
+  },
+  {
+    "js": "pick('do','wave');refresh()",
+    "check": "phaseNumber.textContent.includes('Wave 2') && caseHint.textContent.includes('0 / 3') && targetName.textContent.includes('Skin focus') && healthy()"
+  }
+]

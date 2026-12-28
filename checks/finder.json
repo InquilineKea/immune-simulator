@@ -1,0 +1,86 @@
+[
+  {
+    "js": "window.run=()=>{tick(3);finishFx()};window.mode=s=>tissueStage.dataset.mode===s;window.query=q=>{findQuery.value=q;findQuery.dispatchEvent(new Event('input',{bubbles:true}))};window.results=()=>[...findResults.children].map(b=>b.dataset.find);window.lookup=(q,scope='all')=>{clickId('findCells');pick('scope',scope);query(q)};window.visit=id=>{pick('find',id);run()};window.progress=()=>fieldProgress.style.getPropertyValue('--done');window.hit=el=>{const b=el.getBoundingClientRect();return b.width>0 && b.y>=0 && b.bottom<=innerHeight+1 && el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))};window.pins=()=>[...fieldPins.querySelectorAll('.mainPin:not([hidden])')];window.good=()=>panel.open && panel.scrollWidth<=innerWidth+1 && hit(fieldAction) && pins().every(hit) && healthy();key('KeyO');run();for(let i=0;i<4;i++)clickId('fieldAction');run();window.before=progress();key('Slash');pick('scope','map');tick(8);finishFx()",
+    "check": "document.activeElement===findQuery && tissueStage.inert && !fieldFinder.hidden && before===progress() && results().length===32 && findResults.querySelectorAll('em').length===7 && !findResults.textContent.includes('Goblet') && [findQuery,hideFinder,findResults.firstElementChild,...findFilters.children].every(hit) && healthy()",
+    "shot": "blood-labels"
+  },
+  {
+    "js": "query('Gamma Delta');findQuery.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyO',bubbles:true}))",
+    "check": "results().join()==='airway/gamma1,spleen/gamma2,marrow/gamma3' && findResults.querySelectorAll('em').length===3 && panel.open && !fieldFinder.hidden && healthy()"
+  },
+  {
+    "js": "query('Classical Monocytes HSP artifact')",
+    "check": "!results().length && findResults.textContent.includes('processing label')"
+  },
+  {
+    "js": "query('CD4');window.cd4=results();pick('scope','local');query('naive CD4');void 0",
+    "check": "cd4.includes('spleen/ctl4') && !cd4.includes('node/bcell') && results().join()==='node/naive4'"
+  },
+  {
+    "js": "visit('node/naive4');tick(53)",
+    "check": "mode('watch') && !tissueStage.inert && fieldKind.textContent.includes('Naive CD4') && good()"
+  },
+  {
+    "js": "key('KeyB');run()",
+    "check": "mode('watch') && fieldTitle.textContent==='Activated CD4 helper' && good()"
+  },
+  {
+    "js": "clickId('inspectCell');run()",
+    "check": "profiles.value==='active4' && !document.getElementById('contactMarker') && healthy()"
+  },
+  {
+    "js": "key('Escape');key('KeyT');run();window.resumed=fieldTitle.textContent;lookup('MAIT');findQuery.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true}));run();until(()=>fieldKind.textContent.includes('Sampling') && fieldTitle.textContent==='Reading a metabolite',150);tick(10)",
+    "check": "resumed==='More costimulation' && mode('watch') && panelTitle.textContent==='Airway' && fieldTitle.textContent==='Reading a metabolite' && fieldKind.textContent.includes('Sampling') && pins().length===2 && good()",
+    "shot": "mait-contact"
+  },
+  {
+    "js": "pins().find(b=>b.textContent.includes('cDC2')).click();run()",
+    "check": "profiles.value==='dc2' && proteinName.textContent.includes('MR1') && contactMarker.textContent.includes('TCR-CD3 / MR1') && healthy()"
+  },
+  {
+    "js": "key('Escape');run();lookup('IL-13','local');visit('airway/ilc2');until(()=>fieldAction.textContent==='Follow reply',120)",
+    "check": "fieldAction.textContent==='Follow reply' && fieldTitle.textContent==='Eosinophil support' && good()"
+  },
+  {
+    "js": "clickId('fieldAction');run();window.sent=progress();tick(6)",
+    "check": "fieldTitle.textContent==='Eosinophil' && fieldNote.textContent.includes('ILC2') && fieldAction.textContent==='View sender' && sent!==progress() && pins().length===2 && good()",
+    "shot": "ilc2-reply"
+  },
+  {
+    "js": "key('KeyZ');run()",
+    "check": "profiles.value==='eos' && proteinList.textContent.includes('CD125') && hit(document.querySelector('[data-do=resume]')) && healthy()"
+  },
+  {
+    "js": "pick('do','resume');run();clickId('fieldAction');run()",
+    "check": "fieldTitle.textContent==='Eosinophil support' && fieldAction.textContent==='Follow reply' && good()"
+  },
+  {
+    "js": "lookup('MUC5AC');visit('airway/goblet');window.traceButton=fieldAction.textContent;clickId('fieldAction');run()",
+    "check": "traceButton==='Trace mucus' && mode('trace') && fieldTitle.textContent==='A mucus-making neighbor' && good()"
+  },
+  {
+    "js": "lookup('asDC');visit('spleen/reportdc')",
+    "check": "fieldKind.textContent.includes('Proxy / asDC') && fieldNote.textContent.includes('ambiguous') && good()"
+  },
+  {
+    "js": "lookup('AXL');visit('node/asdc')",
+    "check": "!fieldKind.textContent.includes('Proxy') && fieldKind.textContent.includes('SIGLEC6') && good()"
+  },
+  {
+    "js": "lookup('Adaptive NK','map');visit('spleen/adaptive');clickId('fieldAction');run();until(()=>fieldKind.textContent.includes('No response'),70)",
+    "check": "fieldAction.textContent==='Try a match' && fieldNote.textContent.includes('Without an IgG coat') && pins().length===2 && good()"
+  },
+  {
+    "js": "clickId('fieldAction');run();until(()=>fieldKind.textContent.includes('Responding'),70);tick(7)",
+    "check": "fieldAction.textContent==='No IgG coat' && fieldTitle.textContent==='Recognizing antibody coats' && pins().length===2 && good()",
+    "shot": "nk-coat"
+  },
+  {
+    "js": "clickId('findCells');key('Escape');run()",
+    "check": "fieldFinder.hidden && !tissueStage.inert && mode('watch') && document.activeElement===tissueStage && good()"
+  },
+  {
+    "js": "key('KeyO');run()",
+    "check": "!panel.open && goalTitle.textContent==='Aortic root' && !performance.getEntriesByType('resource').some(r=>/^https?:/.test(r.name)) && healthy()"
+  }
+]

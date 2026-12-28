@@ -30,7 +30,15 @@ int main(int argc, const char **argv) {
             @"surface", @"proteins", @"node-portrait", @"memory-portrait",
             @"nk", @"allergy", @"eosinophil", @"regulation", @"thymus",
             @"homing", @"sinus", @"handoff", @"wound", @"matrix",
-            @"interferon", @"priming", @"checkpoint", @"blockade"];
+            @"interferon", @"priming", @"checkpoint", @"blockade",
+            @"node-map", @"lymph-ride", @"dc-license", @"contact-marker",
+            @"thymus-map", @"cortex-selection", @"graduate-priming", @"red-pulp",
+            @"airway-lining", @"goblet-surface", @"mucins", @"platelet-release",
+            @"blood-labels", @"mait-contact", @"ilc2-reply", @"nk-coat",
+            @"destinations", @"rejoin", @"while-away", @"graduate-route",
+            @"response-airway", @"response-lymph", @"response-priming", @"response-aorta",
+            @"response-timeline", @"response-target", @"response-memory",
+            @"bacterial-library", @"bacterial-coat", @"bacterial-uptake", @"wound-cleanup"];
         for (NSString *name in images) @autoreleasepool {
             NSString *file = [NSString stringWithFormat:@"checks/%@.png", aliases[name] ?: name];
             NSURL *src = [root URLByAppendingPathComponent:file];

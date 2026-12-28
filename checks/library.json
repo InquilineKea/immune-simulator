@@ -1,5 +1,5 @@
 [
-  {"js":"window.by=id=>document.getElementById(id);window.findCase=q=>{by('caseSearch').value=q;by('caseSearch').dispatchEvent(new Event('input',{bubbles:true}))};window.fits=()=>panel.scrollWidth<=panel.clientWidth+1;key('KeyI');finishFx();","check":"panel.open && caseList.children.length===76 && caseList.clientHeight>0 && caseList.scrollHeight>caseList.clientHeight && fits() && !errors.length","shot":"library"},
+  {"js":"window.by=id=>document.getElementById(id);window.findCase=q=>{by('caseSearch').value=q;by('caseSearch').dispatchEvent(new Event('input',{bubbles:true}))};window.fits=()=>panel.scrollWidth<=panel.clientWidth+1;key('KeyI');finishFx();","check":"panel.open && caseList.children.length===78 && caseList.clientHeight>0 && caseList.scrollHeight>caseList.clientHeight && fits() && !errors.length","shot":"library"},
   {"js":"clickId('lesser');pick('site','brain')","check":"!!document.querySelector('[data-case=powassan]') && !document.querySelector('[data-case=neurocovid]')"},
   {"js":"findCase('HMO-c')","check":"caseList.children.length===1 && selectedName.textContent.includes('VA1') && !errors.length","shot":"rare"},
   {"js":"findCase('missing-case-973')","check":"!noMatch.hidden && dossier.hidden"},

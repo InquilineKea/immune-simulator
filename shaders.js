@@ -11,6 +11,7 @@ layout(location=7) in vec4 tint;
 layout(location=8) in vec4 state;
 uniform mat4 view;
 uniform float clock;
+uniform vec4 contact;
 out vec3 world;
 out vec3 local;
 out vec3 nrm;
@@ -28,8 +29,11 @@ void main() {
     p.z += 0.038 * sin(p.x * 3.0 + state.y + clock * 0.8) * p.y;
   }
   if (state.x == 12.0) p *= 1.0 + 0.042 * sin(clock * 1.8);
-  if (state.x == 13.0 && details.y > 0.9) {
+  if (state.x == 13.0 && details.y > 0.9 && state.z > -0.9) {
     p.x += smoothstep(0.97, 1.96, p.y) * 0.57 * sin(clock * 5.6 + model[3].x * 0.29 + p.y);
+  }
+  if (state.x == 26.0) {
+    p.y += 0.14*sin(position.x*0.63-state.y*3.4+position.z*0.58) + 0.25*cos(position.x*0.3-state.y*1.62);
   }
   if (state.x == 15.0) {
     float beat = pow(max(0.0, sin(clock * 6.2 - model[3].x * 0.035)), 4.0);
@@ -48,6 +52,13 @@ void main() {
     p.z -= 0.12 * open * details.y;
   }
   mat3 m = mat3(model);
+  // Fold the projecting branches on the contact face away from the other
+  // cell. Keep the membrane and its protein attachment sites in place.
+  if (state.x == 3.0 && contact.w > 0.0) {
+    vec3 axis = (contact.xyz - model[3].xyz) * m;
+    axis /= max(length(axis), 0.0001);
+    p -= axis * max(0.0, dot(p, axis) - 1.15) * 0.94;
+  }
   vec3 scale2 = vec3(dot(m[0],m[0]), dot(m[1],m[1]), dot(m[2],m[2]));
   nrm = normalize(m * (normal / max(vec3(0.0001), scale2)));
   world = (model * vec4(p, 1.0)).xyz;
@@ -78,6 +89,7 @@ uniform float circulation;
 uniform bool cutaway;
 uniform bool dissection;
 uniform bool journey;
+uniform float survey;
 uniform vec3 tissueFog;
 out vec4 pixel;
 
@@ -166,6 +178,8 @@ void main() {
   vec2 delta = world.xy-center;
   // In a close-up, cut back foreground fibers to the farther participant.
   if (kind==4 && (journey ? depth < distance(eye,focus)+4.0 : length(delta)<22.0)) discard;
+  if ((kind==25 || kind==26) && depth < distance(eye,focus)-1.0 &&
+      length(cross(eye-focus,V)) < 6.0) discard;
   if (circulation < 0.0 && !cutaway && kind!=0 && kind!=1 && kind!=6) haze = max(tissue,smoothstep(21.0,31.0,length(delta)));
 
   if (kind == 23) {
@@ -362,6 +376,30 @@ void main() {
     } else {
       rgb += 0.32*rim*rim + vec3(0.73,0.52,0.2)*aux.y;
     }
+  } else if (kind == 25) {
+    float tissueNoise = noise(world*0.21) + 0.3*noise(world*0.92);
+    float bands = sin(32.0*aux.x + 6.0*tissueNoise + 0.7*world.z);
+    N = perturb(N,tissueNoise+0.04*bands,0.27);
+    float diffuse = 0.24+0.43*sat(dot(N,L))+0.27*tissueNoise+0.08*bands;
+    rgb = albedo*(diffuse+0.2*aux.y+0.3*rim*rim);
+    rgb += vec3(1.0,0.89,0.73)*(0.22*spec(N,V,L,24.0)+0.18*spec(N,V,back,18.0));
+    rgb += albedo*aux.y*0.17*sat(sin(world.x*0.6+clock*0.75));
+  } else if (kind == 26) {
+    vec3 v = vec3(world.x-seed*5.45,world.y,world.z);
+    float streaks = noise(v*vec3(0.19,0.81,0.68)) + 0.31*noise(v*1.46);
+    N = perturb(N,streaks,0.15);
+    rgb = albedo*(0.43+0.41*sat(dot(N,L))+0.48*streaks+0.28*rim);
+    rgb += vec3(0.93,1.0,0.82)*(0.5*spec(N,V,L,32.0)+0.42*spec(N,V,back,22.0)+0.25*sq(rim));
+    a *= 0.34 + 0.35*streaks + 0.29*rim;
+  } else if (kind == 24) {
+    float pole = smoothstep(-0.45,0.78,local.y);
+    float granules = smoothstep(0.36,0.76,noise(local*6.0+0.015*clock));
+    N = perturb(N,tex+0.4*pole*granules,0.042);
+    vec3 base = mix(albedo*vec3(0.23,0.38,0.64),albedo,pole);
+    if (aux.y>0.9) base=vec3(0.94,0.92,0.56);
+    else if (aux.y>0.1) base=vec3(0.21,0.18,0.34);
+    rgb=base*(0.44+0.54*sat(dot(N,L))+0.25*tex+0.25*granules*pole);
+    rgb+=vec3(0.64,1.0,0.92)*(0.46*spec(N,V,L,30.0)+0.29*sq(rim));
   } else if (kind == 18) {
     N = perturb(N,tex,0.064);
     vec3 badge = mix(albedo,vec3(1.0,0.46,0.13),aux.y);
@@ -379,6 +417,7 @@ void main() {
   float attenuation = exp(-sq(fogDist*(cutaway?0.0058:circulation>=0.0?0.0068:mix(0.015,0.017,haze))));
   if (dissection) attenuation = 1.0;
   if (journey) attenuation = exp(-sq(fogDist*0.022));
+  if (survey > 0.0) attenuation = exp(-sq(max(0.0,depth-survey)*0.027));
   if (kind==6) attenuation = max(0.82,attenuation);
   rgb = mix(fogColor(-V,haze),rgb,attenuation);
   if (scan.w>0.0) {

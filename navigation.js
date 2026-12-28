@@ -249,5 +249,27 @@ Lumen.navigation = (() => {
     $("flowDot").setAttribute("cy", y(trip.beat));
     text($("flowValue"), `${trip.current.toFixed(1)} model units/s`);
   }
-  return { planner, signs, readout, describe, pulse };
+
+  function menu(active, world, trip, relay, player) {
+    const dialog = $("destinations"), run = player.live, pilot = trip || world;
+    text($("pilotLink"), trip ? "Resume flight" : world.outcome ? "Case report" : "Resume case");
+    text($("pilotDetail"), `${pilot.location} / ${pilot.role.name}`);
+    text($("encounterDetail"), relay ? `Resume: ${relay.path.name}` : "Nine guided interactions");
+    text($("responseLink"), run ? "Rejoin response" : "Follow immune response");
+    if (run) {
+      const event = run.log.at(-1);
+      const state = run.stage.deferred ? "On hold" : run.waiting ? run.stage.recall ? "Memory" : "Complete" :
+        player.paused ? "Paused" : "Live";
+      text($("responseDetail"), `${state} / ${event.actor} / ${event.title}${player.unseen ? ` / +${player.unseen} new` : ""}`);
+    }
+    $("responsePath").innerHTML = Lumen.response.phases.map((name, i) =>
+      `<span${i === run?.phase ? ' aria-current="step"' : i < run?.phase ? ' class="past"' : ""}>${name}</span>`).join("");
+    for (const b of dialog.querySelectorAll("[data-go]")) {
+      if (b.dataset.go === active) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    }
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  }
+  return { menu, planner, signs, readout, describe, pulse, diagram, locate };
 })();

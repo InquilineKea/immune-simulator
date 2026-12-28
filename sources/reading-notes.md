@@ -1,4 +1,4 @@
-# Lumen: reading notes
+# Immune Simulator: reading notes
 
 Lookups: 2026-12-12, built-in web search, publisher and academic domains. These are links and paraphrased notes from search results and abstracts, not a systematic review, downloaded code, reproduced figures, or fitted parameters. No publication validates the game constants, role costs or encounter rules.
 
@@ -43,4 +43,4 @@ Query: pseudospectra nonnormal transient growth resolvent norm Trefethen.
 Query: spatial tissue cell neighborhoods Delaunay spatial transcriptomics graph neural networks tissue microenvironment.
 
 - [TrimNN: characterizing cellular community motifs for studying multicellular topological organization in complex tissues](https://www.nature.com/articles/s41467-025-63141-7). Background on cell graphs built from spatially indexed cells.
-- [SpaCEy links spatial tissue patterns to clinical outcomes using explainable graph neural networks](https://doi.org/10.1038/s41467-026-77924-z). Another example of spatial tissue graphs. Lumen does not import or reproduce either network, its weights, training data or clinical claims.
+- [SpaCEy links spatial tissue patterns to clinical outcomes using explainable graph neural networks](https://doi.org/10.1038/s41467-026-77924-z). Another example of spatial tissue graphs. Immune Simulator does not import or reproduce either network, its weights, training data or clinical claims.

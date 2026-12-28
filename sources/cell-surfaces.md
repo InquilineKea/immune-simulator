@@ -13,7 +13,7 @@ patient data or live data connections are used in the game.
   [library catalog](https://search.library.wisc.edu/catalog/9913460835902121)
   and [book discussion](https://arstechnica.com/science/2022/01/its-a-good-time-to-learn-the-immune-system-and-this-is-the-book-for-it/).
   Queries: book contents, helper T cells, immune cell cast. These establish
-  broad themes, not an exhaustive index. Lumen uses original scenes, models,
+  broad themes, not an exhaustive index. Immune Simulator uses original scenes, models,
   challenges and text. Antibodies, complement and cytokines are not cells.
 
 ## Cell and marker references

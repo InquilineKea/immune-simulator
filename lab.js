@@ -168,7 +168,7 @@
       clearTimeout(timer);
       timer = setTimeout(refresh, 65);
     });
-    $("saveLab").onclick = () => save("lumen-signaling.csv", [["time", "linear_gain", ...analysis.names].join(","),
+    $("saveLab").onclick = () => save("immune-simulator-signaling.csv", [["time", "linear_gain", ...analysis.names].join(","),
       ...model.samples.map(s => [s.t, s.envelope, ...s.change].join(","))].join("\n"));
     refresh();
     return () => clearTimeout(timer);
@@ -207,7 +207,7 @@
       ["repeat", "Repeat exposure fraction", 0, 1, 0.05], ["expansion", "Expansion strength", 0, 2, 0.05]], render);
     $("saveLab").onclick = () => {
       const keys = ["age", "output", "D0", "H", "D1", "D2", "redundancy", "coverage", "known", "novel", "exhaustion", "memory", "senescence"];
-      save("lumen-repertoire.csv", [keys.join(","), ...history.map(a => keys.map(k => a[k]).join(","))].join("\n"));
+      save("immune-simulator-repertoire.csv", [keys.join(","), ...history.map(a => keys.map(k => a[k]).join(","))].join("\n"));
     };
     render();
   }
@@ -378,7 +378,7 @@
         ? `Balanced accuracy ${pct(score.balanced)} on ${score.heldOut} held-out cells from this same section.`
         : "Select a group with at least five cells in each class.";
     };
-    $("saveLab").onclick = () => save("lumen-geometry.json", JSON.stringify({
+    $("saveLab").onclick = () => save("immune-simulator-geometry.json", JSON.stringify({
       projection: "XY", cutoff: r * g.span, scale: g.span, population: $("group").value, slicedW1: sw == null ? null : sw * g.span,
       H0Deaths: g.deaths.map(d => d * g.span), H1: g.cycles.map(c => c.map(d => d * g.span)),
       contacts: stats.adjacency, zeroBased: true, sameType: stats.same, expected: stats.expected

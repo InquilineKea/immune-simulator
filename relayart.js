@@ -11,7 +11,7 @@ Lumen.relayArt = (() => {
     cleanup: ["neutrophil", "mono", "macro", "th1", "treg", "trm", "fibro", "gamma"],
     nk: ["cd8", "nk", "pdc", "host", "trm", "host", "macro", "dc1"],
     allergy: ["ilc2", "eos", "mast", "baso", "th2", "mait", "host"],
-    thymus: ["thymocyte", "tec", "thymocyte", "dc1", "helper", "cd8", "progenitor", "treg"],
+    thymus: ["thymocyte", "ctec", "thymocyte", "dc1", "sp4", "sp8", "progenitor", "treg"],
     arrival: ["helper", "ssm", "bcell", "frc", "tmem", "helper", "dc2", "bmem", "cd8", "treg"],
     wound: ["neutrophil", "mono", "macro", "fibro", "treg", "host", "gamma", "trm", "platelet"],
     virus: ["cilia", "pdc", "dc1", "cd8", "nk", "macro", "host", "mait", "ilc1"],
@@ -214,18 +214,18 @@ Lumen.relayArt = (() => {
       if (o.type === "pdc" && w.id === "nk" && dist(o.pos, w.pilot.pos) < 31) particles(r, pos, w.pilot.pos, sky, t * 0.44, 18);
     }
   }
-  function synapse(r, w, dir, ring) {
-    const a = w.pilot, b = w.target;
-    const pairs = w.step.bonds.map(pair => pair.map(id => markers.proteins[id]));
-    if (w.id === "nk" && b.stress) pairs.push([markers.proteins.CD314, { form: "lobe", color: "ffa866" }]);
+  function synapse(r, a, b, bonds, progress, time, nkStress = false) {
+    const dir = unit(sub(b.pos, a.pos)), ring = plane(dir);
+    const pairs = bonds.map(pair => pair.map(id => markers.proteins[id]));
+    if (nkStress) pairs.push([markers.proteins.CD314, { form: "lobe", color: "ffa866" }]);
     if (!pairs.length) return;
-    const reverse = mul(dir, -1), size = smooth(0, 0.14, w.progress) * smooth(1, 0.77, w.progress);
+    const reverse = mul(dir, -1), size = smooth(0, 0.14, progress) * smooth(1, 0.77, progress);
     // Place the two roots on opposing curved membranes. Only the pairing
     // tips meet in the gap; cytokines travel around this contact separately.
     const count = 10 * pairs.length;
     for (let i = 0; i < count; i++) {
-      const [left, right] = pairs[i % pairs.length], angle = TAU * i / count + w.time * 0.12;
-      const d = 1.48 + 0.2 * Math.sin(3 * angle), offset = mul(ring(angle), d);
+      const [left, right] = pairs[i % pairs.length], angle = TAU * i / count + time * 0.12;
+      const d = Math.min(1.48 + 0.2 * Math.sin(3 * angle), 0.7 * Math.min(a.radius, b.radius)), offset = mul(ring(angle), d);
       const base = (o, n) => mad(add(o.pos, offset), n, Math.sqrt(o.radius ** 2 - d ** 2) - 0.06);
       const p = base(a, dir), q = base(b, reverse);
       const h = Math.min(0.9, dist(p, q) * 0.53) * size;
@@ -233,7 +233,9 @@ Lumen.relayArt = (() => {
       r.protein(right.form, q, reverse, h, right.color, 0.39, true);
       if (left.id === "CD3" || right.id === "CD3") {
         const t = left.id === "CD3";
-        r.protein("chain", mad(t ? p : q, offset, -0.19), t ? dir : reverse, h, markers.proteins.CD4.color, 0.32);
+        const ligand = t ? right : left;
+        const coreceptor = ligand.id === "MHC-I" ? markers.proteins.CD8 : ligand.id === "MHC-II" ? markers.proteins.CD4 : null;
+        if (coreceptor) r.protein(coreceptor.form, mad(t ? p : q, offset, -0.19), t ? dir : reverse, h, coreceptor.color, 0.32);
       }
       r.point(toward(p, q, 0.5), 0.88, left.color, 0.41 * size);
     }
@@ -291,7 +293,7 @@ Lumen.relayArt = (() => {
     } else {
       const killContact = w.id === "nk" && w.nkAttack || w.id === "checkpoint" && w.index === 1 || w.id === "virus" && w.index === 3;
       const color = killContact || a.strong ? pink : mint;
-      synapse(r, w, dir, ring);
+      synapse(r, a, b, w.step.bonds, u, t, w.id === "nk" && b.stress);
       r.point(midpoint, 8, color, 0.23 * spread);
       if (killContact) particles(r, a.pos, b.pos, gold, t, 80, 2.6);
       if (w.id === "virus" && !w.index) {
@@ -324,5 +326,5 @@ Lumen.relayArt = (() => {
     actors(r, cam, world, visible);
     contact(r, world);
   }
-  return { landscape, draw };
+  return { landscape, draw, plane, particles, synapse, coating };
 })();

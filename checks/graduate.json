@@ -1,0 +1,35 @@
+[
+  {
+    "js": "window.hit=el=>{const r=el.getBoundingClientRect(); return r.width>0 && r.left>=-1 && r.right<=innerWidth+1 && r.top>=-1 && r.bottom<=innerHeight+1 && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};window.run=()=>{tick(3);finishFx()};window.nextTo=title=>{for(let n=0;n<40 && fieldTitle.textContent!==title;n++){clickId('fieldAction');tick(1,0)}if(fieldTitle.textContent!==title)throw Error('Not reached: '+title);run()};window.liveAt=id=>fieldKind.textContent.includes(id) && panel.scrollWidth<=innerWidth+1 && [fieldAction,menuButton,timeline].every(hit) && healthy();key('KeyO');run();pick('organ','thymus');run();nextTo('Naive CD8 graduate')",
+    "check": "fieldKind.textContent.includes('T08') && [inspectCell,graduateResponse,fieldAction].every(hit) && panel.scrollWidth<=innerWidth+1 && healthy()",
+    "shot": "graduate-route"
+  },
+  {
+    "js": "clickId('graduateResponse');run()",
+    "check": "panelTitle.textContent==='Airway' && fieldNote.textContent.includes('T08') && graduateResponse.hidden && liveAt('Live')"
+  },
+  {
+    "js": "nextTo('From blood to the T zone')",
+    "check": "panelTitle.textContent==='Lymph node' && liveAt('T08')"
+  },
+  {
+    "js": "nextTo('Follow the daughter');clickId('menuButton');finishFx()",
+    "check": "responseDetail.textContent.includes('T08.1') && fieldNote.textContent.includes('T08.1') && !fieldNote.textContent.includes('T7') && healthy()"
+  },
+  {
+    "js": "pick('go','pvs');run();tick(110);key('KeyK');run()",
+    "check": "panelTitle.textContent==='Bloodstream' && !vesselFeed.hidden && liveAt('T08.1')"
+  },
+  {
+    "js": "nextTo('A memory stays behind');clickId('timeline');run()",
+    "check": "responseEvents.textContent.includes('T08.1') && !responseEvents.textContent.includes('T7') && hit(hideTimeline) && healthy()"
+  },
+  {
+    "js": "[...responseEvents.children].find(b=>b.textContent.includes('From blood to the T zone')).click();run()",
+    "check": "panelTitle.textContent==='Lymph node' && hit(goLive) && fieldKind.textContent.includes('Review') && liveAt('T08')"
+  },
+  {
+    "js": "clickId('goLive');run();clickId('fieldAction');run()",
+    "check": "fieldTitle.textContent==='Recognition on a later visit' && liveAt('T08.1')"
+  }
+]

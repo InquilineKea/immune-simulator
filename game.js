@@ -11,6 +11,9 @@
   };
   const icon = key => `<svg aria-hidden="true"><use href="#i-${key}"/></svg>`;
   const panel = $("panel"), game = $("game"), canvas = $("scene"), body = $("panelBody");
+  const menuButton = $("menuButton"), destinations = $("destinations");
+  const response = new Lumen.response.Player();
+  let field, guided;
   const held = new Set(), touches = new Map();
   const startCamera = { yaw: -0.19, pitch: -0.085, zoom: 22.4, first: false, lock: 0, tilt: 0, observing: 0 };
   function arrival(world) {
@@ -20,10 +23,11 @@
   }
   const orbit = {};
   const stick = [0, 0];
-  const [requested, compartment] = window.location.hash.slice(1).split("/");
-  const initial = Object.hasOwn(Lumen.cases, requested) ? Lumen.cases[requested] : Lumen.cases.neurocovid;
-  const entry = ["circuit", "return", "loop", "blood", "pvs", "tissue"].includes(compartment) ? compartment :
-    requested && requested !== "node" && requested !== "cells" ? Lumen.defaultEntry(initial) : "circuit";
+  const [requested, compartment, activityId] = window.location.hash.slice(1).split("/");
+  const isCase = Object.hasOwn(Lumen.cases, requested);
+  const initial = isCase ? Lumen.cases[requested] : Lumen.cases.neurocovid;
+  const entry = !isCase ? "circuit" : ["circuit", "return", "loop", "blood", "pvs", "tissue"].includes(compartment) ?
+    compartment : Lumen.defaultEntry(initial);
   let w = new World(initial.id, {}, entry), renderer, cam, god = false, rate = 1, dragging, notice = 0, picked = [];
   let trip = initialTrip(w), localPose, moored = null, sectionView = null;
   resetOrbit();
@@ -92,6 +96,8 @@
   }
   function show(kind, kicker, title, html, width = "") {
     clearInput();
+    sectionView?.dismiss?.();
+    $("dismiss").before(menuButton);
     release?.();
     release = null;
     modal = kind;
@@ -104,21 +110,28 @@
     $("dismiss").focus({ preventScroll: true });
   }
   function close() {
+    if (sectionView?.dismiss?.()) return;
     if (modal === "lens" && sectionView.origin) {
       const saved = sectionView.origin;
-      encounter(saved.view.relay, saved);
+      if (saved.view.explorer) explore(saved);
+      else encounter(saved.view.relay, saved);
       return;
     }
-    if (modal === "cases" && w.outcome) { report(); return; }
+    if (modal !== "report" && !trip && w.outcome) { report(); return; }
     if (modal === "report") {
       if (w.outcome === "injury") { restart(); return; }
       w.outcome = "";
     }
+    leavePanel();
+  }
+  function leavePanel() {
+    sectionView?.dismiss?.();
+    $("pause").before(menuButton);
     if (panel.open) panel.close();
     release?.();
     release = null;
     modal = "";
-    lastFrame = 0;
+    lastFrame = lastHud = 0;
     canvas.focus({ preventScroll: true });
   }
   function button(action, label, glyph, accent = false) {
@@ -149,7 +162,7 @@
     changeRate(1);
     setGod(false);
     modeControls();
-    close();
+    leavePanel();
   }
   function restart(id = w.case.id, start = w.entry, from = null) {
     w = new World(id, w.params, start);
@@ -166,6 +179,7 @@
     trip = null;
     loadMode(localPose || { ...arrival(w), first: pilot.first });
     localPose = null;
+    if (w.outcome) report();
   }
   function sail(goal, returning, stop) {
     if (trip) {
@@ -192,7 +206,7 @@
     loadMode({ ...routePose(), first: pilot.first, zoom: pilot.zoom });
   }
   function routes(returning = !trip && !!moored) {
-    show("routes", "Lumen / Vascular atlas", "Circulation", "", "navigator");
+    show("routes", "Immune Simulator / Vascular atlas", "Circulation", "", "navigator");
     Lumen.navigation.planner(body, w, trip, sail, site => {
       if (site === w.site.id) resumeLocal();
       else browse(site);
@@ -204,21 +218,37 @@
     trip = Flight.lap(site, w.params, role);
     loadMode({ ...routePose(), first: pilot.first });
   }
-  function barrier() {
-    show("barrier", "Lumen / Neurovascular unit", "Blood-brain barrier", "", "neuro");
-    sectionView = Lumen.barrier.open(body, trip?.node.id === "cortex" || (!trip && w.neural));
+  function barrier(venule = trip?.node.id === "cortex" || (!trip && w.neural)) {
+    show("barrier", "Immune Simulator / Neurovascular unit", "Blood-brain barrier", "", "neuro");
+    sectionView = Lumen.barrier.open(body, venule);
     release = () => { sectionView = null; };
   }
   function encounter(relay = new Lumen.relays.Relay(), saved) {
     show("encounter", `Immune encounters / ${relay.path.place}`, relay.path.name, "", "neuro encounter");
     if (saved) body.replaceChildren(...saved.nodes);
     sectionView = saved ? saved.view : Lumen.cellView.encounter(body, relay, inspect, chime);
+    guided = { view: sectionView, nodes: [...body.children] };
     $("relayStage").focus({ preventScroll: true });
     release = () => { sectionView = null; };
   }
-  function inspect(type = god ? focus().type : (trip || w).player.type) {
-    // Keep the encounter's camera, partial contact and pause state in place.
-    const origin = sectionView?.relay ? { view: sectionView, nodes: [...body.children] } : null;
+  function explore(saved, site, activity) {
+    show("explore", "Living tissues", "Tissue explorer", "", "neuro expedition");
+    if (!field) {
+      const view = Lumen.explorer.open(body, response, inspect, chime);
+      field = { view, nodes: [...body.children] };
+    } else body.replaceChildren(...field.nodes);
+    sectionView = field.view;
+    if (saved) sectionView.focus();
+    else sectionView.enter(site, activity);
+    release = () => { sectionView = null; };
+  }
+  function followResponse(variant) {
+    explore(null, "response", variant);
+  }
+  function inspect(type = god ? focus().type : (trip || w).player.type, contact, direct = true) {
+    // Suspend the whole scene, including its camera, selection and partial contacts.
+    const origin = direct && (sectionView?.relay || sectionView?.explorer) ?
+      { view: sectionView, nodes: [...body.children], contact } : null;
     show("lens", "Cell atlas / Membrane view", markers.cells[type].name, "", "neuro microscope");
     sectionView = Lumen.cellView.lens(body, type, origin);
     release = () => { sectionView = null; };
@@ -294,8 +324,8 @@
       }
     };
   }
-  function browse(stop = null) {
-    show("cases", "Lumen / Field library", "Sites & infections", "", "library");
+  function browse(stop = null, category) {
+    show("cases", "Immune Simulator / Field library", "Sites & infections", "", "library");
     Lumen.openCases(body, w, (id, start, target) => {
       // Render a fresh scene into the existing WebGL context. The live world stays paused.
       const sample = new World(id, w.params, start), pose = arrival(sample);
@@ -304,14 +334,16 @@
         view(sample.player.pos, pose.yaw, pose.pitch + 0.2, target.width, target.height, 65);
       renderer.portrait(sample, preview, target, tour);
       renderer.render(w, cam, { god, first: pilot.first, field: $("layer").value, zoom: pilot.zoom, trip });
-    }, (id, start) => restart(id, start, trip?.atBed && trip.node.site === Lumen.cases[id].site ? trip : null), stop);
+    }, (id, start) => restart(id, start, trip?.atBed && trip.node.site === Lumen.cases[id].site ? trip : null), stop, category);
   }
   function pause() {
-    show("pause", "Lumen / Immune ecology", "Paused", `
+    show("pause", "Immune Simulator", "Paused", `
       <p>${trip ? `${trip.location} &nbsp; / &nbsp; Course: ${Lumen.sites[trip.goal].name} &nbsp; / &nbsp; ${trip.clock.toFixed(1)} model seconds` :
         `${w.case.name} &nbsp; / &nbsp; ${w.location} &nbsp; / &nbsp; ${w.time.toFixed(1)} model seconds &nbsp; / &nbsp; ${w.cleared} of 3 ${w.patrol ? "cells checked" : "foci cleared"}`}</p>
       <div class="menu">
         ${button("resume", "Resume", "play", true)}
+        ${button("response", response.live ? "Rejoin response" : "Immune response", "health")}
+        ${button("explore", "Tissues &amp; cells", "orbit")}
         ${button("routes", "Circulation", "route")}
         ${button("barrier", "BBB layers", "layers")}
         ${button("node", "Helper T zone", "calls")}
@@ -330,20 +362,30 @@
   }
   function guide() {
     const commands = [
+      ["All destinations", "U"], ["Follow immune response", "K"],
       ["Move / strafe", "W A S D"], ["Turn / pitch", "Drag or arrows"], ["Rise / dive", "Space / C"],
       ["Follow / cancel", "F"], ["Use cell action", "E"], ["Scan", "Q"], ["Immune signals", "Y"], ["Switch cell", "X"],
       ["Camera / zoom", "V / Scroll"], [trip ? "Other branch / face forward" : "Next focus / reorient", "T / R"], ["Analysis lab", "L"],
       ["God mode", "G"], ["Sites & infections", "I"], ["Circulation map", "B"], ["Choose branch", "1 / 2"],
-      ["BBB layers", "N"], ["Helper T zone", "J"], ["CD markers", "Z"], ["Pause / return", "Esc"]
+      ["BBB layers", "N"], ["Tissues & cells", "O"], ["Helper T zone", "J"], ["CD markers", "Z"], ["Pause / return", "Esc"]
     ];
     const place = trip ? Lumen.sites[trip.goal] : w.site;
     const introduction = trip ? `<h3>${trip.location} &rarr; ${place.name}</h3>
       <p>${Lumen.navigation.describe(trip.node)} ${place.landscape}</p>` :
       `<h3>${w.case.name} &middot; ${place.name}</h3><p>${w.case.note}</p>
       <p>${w.patrol ? "" : place.landscape + " "}${Lumen.patterns[w.case.pattern].hint}</p>`;
-    show("guide", "Lumen / Field guide", trip ? "A journey through the bloodstream" : "A journey through tissue", `
+    show("guide", "Immune Simulator / Field guide", trip ? "A journey through the bloodstream" : "A journey through tissue", `
       ${introduction}
       <div class="buttonRow">${button("routes", "Circulation map", "route", true)}${button("browse", "Sites &amp; infections", "cases")}</div>
+      <h3>Follow a whole-body response</h3>
+      <p>Press K to follow one model airway infection through lymph, a draining node, the heart and lungs and back to the airway. Track dendritic cell D4, then a CD8 clone and its daughter. Use P to pause, E to advance and Z to inspect. Timeline lets you review past events or compare a new run.</p>
+      <p>Open Menu (U) in any view. The response keeps going while you visit other places. Rejoin with K. Timeline marks events that began while you were away. Direct inspection, menu, pause and review hold the response clock. Reloading clears the session.</p>
+      <p>Back in the airway, choose Spare (1) or Engage (2) at each CD8 contact. Without a choice the cell acts on its own. A mismatched peptide blocks a hit. If you spare the matching cell, the alarm stays active until you re-engage.</p>
+      <div class="buttonRow">${button("response", response.live ? "Rejoin response" : "Follow immune response", "health", true)}</div>
+      <h3>Explore living tissues</h3>
+      <p>Press O for a lymph node, thymus, spleen, airway or marrow. Choose a region, ride the flow or move freely with WASD and Space / C. Drag to turn and scroll or pinch to zoom. Tap a cell to follow it. Tap its label or press Z to inspect the membrane. Back retraces your views.</p>
+      <p>Q scans neighbours. Find cells jumps to an interaction, including examples for public ImYoo blood labels. P freezes the tissue while you explore. T rejoins the current trace. A surviving thymocyte can continue to a lymph node. For a naive CD8 graduate, choose New response to follow its lineage through the body.</p>
+      <div class="buttonRow">${button("explore", "Explore tissues", "orbit", true)}</div>
       <h3>Visit a lymph node</h3>
       <p>Press J to enter the helper T zone. Switch partners with T to compare a mismatched peptide with a match that lacks costimulation. In the follicle, capture gold antigen as a B cell. At the border, the helper checks a peptide (mint) from that antigen, not the intact protein.</p>
       <p>Follow one B-cell clone into two fates: a plasma cell secretes antibodies and a memory B cell retains its receptor. Choose <strong>Test memory</strong> to pilot that memory cell and meet a CD4 memory cell from the first response. Each handoff changes your viewpoint, not the cell&rsquo;s lineage.</p>
@@ -374,9 +416,12 @@
       <div class="buttonRow">${button("patrol", "New tumor patrol", "cell")}${button("infected", "New infected-cell patrol", "cell")}</div>
       <p>Follow each host cell with F. At contact, Q reads the peptide displayed on MHC I. Only a match lets a primed CD8 cell engage. Press E once, then stay still until the synapse completes. Moving away interrupts delivery. A nearby phagocyte collects the remnant. For a nonmatch, E spares the cell.</p>
       <p>A stress signal is not a target ID. In the game, requesting backup next to a healthy host can cause bystander injury even without a CD8 attack. Compare the report with a scan-first run. In Sites, choose Stray tumor cells &rarr; Blood to spot a circulating cell. A sighting does not establish metastasis.</p>
+      <h3>Clear extracellular material</h3>
+      <p>Choose Bacterial in Sites &amp; infections. Approach with F and scan up close with Q. Green marks the complement fragment iC3b. An activated phagocyte can bind this coating with CR3 (CD11b/CD18). Press E to engulf and stay still until uptake finishes.</p>
+      <p>In the wound, one focus is a dying neutrophil, not a bacterium. Choose Macrophage to take control of a different cell, then Engulf. This form of cleanup is called efferocytosis. These fictional examples do not represent specific organisms or clinical outcomes.</p>
       <h3>Clear the stress, spare the tissue</h3>
       <p>Approach each amber focus in any order. Scan just before acting to distinguish stress from harmless blue remnants. Following stops in range; activate the highlighted action to finish. An indiscriminate response can injure bystanders. Switch to a regulatory T cell to limit inflammation and finish at the repair site.</p>
-      <p>Click your cell portrait to transfer control. The enlarged symbols mark a scenario, not actual virus particles or their location. Alarms and challenge patterns represent illustrative host responses. Clearing them is not a cure.</p>
+      <p>Click your cell portrait to transfer control. Enlarged symbols mark a scenario, not actual pathogens or their location. Alarms and challenge patterns represent illustrative host responses. Clearing them is not a cure.</p>
       <p>Start another wave after repair to keep your history. Two foci return to familiar sites and one moves. Compare how the same tissue responds with different memory retention settings.</p>
       <div class="buttonRow">${button("cells", "Switch cell", "pilot")}${button("camera", pilot.first ? "Chase camera" : "First person", "eye")}${button("god", "God mode", "orbit")}${button("lab", "Analysis lab", "flask")}</div>
       <br>
@@ -405,6 +450,8 @@
   function report() {
     const won = w.outcome === "resolved";
     const success = w.patrol ? `You checked three host cells, triggered apoptosis in ${w.engaged} matching cells and spared ${w.spared} healthy neighbor.`
+      : w.case.pattern === "wound" ? "You engulfed two tagged bacterial particles. A macrophage also cleared an apoptotic neutrophil, helping resolve the wound response."
+      : w.bacterial ? "You engulfed three tagged bacterial particles and signalled for repair. Uptake alone does not prove an infection has cleared."
       : "You cleared three inflammatory foci and initiated repair in the model.";
     show("report", `${w.case.name} / ${w.tissue} / Wave ${w.wave}`, won ? "Balance restored" : "Tissue compromised", `
       <p>${won ? success :
@@ -429,7 +476,7 @@
       </div>`);
   }
   function lab() {
-    show("lab", "Lumen / Analysis lab", "Explore the models", "", "lab");
+    show("lab", "Immune Simulator / Analysis lab", "Explore the models", "", "lab");
     release = Lumen.openLab(body, w, save);
   }
   function save(filename, contents, type = "text/csv") {
@@ -441,14 +488,14 @@
   }
   function exportRun() {
     if (trip) {
-      save("lumen-circulation.csv", ["model_time,vessel_id,vessel,role,course,aortic_returns",
+      save("immune-simulator-circulation.csv", ["model_time,vessel_id,vessel,role,course,aortic_returns",
         ...trip.history.map(row => row.join(","))].join("\n"));
       return;
     }
     const header = "simulation_time,role,phase,x,y,z,bound_fraction,tissue_integrity,inflammation,cleared,recruited,matrix,wave," +
       "tissue,signal,repair,memory1,memory2,memory3," + Object.keys(defaults).join(",") +
       ",case_id,challenge,compartment,objective_index,start,cxcl10,ccl2,replies,arrivals,cd8_engaged,spared,bystander_events,bound_to";
-    save("lumen-trajectory.csv", [header, ...w.history.map(row => row.join(","))].join("\n"));
+    save("immune-simulator-trajectory.csv", [header, ...w.history.map(row => row.join(","))].join("\n"));
   }
 
   // A small section through the selected cell for the HUD; the playable mesh is fully volumetric.
@@ -747,6 +794,16 @@
         !w.target.read ? "Scan the peptide on MHC I before engaging." :
         w.target.match ? "Peptide matches. Engage and hold contact." : "No peptide match. Spare this stressed cell.";
       text("caseHint", `${w.cleared} / 3 checked  \u00b7  ${w.engaged} engaged  \u00b7  ${w.spared} spared`);
+    } else if (w.bacterial && w.phase === 1) {
+      const { read, spent } = w.target;
+      text("goalTitle", read && spent ? "Efferocytosis" : read ? "Phagocytosis" : "Identify the material");
+      step = w.synapse ? "Hold contact as the membrane closes. Moving breaks contact." :
+        !w.close ? "Follow the marker. Scan each focus up close." :
+        !read ? "Inspect the material before acting." :
+        !w.canEngulf ? "Choose Macrophage to switch to a phagocyte for this target." :
+        spent ? "Clear the dying neutrophil to help resolve inflammation." :
+        "CR3 can bind the green iC3b tags. Engulf and stay still.";
+      text("caseHint", `${w.cleared} / 3 cleared  \u00b7  ${read && spent ? "Dying host cell" : "Model bacterial infection"}`);
     } else if (w.passing && w.inside && !w.crossing) {
       $("caseHint").hidden = false;
       text("caseHint", w.passing.seen ? "Blood sighting only / No spread inferred" : "Scan for a passing tumor cell");
@@ -761,7 +818,7 @@
     $("follow").hidden = w.close || !w.target || !!w.crossing;
     $("follow").classList.toggle("active", w.follow);
     $("follow").querySelector("span").textContent = w.follow ? "Stop following" : w.answering ? "Follow call" :
-      w.patrol && w.phase === 1 ? "Approach" : "Follow signal";
+      (w.patrol || w.bacterial) && w.phase === 1 ? "Approach" : "Follow signal";
     $("use").querySelector("span").textContent = w.ability;
     $("scan").classList.toggle("active", w.scanLeft > 0);
     $("scan").disabled = $("cellButton").disabled = !!w.crossing || !!w.synapse;
@@ -797,12 +854,13 @@
     el.style.setProperty("--shift", `${clamp(x, 86, width - 86) - x}px`);
     el.style.left = `${x}px`;
     el.style.top = `${y}px`;
-    el.style.setProperty("--mark", w.answering ? "#" + w.answering.cue.color : target.read ?
+    el.style.setProperty("--mark", w.answering ? "#" + w.answering.cue.color : w.bacterial && target.read ? "#82ffca" : target.read ?
       target.match ? "#ff9e85" : "#9be5ff" : w.phase === 1 ? "#ffd082" : "var(--mint)");
     el.classList.toggle("inspect", inspect);
     el.title = w.close ? `${w.ability} (E)` : "Follow the signal (F)";
     text("targetName", target.name);
     text("distance", w.synapse ? `${Math.round(100 * w.synapse.progress)}%` : w.close ?
+      w.bacterial && target.read ? target.spent ? "Apoptosis" : "iC3b coat" :
       target.read ? target.match ? "MHC I match" : "No match" : "In range" : `${Math.ceil(w.distance)} \u00b5m`);
   }
   function drawLabels() {
@@ -955,8 +1013,18 @@
   }
   function frame(now) {
     if (lost) return;
+    if (destinations.open) {
+      lastFrame = 0;
+      requestAnimationFrame(frame);
+      return;
+    }
     const dt = lastFrame ? clamp((now - lastFrame) * 0.001, 0, 0.12) : 0;
     lastFrame = now;
+    if (!document.hidden && response.live && modal !== "pause" && !sectionView?.holding && !sectionView?.origin?.view.responseClock) {
+      if (!sectionView?.following) response.review = null;
+      const steps = response.tick(dt, !!sectionView?.following);
+      if (steps) field.view.background(steps, sectionView === field.view);
+    }
     if (sectionView && !document.hidden) {
       sectionView.draw(renderer, w, dt);
     } else if (!panel.open && (!document.hidden || !cam)) {
@@ -978,12 +1046,52 @@
     requestAnimationFrame(frame);
   }
 
-  const actions = { resume: close, guide, barrier, node: () => encounter(), surface: () => inspect(),
-    cells: chooseCell, lab, browse, export: exportRun, restart: () => restart(),
+  const actions = { resume: close, guide, barrier, node: () => encounter(guided?.view.relay, guided), explore: () => explore(), surface: () => inspect(),
+    response: () => followResponse(), cells: chooseCell, lab, browse, export: exportRun, restart: () => restart(),
     patrol: () => restart("tumor", "tissue"), infected: () => restart("infected", "tissue"),
     routes, local: resumeLocal, return: () => { if (modal === "report") close(); routes(true); },
     niche: () => restart(w.neural ? "barrier" : "neural", "blood"), camera: () => { close(); toggleView(); }, god: () => { close(); setGod(true); },
     wave: () => { close(); w.repeatEncounter(); }, sound: () => { sound(); pause(); } };
+
+  // This second dialog sits above whichever view owns the canvas. Cancelling
+  // it never tears down a contact, a search, a scrolled panel or a report.
+  function openMenu() {
+    clearInput();
+    const current = sectionView?.following ? "response" : sectionView?.organ || (modal === "report" ? "pilot" : modal || "pilot");
+    Lumen.navigation.menu(current, w, trip, guided?.view.relay, response);
+  }
+  const destinationsById = {
+    response: actions.response,
+    pilot: () => !trip && w.outcome ? report() : leavePanel(),
+    routes, cases: browse,
+    venule: () => restart("neural", "blood"),
+    pvs: () => restart("neural", "pvs"),
+    barrier: () => barrier(true),
+    explore: actions.explore,
+    finder: () => {
+      if (!sectionView?.explorer) explore();
+      sectionView.dismiss();
+      $("findCells").click();
+    },
+    lens: () => inspect(undefined, null, false),
+    encounter: actions.node, lab, guide
+  };
+  menuButton.onclick = openMenu;
+  $("closeMenu").onclick = () => destinations.close();
+  destinations.onclick = e => {
+    const b = e.target.closest("[data-go]");
+    if (b) {
+      destinations.close();
+      if (b.getAttribute("aria-current") !== "page" || sectionView?.holding || response.review) {
+        const id = b.dataset.go;
+        if (Object.hasOwn(Lumen.tissues.organs, id)) explore(null, id);
+        else destinationsById[id]();
+      }
+    } else if (e.target === destinations) {
+      const r = destinations.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) destinations.close();
+    }
+  };
   body.addEventListener("click", event => {
     const b = event.target.closest("button");
     if (!b) return;
@@ -997,8 +1105,10 @@
   $("dismiss").onclick = close;
   panel.addEventListener("cancel", e => { e.preventDefault(); close(); });
   $("guide").onclick = guide;
-  $("exploreBBB").onclick = $("compartments").onclick = barrier;
+  $("exploreBBB").onclick = $("compartments").onclick = () => barrier();
   $("quickNode").onclick = actions.node;
+  $("quickExplore").onclick = actions.explore;
+  $("quickResponse").onclick = actions.response;
   $("pilotSurface").onclick = $("trackedSurface").onclick = actions.surface;
   $("quickLap").onclick = () => lap(trip.goal);
   $("quickPatrol").onclick = actions.patrol;
@@ -1038,15 +1148,32 @@
   document.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => changeRate(+b.dataset.rate));
 
   window.addEventListener("keydown", e => {
-    if (sectionView && !e.metaKey && !e.altKey && !e.ctrlKey) {
-      if (e.code === "Escape" || e.code === ({ barrier: "KeyN", encounter: "KeyJ", lens: "KeyZ" })[modal]) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (destinations.open) {
+      if (["Escape", "KeyU", "KeyK"].includes(e.code)) {
+        e.preventDefault();
+        if (!e.repeat) {
+          destinations.close();
+          if (e.code === "KeyK") followResponse();
+        }
+      }
+      return;
+    }
+    if (!e.target.matches("input, select, textarea") && (e.code === "KeyU" || e.code === "KeyK")) {
+      if (!e.repeat) e.code === "KeyU" ? openMenu() : followResponse();
+      e.preventDefault();
+      return;
+    }
+    if (sectionView) {
+      if (e.code === "Escape" || (!e.target.matches("input, select") &&
+        e.code === ({ barrier: "KeyN", encounter: "KeyJ", lens: "KeyZ", explore: "KeyO" })[modal])) {
         e.preventDefault();
         if (!e.repeat) close();
       }
       else sectionView.key(e);
       return;
     }
-    if (panel.open || e.metaKey || e.altKey || e.ctrlKey) return;
+    if (panel.open) return;
     const code = e.code;
     if (code === "Escape" || code === "KeyP") { e.preventDefault(); pause(); return; }
     if (e.target.matches("select, input")) return;
@@ -1063,7 +1190,8 @@
     if (code === "KeyI") browse();
     if (code === "KeyB") routes();
     if (code === "KeyN") barrier();
-    if (code === "KeyJ") encounter();
+    if (code === "KeyJ") actions.node();
+    if (code === "KeyO") explore();
     if (code === "KeyZ") inspect();
     if (god) return;
     if (code === "KeyV") toggleView();
@@ -1163,7 +1291,12 @@
     }
   }
   init();
-  if (renderer && compartment === "bbb") barrier();
+  if (renderer && requested === "response") followResponse(compartment);
+  else if (renderer && requested === "menu") openMenu();
+  else if (renderer && requested === "infections") browse(null, compartment);
+  else if (renderer && requested === "circulation") routes();
+  else if (renderer && requested === "explore") explore(null, compartment, activityId);
+  else if (renderer && compartment === "bbb") barrier();
   else if (renderer && requested === "node") {
     encounter(new Lumen.relays.Relay(Object.hasOwn(Lumen.relays.journeys, compartment) ? compartment : "helper"));
   } else if (renderer && requested === "cells") inspect(Object.hasOwn(markers.cells, compartment) ? compartment : "helper");

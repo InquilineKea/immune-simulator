@@ -1,7 +1,7 @@
 [
-  {"js":"clickId('browse');window.pendingCases=[...caseList.children].map(b=>b.dataset.case);window.sitesSeen=new Set();window.visitCases=n=>{while(n--){const id=pendingCases.shift();if(!panel.open)clickId('browse');pick('case',id);const view=sceneName.textContent,entry=entryPoints.querySelector('[aria-pressed=true]').dataset.entry;if(!caseSource.textContent||!caseFact.textContent||!caseView.getContext('2d').getImageData(440,178,1,1).data[3])throw Error('Empty case preview: '+id);clickId('startCase');tick(2);const here=document.getElementById('location').textContent;if(panel.open||!healthy()||!targetName.textContent||entry!=='blood'&&here!==view)throw Error('Bad start: '+id+' / '+here+' / '+errors);if(entry==='tissue')sitesSeen.add(here)}};void 0","check":"pendingCases.length===76 && healthy()"},
-  {"js":"visitCases(19)","check":"healthy()"},
-  {"js":"visitCases(19)","check":"healthy()"},
+  {"js":"clickId('browse');window.pendingCases=[...caseList.children].map(b=>b.dataset.case);window.sitesSeen=new Set();window.visitCases=n=>{while(n--){const id=pendingCases.shift();if(!panel.open)clickId('browse');pick('case',id);const view=sceneName.textContent,entry=entryPoints.querySelector('[aria-pressed=true]').dataset.entry;if(!caseSource.textContent||!caseFact.textContent||!caseView.getContext('2d').getImageData(440,178,1,1).data[3])throw Error('Empty case preview: '+id);clickId('startCase');tick(2);const here=document.getElementById('location').textContent;if(panel.open||!healthy()||!targetName.textContent||entry!=='blood'&&here!==view)throw Error('Bad start: '+id+' / '+here+' / '+errors);if(entry==='tissue')sitesSeen.add(here)}};void 0","check":"pendingCases.length===78 && healthy()"},
+  {"js":"visitCases(20)","check":"healthy()"},
+  {"js":"visitCases(20)","check":"healthy()"},
   {"js":"visitCases(19)","check":"healthy()"},
   {"js":"visitCases(19)","check":"!pendingCases.length && sitesSeen.size===8 && !performance.getEntriesByType('resource').some(r=>/^https?:/.test(r.name)) && healthy()"}
 ]

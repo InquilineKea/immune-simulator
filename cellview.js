@@ -9,10 +9,12 @@ Lumen.cellView = (() => {
   const set = (id, text) => {
     if ($(id).textContent !== text) $(id).textContent = text;
   };
-  const tools = `<div class="sliceTools glass">
+  const tools = origin => `<div class="sliceTools glass">
     <button id="minus" aria-label="Zoom out">&minus;</button>
     <button id="orient" title="Reset view (R)">${icon("reset")} View</button>
-    <button id="plus" aria-label="Zoom in">+</button></div>`;
+    <button id="plus" aria-label="Zoom in">+</button>
+    ${origin ? `<button data-do="resume">${icon("up")}Back to ${origin.view.following ? "response" : origin.view.explorer ? "tissue" : "encounter"}</button>` : ""}
+  </div>`;
 
   function orbit(stage, tap) {
     const look = { yaw: 0, pitch: 0, zoom: 1 };
@@ -28,12 +30,12 @@ Lumen.cellView = (() => {
     $("plus").onclick = () => magnify(1.23);
     stage.onwheel = e => { e.preventDefault(); magnify(Math.exp(-0.0018 * e.deltaY)); };
     stage.onpointerdown = e => {
-      if (e.target.closest("button, select")) return;
+      if (e.target.closest("button, select, [data-hold]")) return;
       stage.setPointerCapture(e.pointerId);
       moved = pointers.size ? 12 : 0;
       pointers.set(e.pointerId, [e.clientX, e.clientY]);
     };
-    stage.onlostpointercapture = e => pointers.delete(e.pointerId);
+    stage.onpointercancel = stage.onlostpointercapture = e => pointers.delete(e.pointerId);
     stage.onpointerup = e => {
       if (pointers.has(e.pointerId) && moved < 5) tap(e.clientX, e.clientY);
       pointers.delete(e.pointerId);
@@ -60,7 +62,7 @@ Lumen.cellView = (() => {
       } else if (e.code === "KeyR") $("orient").click();
       else if (e.code === "Equal" || e.code === "Minus") magnify(e.code === "Equal" ? 1.12 : 0.89);
     }
-    return { look, key };
+    return { look, key, clear: () => pointers.clear() };
   }
 
   function lens(body, type, origin) {
@@ -71,7 +73,7 @@ Lumen.cellView = (() => {
     }
     body.innerHTML = `
       <div id="lensStage" class="turnStage">
-        <div id="proteinPins"></div>${tools}
+        <div id="proteinPins"></div>${tools(origin)}
       </div>
       <section class="surfaceKey glass">
         <div class="eyebrow">Cell atlas <span id="atlasCount"></span></div>
@@ -82,13 +84,13 @@ Lumen.cellView = (() => {
           <button id="nextProfile" aria-label="Next cell">${icon("up")}</button>
         </div>
         <p id="cellFact"></p>
+        ${origin?.contact ? `<button class="small" id="contactMarker">${icon("calls")}${origin.contact.text}</button>` : ""}
         <div class="proteinHeading"><div class="eyebrow">Surface proteins</div><button id="showAll">Show all</button></div>
         <div id="proteinList" role="group" aria-label="Highlight a protein"></div>
         <div id="proteinFact" aria-live="polite">
           <h3 id="proteinName"></h3><p id="proteinDetail"></p>
         </div>
         <small>Drag to turn &middot; Pinch or scroll to zoom. Representative human markers, enlarged and color-coded. Counts are illustrative.</small>
-        ${origin ? `<button class="small glass" data-do="resume">Back to encounter</button>` : ""}
       </section>`;
     const stage = $("lensStage"), select = $("profiles"), list = $("proteinList"), pins = $("proteinPins");
     const state = { active: "", tips: [] }, panel = { time: 0, lens: state, paint };
@@ -121,7 +123,9 @@ Lumen.cellView = (() => {
       pins.innerHTML = c.markers.map(m => `<button class="proteinPin" data-protein="${m.id}" style="--protein:#${m.color}" hidden>
         <i></i><b>${m.label}</b></button>`).join("");
       $("orient").click();
-      highlight("");
+      const match = origin?.contact?.type === type;
+      if (origin?.contact) $("contactMarker").hidden = !match;
+      highlight(match ? origin.contact.id : "");
     }
     function cycle(step) {
       const n = select.options.length;
@@ -130,6 +134,7 @@ Lumen.cellView = (() => {
     $("nextProfile").onclick = () => cycle(1);
     $("prevProfile").onclick = () => cycle(-1);
     $("showAll").onclick = () => highlight("");
+    if (origin?.contact) $("contactMarker").onclick = () => highlight(origin.contact.id);
     select.onchange = () => change(select.value);
     list.onclick = pins.onclick = e => {
       const id = e.target.closest("button")?.dataset.protein;
@@ -181,7 +186,7 @@ Lumen.cellView = (() => {
       const pitch = look.pitch - 0.1, frame = basis(look.yaw, pitch);
       const fit = Math.max(1, Math.min(box.width * (taller ? 0.72 : 0.79), (box.height - 54) * 0.83));
       const span = type === "neuron" ? 15 : type === "astro" ? 12 : cells[type].shape === 2 ? 10.5 :
-        cells[type].shape === 3 || type === "cilia" ? 9 : 7.8;
+        cells[type].shape === 3 || type === "cilia" || type === "goblet" ? 9 : 7.8;
       const cam = view(mul(frame.forward, -18), look.yaw, pitch, innerWidth, innerHeight,
         360 / Math.PI * Math.atan(innerHeight * span / (36 * fit * look.zoom)),
         { left: box.left, top: box.top, width: box.width, height: box.height - 47 });
@@ -212,7 +217,7 @@ Lumen.cellView = (() => {
         <button class="cellPin" id="pilotPin"></button>
         <button class="cellPin" id="partnerPin"></button>
         <button class="cellPin" id="memoryPin" hidden>Memory B cell</button>
-        ${tools}
+        ${tools()}
       </div>
       <section id="relayDock" class="glass">
         <div id="relayProgress"></div>
@@ -439,5 +444,5 @@ Lumen.cellView = (() => {
     update();
     return { draw, key, relay: w, up: e => held.delete(e.code), clear: () => held.clear() };
   }
-  return { lens, encounter };
+  return { lens, encounter, tools, orbit };
 })();

@@ -123,9 +123,9 @@ Lumen.relays = (() => {
       name: "Thymus", place: "T-cell development", fog: "292946",
       cast: {
         developing: actor("thymocyte", [-6, 0, 13]),
-        cortex: actor("tec", [1, 3, -10], { name: "Cortical epithelial cell" }),
-        medulla: actor("tec", [9, 1, -36], { name: "Medullary epithelial cell" }),
-        reactive: actor("helper", [-12, 1, -22], { name: "Self-reactive thymocyte", strong: true })
+        cortex: actor("ctec", [1, 3, -10]),
+        medulla: actor("mtec", [9, 1, -36]),
+        reactive: actor("sp4", [-12, 1, -22], { name: "Self-reactive thymocyte", strong: true })
       },
       steps: [
         step("Cortex", "developing", "cortex", "Select", "Test both coreceptors",
@@ -133,7 +133,7 @@ Lumen.relays = (() => {
           "Positive selection / MHC II", "This example enters the CD4 lineage. Its CD8 coreceptor is no longer displayed.", [recognition]),
         step("Medulla", "developing", "medulla", "Continue", "Test self recognition",
           "Compare the single-positive cell with its earlier surface. Strong self recognition here could prevent exit.",
-          "Self peptide / MHC II", "The surviving CD4 cell can leave as a naive helper. Follow a different thymocyte for comparison.", [recognition]),
+          "Self peptide / MHC II", "After maturation, the survivor can leave as a naive CD4 T cell. Follow a different thymocyte for comparison.", [recognition]),
         step("Medulla", "reactive", "medulla", "Observe", "A strongly reactive cell",
           "This other clone responds strongly to self. Watch one possible outcome of negative selection.",
           "Strong self recognition", "This self-reactive clone undergoes deletion. Some other developing cells instead become regulatory T cells.", [recognition])
@@ -142,7 +142,7 @@ Lumen.relays = (() => {
     arrival: {
       name: "Node entry", place: "Lymph node", fog: "103848",
       cast: {
-        naiveT: actor("helper", [-24, 4, 10], { name: "Naive helper T cell" }),
+        naiveT: actor("naive4", [-24, 4, 10]),
         hev: actor("hev", [-27, 5, 2], { name: "HEV endothelial cell" }),
         ssm: actor("ssm", [18, 8, 6], { name: "Sinus macrophage" }),
         drop: actor("cargo", [14, 6, 12], { cargo: "amber", name: "Lymph-borne antigen" }),
@@ -432,7 +432,8 @@ Lumen.relays = (() => {
         if (this.nkAttack) this.target.hidden = true;
         else this.target.spared = true;
       } else if (this.id === "thymus") {
-        if (!this.index) this.pilot.type = "helper";
+        if (!this.index) this.pilot.type = "sp4";
+        if (this.index === 1) this.pilot.type = "naive4";
         if (this.pilot.strong) this.pilot.hidden = true;
       } else if (this.id === "allergy") this.pilot.released = true;
       else if (this.id === "arrival") {

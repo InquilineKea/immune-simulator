@@ -87,6 +87,8 @@
     }
     for (let i = 0; i < path.steps.length; i++) {
       check(w.index === i && !w.complete, "Skipped contact");
+      if (id === "thymus" && i === 1) check(w.pilot.type === "sp4" && w.target.type === "mtec",
+        "Selection skipped the single-positive thymocyte or medullary epithelial cell");
       if (id === "helper" && i === 1) {
         w.nextPartner();
         approach(w);
@@ -154,7 +156,7 @@
     }
     if (id === "nk") check(a.intact.spared && a.low.spared && a.stressed.hidden, "NK restraint failed");
     if (id === "cleanup") check(a.coated.hidden && a.fragment.hidden && !has(a.dc.type, "CD86"), "Uptake or regulation failed");
-    if (id === "thymus") check(a.developing.type === "helper" && !a.developing.hidden && a.reactive.hidden, "Selection failed");
+    if (id === "thymus") check(a.developing.type === "naive4" && !a.developing.hidden && a.reactive.hidden, "Selection failed");
     if (id === "allergy") check(a.mast.released && a.baso.released && a.th2.released, "Missing mediator release");
     if (id === "arrival") check(a.ssm.cargo === "amber" && a.drop.hidden && a.b.antigen === "amber" &&
       !a.otherB.antigen && !a.naiveT.destination, "Sinus handoff failed");

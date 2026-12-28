@@ -1,25 +1,115 @@
-# Lumen | Immune ecology in 3D
+# Immune Simulator
 
-**Open `Lumen.html` in a WebGL 2 browser.** This one file contains the game and all three analysis tools. No server, account, package installation or internet connection is needed. `index.html` is the equivalent development version with separate source files.
+**[Play Immune Simulator](https://inquilinekea.github.io/lumen-immune-ecology/)** | [Follow an immune response](https://inquilinekea.github.io/lumen-immune-ecology/#response) | [All destinations](https://inquilinekea.github.io/lumen-immune-ecology/#menu)
 
-![Choose a branch at the aortic root](previews/aorta.jpg)
+Watch a dendritic cell leave an airway, find the T cell that recognizes its cargo and follow a descendant back through the bloodstream.
+
+![D4 presenting peptide to naive CD8 cell T7 in the lymph node](previews/response-priming.jpg)
+
+**Play offline:** Download [ImmuneSimulator.html](ImmuneSimulator.html) and open it in a WebGL 2 browser. This one file contains the game and all three analysis tools. No server, account, package installation or internet connection is needed. `index.html` loads the same game from separate source files. Old `Lumen.html` bookmarks, including scene fragments, open an identical offline copy.
+
+The scene links in the guide below target the local standalone file. On GitHub, use the play links at the top instead of the HTML code viewer. To share a scene, append its `#` fragment to the play URL.
+
+## Follow one response
+
+Press **K** or choose **Follow immune response** in [Menu](ImmuneSimulator.html#menu). Let the cells act on their own or use **P** to pause, **E** for the displayed action, **Z** to inspect a membrane and the speed button to cycle between 1x, 2x and 0.5x.
+
+1. **Airway to lymph.** A [stressed ciliated cell](previews/response-airway.jpg) raises the alarm. Watch a macrophage signal, a neutrophil cross the venule and dendritic cell **D4** collect antigen. Follow [D4 in the draining lymphatic](previews/response-lymph.jpg). The gold flecks are cargo, not live viruses.
+2. **Lymph node.** D4 arrives in lymph. Naive T cells enter separately from blood. A CD4 helper licenses D4 through CD40L and CD40. CD8 cell **T7** checks a different peptide on that same cell. It needs a match and enough costimulation in this example.
+3. **Exit and circulation.** D4 stays behind. After expansion, daughter **T7.1** leaves in efferent lymph and enters a vein near the neck. Follow the right heart, pulmonary circulation, left heart, [aorta](previews/response-aorta.jpg) and bronchial supply. **G** switches between chase and cutaway. The cell stays in blood at the air sacs and exits at the airway wall.
+4. **Recognition.** At each [airway contact](previews/response-target.jpg), choose **Spare (1)** or **Engage (2)**. A mismatch prevents a hit even if you engage. Spare the matching cell and the alarm persists until you **Re-engage**. If you wait, the cell acts on its own.
+5. **Repair and memory.** A macrophage clears the dying cell and a new cell fills the gap. Inspect [T7.1 as a resident memory cell](previews/response-memory.jpg), then choose **Test recall** to see the same receptor recognize a later target.
+
+**Try a detour.** At *Follow the daughter*, open **Menu (U)** and visit **Brain & PVS**. Leave the menu closed for a few seconds, then [rejoin the same lineage](previews/rejoin.jpg) with **K**. In **Timeline**, [gold entries](previews/while-away.jpg) began while you were away. Select an entry or a reached phase to review it. **Go live** restores the live cell, not a copy of the earlier event.
+
+The menu, timeline, review and direct inspection of the tracked response hold its clock. Exploring another tissue, flying or running a local case does not. **Restart** in the [timeline](previews/response-timeline.jpg) replaces the run. Compare [no CD40 signal](ImmuneSimulator.html#response/unlicensed) and [wrong CD8 peptide](ImmuneSimulator.html#response/mismatch): neither sends an effector out of this node. Reloading clears the session.
+
+This journey connects selected tissue cutaways to the vessel network. The route and decisions are illustrative, not a real-time model of a person. Long distances, intervening nodes, cell divisions and days of tissue repair are compressed. The separate pilot missions do not cause or cure the tracked infection.
 
 ## Where to start
 
-The flight opens at the **aortic root** with a course to the brain. Four buttons there open the helper T zone, the BBB cutaway, a continuous capillary lap or a CD8 patrol. You can also start at a particular scene:
+The default flight opens at the [aortic root](previews/aorta.jpg) with a course to the brain. Open **Menu (U)** from any view, including a cell inspection or a search. **Esc** or the close button dismisses the menu without moving you. Choosing a new brain run or starting a case replaces the pilot run, not the tracked response.
+
+![Destinations with the response route, flight, vessels, infections, brain, tissues and atlas](previews/destinations.jpg)
 
 | Start | Try this |
 | --- | --- |
-| [BBB layers](Lumen.html#neural/bbb) | Switch between Capillary and Venule + PVS. Select a layer, then drag to orbit and zoom in. |
-| [Capillary lap](Lumen.html#neural/loop) | Follow the highlighted stages back to the aorta. Press G immediately to see the two channels rejoin. |
-| [Brain venule](Lumen.html#neural/blood) | Follow the junction, enter the PVS, survey its macrophage and hand off to microglia. |
-| [Immune signals](Lumen.html#barrier/tissue) | Press Y to follow a macrophage call as a responder or track a recruit. |
-| [Helper T zone](Lumen.html#node) | Press J for nine guided encounters, from dendritic-cell priming to B-cell memory, node entry, wound repair, interferon and tumor checkpoints. |
-| [Cell atlas](Lumen.html#cells/helper) | Press Z to orbit any cell and select its enlarged surface proteins. |
-| [Stray tumor cells](Lumen.html#tumor/tissue) | Pilot a primed killer T cell. Compare with the [infected-cell patrol](Lumen.html#infected/tissue). |
-| [Circulating tumor cell](Lumen.html#tumor/blood) | Scan with Q before crossing the vessel wall. The sighting is separate from the tissue patrol. |
+| [Blood vessels](ImmuneSimulator.html#circulation) | Plot a course to any of nine beds or ride a continuous lap. |
+| [Brain & PVS](ImmuneSimulator.html#neural/pvs) | Start beside a venule and patrol the perivascular space as a border macrophage. |
+| [Sites & infections](ImmuneSimulator.html#infections) | Filter for viral cases, bacterial cases or CD8 patrols. Choose a starting compartment. |
+| [Living tissues](ImmuneSimulator.html#explore) | Press G for the whole lymph node. Choose a region or press F to ride lymph. |
+| [Airway lining](ImmuneSimulator.html#explore/airway) | Watch a goblet cell secrete mucins, then compare beating and stalled cilia. |
+| [Thymus](ImmuneSimulator.html#explore/thymus) | Follow a developing T cell through selection and take a survivor to a lymph node. |
+| [BBB layers](ImmuneSimulator.html#neural/bbb) | Switch between Capillary and Venule + PVS. Select a layer, then drag to orbit and zoom in. |
+| [Capillary lap](ImmuneSimulator.html#neural/loop) | Follow the highlighted stages back to the aorta. Press G immediately to see the two channels rejoin. |
+| [Brain venule](ImmuneSimulator.html#neural/blood) | Follow the junction, enter the PVS, survey its macrophage and hand off to microglia. |
+| [Immune signals](ImmuneSimulator.html#barrier/tissue) | Press Y to follow a macrophage call as a responder or track a recruit. |
+| [Helper T zone](ImmuneSimulator.html#node) | Press J for nine guided encounters, from dendritic-cell priming to B-cell memory, node entry, wound repair, interferon and tumor checkpoints. |
+| [Cell atlas](ImmuneSimulator.html#cells/helper) | Press Z to orbit any cell and select its enlarged surface proteins. |
+| [Stray tumor cells](ImmuneSimulator.html#tumor/tissue) | Pilot a primed killer T cell. Compare with the [infected-cell patrol](ImmuneSimulator.html#infected/tissue). |
+| [Circulating tumor cell](ImmuneSimulator.html#tumor/blood) | Scan with Q before crossing the vessel wall. The sighting is separate from the tissue patrol. |
 
-Press **I** for **Sites & infections**. The 76 cases comprise 72 infection scenarios, two training runs and two CD8 patrols. Search by name, agent or tissue, or filter for lesser-known examples. Each card separates the case description and its sources from the game rule. The library is curated, not exhaustive. For example, the lung and brain views of COVID-19 show different findings; inflammation near brain vessels does not establish neuronal infection.
+## Compare host responses
+
+Open **Menu > Sites & infections** or press **I** in flight. The **78 entries** comprise **72 viral or virus-associated scenarios**, **two bacterial examples**, **two training runs** and **two [CD8 patrols](ImmuneSimulator.html#infections/patrol)**. Filter by type and tissue, search by name or agent, or try **Lesser-known**. Each card separates the case description, **Game rule** and **Scene & source**. The library is curated, not exhaustive.
+
+![Bacterial cases filtered to one lung and one wound example](previews/bacterial-library.jpg)
+
+- **[Bacterial lung infection](ImmuneSimulator.html#bacterial-lung/tissue).** Approach with **F** and scan up close with **Q**. A macrophage can use CR3 to recognize the green [iC3b coating](previews/bacterial-coat.jpg). Choose **Engulf** and [hold contact](previews/bacterial-uptake.jpg). Moving interrupts uptake.
+- **[Bacterial wound infection](ImmuneSimulator.html#bacterial-wound/tissue).** Start as a neutrophil. Two targets are tagged particles; one is a dying neutrophil. Choose **Macrophage** to take control of another cell, then **Engulf** to [clear the dying cell](previews/wound-cleanup.jpg). This second process is called efferocytosis. Visit both cases with the [Bacterial filter](ImmuneSimulator.html#infections/bacterial).
+- **[Viral scenarios](ImmuneSimulator.html#infections/viral).** Try [influenza A in the lung](ImmuneSimulator.html#flua/tissue) for a local stress response. Choose the related [interferon encounter](ImmuneSimulator.html#node/virus) for cross-priming, or the infected-cell patrol to read peptides on host cells instead of engulfing particles.
+
+These are host-response examples. Finishing a mission does not establish that an infection has cleared. For example, the lung and brain views of COVID-19 show different findings; inflammation near brain vessels does not establish neuronal infection.
+
+## Explore living tissues
+
+Start with **O**, then **G** for an overview. Choose a region on the cutaway or in the region menu. Try **Ride lymph**: follow a tracer from the inlet, under the capsule, through the sinuses and out of the node. The red vessel is a separate blood supply. Leave the tracer anywhere and fly through the surrounding tissue.
+
+![Lymph node cutaway with a lymph route, follicles, paracortex and high endothelial venule](previews/node-map.jpg)
+
+The five tissues have **30 regions, 51 autonomous activities and 16 trace variants**. Only the tissue you are visiting advances. In that tissue, cells keep moving, sampling, signaling and responding when you leave the trace. Select a **Local activity** or use **Find cells** to go straight to a live interaction. The numbers of cells and the frequency of events are illustrative.
+
+| Tissue | What to follow |
+| --- | --- |
+| [Lymph node](ImmuneSimulator.html#explore/node) | [Ride lymph](previews/lymph-ride.jpg), enter a B-cell follicle or watch a [CD4 helper license a dendritic cell](previews/dc-license.jpg) in the paracortex. Remove the CD40 signal or change the CD8 peptide for two different failures. |
+| [Thymus](ImmuneSimulator.html#explore/thymus/cd4) | Locate the [cortex and medulla](previews/thymus-map.jpg). Compare CD4 and CD8 selection, death by neglect, clonal deletion and a [regulatory fate](ImmuneSimulator.html#explore/thymus/treg). |
+| [Spleen](ImmuneSimulator.html#explore/spleen) | A flexible red cell deforms at a sinus slit. A rigid one is [retained and cleared](previews/red-pulp.jpg). Switch to the B-cell response to see how white pulp handles blood-borne material. |
+| [Airway](ImmuneSimulator.html#explore/airway) | A [goblet cell](previews/goblet-surface.jpg) releases [mucins](previews/mucins.jpg) into the lumen. Neighboring cilia carry the mucus and trapped dust toward the throat. With [stalled cilia](ImmuneSimulator.html#explore/airway/still), the particle is caught but retained. |
+| [Marrow](ImmuneSimulator.html#explore/marrow) | Visit lymphoid and myeloid precursor niches. Watch a [megakaryocyte extend proplatelets](previews/platelet-release.jpg) into a sinusoid. Platelets are fragments of its cytoplasm, not tiny white blood cells. |
+
+### Follow the same T cell
+
+Choose a lineage in the thymus. The clone number stays with the cell as it gains CD4 and CD8, meets a [cortical epithelial cell](previews/cortex-selection.jpg) and encounters medullary epithelium and a dendritic cell. These cells test developing thymocytes; a mature helper does **not** train them here. The traces show separate possible outcomes, not a formula for predicting fate.
+
+At the blood exit, choose **Follow to node**. The intervening circulation and maturation are skipped, not replaced with a direct lymph vessel. A conventional survivor arrives as a naive T cell. In this help-dependent example a primed CD4 helper engages CD40 on the dendritic cell through CD154. That same dendritic cell can then [prime a matching naive CD8 cell](previews/graduate-priming.jpg). A regulatory graduate instead uses CTLA-4 to reduce costimulation. Inspect the dendritic cell before and after: it can still present peptide.
+
+For the longer route, take the default [CD8 graduate](ImmuneSimulator.html#explore/thymus) to the blood exit and choose [New response](previews/graduate-route.jpg). This replaces the response timeline. **T08** now arrives at the draining node, and **T08.1** keeps that lineage through circulation, memory and recall.
+
+### Find cells in action
+
+![Goblet and ciliated cells above immune sentinels in the airway](previews/airway-lining.jpg)
+
+- **Follow a signal.** Find [ILC2](ImmuneSimulator.html#explore/airway/ilc2) and choose **Follow reply** while the signal is active. Follow the blue trail to the [responding eosinophil](previews/ilc2-reply.jpg), then **View sender**. Nearby goblet cells also respond. The trail represents a local interaction, not the path of an individual molecule.
+- **Inspect a contact.** Find [MAIT](ImmuneSimulator.html#explore/airway/mait) and pause during [sampling](previews/mait-contact.jpg). Tap the dendritic cell's label to inspect MR1. Compare that with CD154 and CD40 at a [helper contact](previews/contact-marker.jpg). The atlas suspends the tissue, so **Back to tissue** restores your view and the same instant.
+- **Change the outcome.** Find an [adaptive NK cell](ImmuneSimulator.html#explore/spleen/adaptive). Remove the [IgG coat](previews/nk-coat.jpg), then try a match. This compares one antibody-dependent route, not every way an NK cell can respond.
+
+**Find cells** searches names, families, markers and activities. Try `T cell`, `CD4`, `CD16`, `gamma delta`, `pDC` or `MUC5AC`. **Here** limits results to the current tissue. **[ImYoo labels](previews/blood-labels.jpg)** covers 32 names from public blood-label examples: 25 have a corresponding modeled example and seven are marked **Proxy**. A proxy illustrates a broader population, not a confirmed lineage. For instance, [asDC](ImmuneSimulator.html#explore/spleen/reportdc) is ambiguous; [AXL and SIGLEC6](ImmuneSimulator.html#explore/node/asdc) lead to a separate dendritic example. A processing artifact is explained, not animated. Goblet cells are epithelial cells, not blood immune cells.
+
+The [source notes](sources/immune-tissues.md) explain the labels, caveats and exclusions. The tissue locations, contacts and marker panels are illustrations by the simulator, not measurements from ImYoo or a claim to cover a private atlas.
+
+### Explorer controls
+
+| Input | In the explorer |
+| --- | --- |
+| Drag or arrows, wheel or pinch, R | Turn, zoom, reset the view |
+| WASD, Space / C | Leave tracking and fly freely, rise / dive. On touchscreens use the pad and altitude arrows. |
+| G, F, Q | Overview, ride or leave flow, scan nearby cells |
+| Tap a cell, tap its label or Z | Track the cell, inspect its membrane |
+| /, P | Open the finder, pause or resume tissue time. You can move the camera while paused. |
+| E, T, B | Use the displayed action, rejoin the trace, retrace your views |
+| Esc | Close the finder or atlas first, then leave the explorer and return to flight |
+
+**Back** restores the previous viewpoint, not the past. If a contact ends while you watch a neighbor, Back follows the original cell when it is still present. Pause first to preserve a contact. Use the trace menu to compare outcomes or the restart arrow to repeat one.
 
 ## Fly a circuit
 
@@ -51,7 +141,7 @@ In tissue, choose [Signals](previews/signals.jpg) or press **Y**. A neighbor can
 
 ## Read the vessel wall
 
-Open [barrier stroma](Lumen.html#barrier/tissue), press **G** and track a macrophage. Orbit toward the venule to see the flattened **pericytes** on its outer wall. Select a pericyte label to inspect CD90 and CD44. These markers are shared with other cells, so look at the cell's shape and position too.
+Open [barrier stroma](ImmuneSimulator.html#barrier/tissue), press **G** and track a macrophage. Orbit toward the venule to see the flattened **pericytes** on its outer wall. Select a pericyte label to inspect CD90 and CD44. These markers are shared with other cells, so look at the cell's shape and position too.
 
 The pericyte sheath has gaps. The model places the crossing used by migrating cells in one of them. In the brain, the BBB cutaway shows pericytes within the basement-membrane layers instead.
 
@@ -59,15 +149,15 @@ The pericyte sheath has gaps. The model places the crossing used by migrating ce
 
 ## Visit the helper T zone
 
-**J** opens nine guided encounters. In the [lymph node](Lumen.html#node), a migratory dendritic cell arrives in the paracortex carrying a peptide on MHC II. Switch partners with **T** to compare a mismatched peptide with a match that arrives without CD86 costimulation: only peptide recognition plus the CD28 second signal primes the CD4 cell.
+**J** opens nine guided encounters. In the [lymph node](ImmuneSimulator.html#node), a migratory dendritic cell arrives in the paracortex carrying a peptide on MHC II. Switch partners with **T** to compare a mismatched peptide with a match that arrives without CD86 costimulation: only peptide recognition plus the CD28 second signal primes the CD4 cell.
 
 You then follow the same clone to the B-cell follicle. As a B cell, your BCR tests the intact gold antigen held by a follicular dendritic cell; the wrong FDC carries a nonmatching antigen. Capture yields a processed peptide (mint) on MHC II. At the T&ndash;B border, the primed helper recognizes that peptide and grants help through CD154/CD40 plus IL-21. In the germinal center, helper support selects a clone; in the medullary cord, a plasma cell secretes antibodies against the matching antigen while a memory B cell retains its BCR.
 
 ![A B cell binds intact antigen on a follicular dendritic cell](previews/antigen-capture.jpg)
 
-After the encounter ends, choose **Test memory** (**T**) to pilot the memory B cell on a later visit. It captures the same antigen from a follicular dendritic cell, presents a peptide and meets a CD4 central memory T cell descended from the first response. A nonmatching antigen still fails at the BCR.
+After the encounter ends, choose [Test memory](previews/fates.jpg) (**T**) to pilot the memory B cell on a later visit. It captures the same antigen from a follicular dendritic cell, presents a peptide and meets a CD4 central memory T cell descended from the first response. A nonmatching antigen still fails at the BCR. See the phone controls for [priming](previews/node-portrait.jpg) and [recall](previews/memory-portrait.jpg).
 
-The other journeys are [Tissue cleanup](Lumen.html#node/cleanup) (helper licensing, Fc and complement uptake, Treg control of costimulation), [NK patrol](Lumen.html#node/nk) (engage only on strong stress plus weak inhibition), [Allergy](Lumen.html#node/allergy) (IgE/Fc&epsilon;RI crosslinking on a sensitized mast cell, then basophil and eosinophil responders) and the [Thymus](Lumen.html#node/thymus) (a double-positive thymocyte's lineage decision, with deletion of a strongly self-reactive clone). Each is a compressed teaching scene, not a timeline or a complete list of cell types.
+The other journeys are [Tissue cleanup](ImmuneSimulator.html#node/cleanup) (helper licensing, Fc and complement uptake, Treg control of costimulation), [NK patrol](ImmuneSimulator.html#node/nk) (engage only on strong stress plus weak inhibition), [Allergy](ImmuneSimulator.html#node/allergy) (IgE/Fc&epsilon;RI crosslinking on a sensitized mast cell, then basophil and [eosinophil](previews/eosinophil.jpg) responders) and the [Thymus](ImmuneSimulator.html#node/thymus) (a double-positive thymocyte's lineage decision, with deletion of a strongly self-reactive clone). Each is a compressed teaching scene, not a timeline or a complete list of cell types.
 
 ![Two memory cells check antigen and peptide](previews/memory.jpg)
 
@@ -75,19 +165,19 @@ The other journeys are [Tissue cleanup](Lumen.html#node/cleanup) (helper licensi
 
 Four further encounters trace whole immune programs across several cell types.
 
-[Node entry](Lumen.html#node/arrival) follows a naive helper T cell rolling out of a [high endothelial venule](previews/homing.jpg) as CD62L meets addressin-bearing CD34, then moves to the subcapsular sinus, where a CD169-positive [sinus macrophage](previews/sinus.jpg) filters incoming lymph and [hands intact antigen](previews/handoff.jpg) to a matching follicular B cell — the same antigen the helper journey later reads as a peptide. The node itself now shows its capsule, afferent and efferent lymphatics, sinus floor and medullary cords; scan to label them.
+[Node entry](ImmuneSimulator.html#node/arrival) follows a naive helper T cell rolling out of a [high endothelial venule](previews/homing.jpg) as CD62L meets addressin-bearing CD34, then moves to the subcapsular sinus, where a CD169-positive [sinus macrophage](previews/sinus.jpg) filters incoming lymph and [hands intact antigen](previews/handoff.jpg) to a matching follicular B cell — the same antigen the helper journey later reads as a peptide. The node itself now shows its capsule, afferent and efferent lymphatics, sinus floor and medullary cords; scan to label them.
 
 ![A sinus macrophage filters lymph-borne antigen](previews/sinus.jpg)
 
-[Wound repair](Lumen.html#node/wound) resolves inflammation in order: a neutrophil engulfs debris and undergoes apoptosis, a monocyte scavenges and matures into a tissue macrophage — compare its surface before and after — the matured macrophage asks a fibroblast to deposit [new matrix](previews/matrix.jpg), and a regulatory T cell resolves the scene. Inflammation protects tissue only because it also stops.
+[Wound repair](ImmuneSimulator.html#node/wound) is a separate guided encounter. A [neutrophil engulfs debris](previews/wound.jpg) and undergoes apoptosis. A monocyte scavenges and matures into a tissue macrophage. Compare its surface before and after. The macrophage asks a fibroblast to deposit [new matrix](previews/matrix.jpg), and a regulatory T cell helps resolve inflammation.
 
-[Interferon relay](Lumen.html#node/virus) chains four cells against a viral infection: a plasmacytoid dendritic cell senses the pattern and broadcasts [type I interferon](previews/interferon.jpg), a cDC1 acquires dying-cell material, [cross-primes a naive CD8](previews/priming.jpg) through peptide-MHC I plus CD86 costimulation, and the armed killer returns to eliminate the infected cell while sparing the uninfected neighbor that lacks the viral peptide.
+[Interferon relay](ImmuneSimulator.html#node/virus) chains four cells against a viral infection: a plasmacytoid dendritic cell senses the pattern and broadcasts [type I interferon](previews/interferon.jpg), a cDC1 acquires dying-cell material, [cross-primes a naive CD8](previews/priming.jpg) through peptide-MHC I plus CD86 costimulation, and the armed killer returns to eliminate the infected cell while sparing the uninfected neighbor that lacks the viral peptide.
 
-[Tumor checkpoint](Lumen.html#node/checkpoint) shows a single braking mechanism twice. A primed CD8 recognizes a tumor peptide, but the tumor's PD-L1 engages PD-1 and [the attack stalls](previews/checkpoint.jpg) into exhaustion — watch the surface gain TIM-3. Repeating the same contact with a blocking antibody occupying PD-1 [releases the brake](previews/blockade.jpg) and the tumor dies. Real checkpoint therapy varies greatly between patients and tumors; the scene isolates the mechanism, not the success rate.
+[Tumor checkpoint](ImmuneSimulator.html#node/checkpoint) shows a single braking mechanism twice. A primed CD8 recognizes a tumor peptide, but the tumor's PD-L1 engages PD-1 and [the attack stalls](previews/checkpoint.jpg) into exhaustion — watch the surface gain TIM-3. Repeating the same contact with a blocking antibody occupying PD-1 [releases the brake](previews/blockade.jpg) and the tumor dies. Real checkpoint therapy varies greatly between patients and tumors; the scene isolates the mechanism, not the success rate.
 
 ## Inspect a cell's surface
 
-**Z** or the CD tags under the pilot open the cell atlas: a rotatable membrane view for each of the 49 modeled profiles. Pin-shaped labels on the surface select individual proteins; the list shows 66 entries, including 62 CD molecules plus KIR, Fc&epsilon;RI and MHC I/II as named non-CD structures. Number keys select a protein, bracket keys change the cell profile and **R** resets the view. The same profiles decorate cells in the world and in contact scenes.
+**Z** or the CD tags under the pilot open the cell atlas: a rotatable membrane view for each of the **79 modeled profiles**. Select proteins on the surface or in the list. The atlas has **82 entries**: 73 CD markers plus KIR, Fc&epsilon;RI, AXL, MR1, CX3CR1, IgM, ST2 and MHC I/II. Number keys select a protein, bracket keys change the cell profile and **R** resets the view. The same profiles decorate cells in the world and in contact scenes.
 
 ![Surface proteins on a CD4 helper T cell](previews/proteins.jpg)
 
@@ -101,12 +191,13 @@ Approach with **F**. At contact, **Q** reads the peptide displayed on MHC I. A m
 
 The tumor and [airway](previews/infected.jpg) patrols each have two matches and one nonmatch. Stress and appearance alone do not determine recognition. A [circulating tumor cell](previews/tumor-in-blood.jpg) does not establish metastasis. The patrols do not model cancer detection, treatment or prognosis.
 
-In ordinary [barrier training](Lumen.html#barrier/blood), scan before acting on the three amber foci. A scan distinguishes stress from harmless blue remnants for ten model seconds. Finish at the repair site, then try **Next wave**: two addresses recur and one moves. The report records replies, arrivals, bystander events and, for patrols, matched and spared cells.
+In ordinary [barrier training](ImmuneSimulator.html#barrier/blood), scan before acting on the three amber foci. A scan distinguishes stress from harmless blue remnants for ten model seconds. Finish at the repair site, then try **Next wave**: two addresses recur and one moves. The report records replies, arrivals, bystander events and, for patrols, matched and spared cells.
 
-## Controls
+## Flight controls
 
 | Input | Effect |
 | --- | --- |
+| U, K | Open the shared menu, start or rejoin the response |
 | Drag / arrow keys | Yaw and pitch |
 | W / S, A / D | In circulation, advance / brake and steer; locally, move along the view and strafe |
 | Space, C or left Shift | Rise, dive |
@@ -115,7 +206,7 @@ In ordinary [barrier training](Lumen.html#barrier/blood), scan before acting on 
 | 1 / 2, T, R | Choose branch, change branch or target, reorient |
 | B, I, N | Circulation map, sites and infections, BBB layers |
 | X, Y | Switch cell, immune signals in tissue |
-| J, Z | Immune encounters, cell surface atlas |
+| O, J, Z | Tissue explorer, guided encounters, cell surface atlas |
 | G, L | Toggle God mode, open the analysis lab |
 | H, M, Esc | Guide, sound, pause / close |
 
@@ -129,7 +220,9 @@ The vessel, aperture, red blood cells, migrating agents and tissue fibers are in
 
 The game uses a fixed 30 Hz agent clock and 10 Hz field updates. Alarm, resolution, CXCL10 and CCL2 share a 27 x 15 x 29 lattice with reflecting outer boundaries. A six-neighbor stencil diffuses and decays each field; resolution damps the alarm. The brain model bounds the two named chemokines to parenchyma. A separate systemic relay recruits cells in blood. Hill occupancy, finite-difference gradients, stochastic drift and neighborhood anchoring determine local responses.
 
-There are **16 playable roles**, ten available in circulation. Resident macrophages, cDC1, cDC2, resident memory T cells, PVS macrophages and microglia have compartment restrictions. ILC1/2/3, basophils, mast cells, plasmacytoid dendritic cells, fibroblasts and endothelium contribute as simulated neighbors. The encounter scenes add specialized states such as follicular helper T cells, plasma cells, memory cells, subcapsular sinus macrophages, exhausted CD8 cells and checkpoint-positive tumor cells. Each of the 49 cell profiles carries a named surface-protein panel; CD molecules are marked separately from receptors and other structures such as KIR, Fc&epsilon;RI, the BCR and MHC.
+There are **16 playable roles**, ten available in circulation. Resident macrophages, cDC1, cDC2, resident memory T cells, PVS macrophages and microglia have compartment restrictions. ILC1/2/3, basophils, mast cells, plasmacytoid dendritic cells, fibroblasts and endothelium contribute as simulated neighbors. Profiles include developmental and activation states, tissue cells and platelets. Tracking an object does not make it a pilot.
+
+The explorer has a separate 30 Hz clock. Each tissue combines a cutaway, a stream of tracers, resident cells and repeated interactions. A compatible bystander can move toward a signal source. These local cues are not the flight model's diffusion fields. The camera can travel through structures and cut away foreground detail. A tracer returning to an inlet represents another pass, not a closed lymphatic or mucus circuit.
 
 **God mode** cuts away the near vessel wall. Drag to orbit, scroll to zoom and move with WASD. In circulation, inspect two modeled heartbeats and change the flow scale. In tissue, track a cell, compare the four fields, vary the clock, switch feedback laws and change diffusion, sensing, drift, flow, recruitment, resolution or memory parameters. The controls are bounded and do not evaluate arbitrary code.
 
@@ -167,16 +260,23 @@ Drag the atlas to orbit XYZ data. Quantitative analysis is explicitly **XY**: un
 - `meshes.js`, `shaders.js`, `renderer.js`: original procedural geometry, lighting and WebGL passes.
 - `markers.js`, `cellview.js`: surface-protein profiles, the rotatable cell atlas and the encounter stage.
 - `relays.js`, `relayart.js`: guided encounters, actor identity and contact artwork.
+- `tissues.js`, `traces.js`, `residents.js`: tissue regions, flows, linked journeys and autonomous contacts.
+- `response.js`, `responseview.js`: airway-to-memory journey, vessel handoffs, live clock, decisions and timeline review.
+- `tissueart.js`, `explorer.js`, `tissuefinder.js`: cutaways, tracking, controls and the searchable population index.
 - `game.js`, `style.css`, `index.html`, `mark.svg`: input, instrument panel, touch controls, audio and HUD.
 - `analysis.js`, `spatial.js`, `lab.js`: numerical models and interactive views.
-- `checks/pack.py`: standard-library packer. It inlines the local resources and hashes the script in the portable page's content security policy. After editing, regenerate `Lumen.html` with this script.
-- `checks/models.js`, `checks/routes.js`, `checks/surfaces.js`: numerical, mission, route and surface/encounter regressions. Load `space.js`, `cases.js`, `ecology.js`, `markers.js`, `relays.js`, `meshes.js`, `circulation.js`, `vasculature.js`, `anatomy.js`, `barrier.js`, `analysis.js`, `spatial.js`, `relayart.js` and the three checks in a shared JavaScriptCore shell.
-- `checks/Viewer.m` and the scenario JSON files: optional Apple WebKit harness. It uses an offscreen nonpersistent view, file URLs and a synthetic animation clock. Build with Apple Clang, ARC, AppKit and WebKit. Arguments are the absolute checks directory, width, height, scenario path (or `-` for an opening image), then `index` or `portable` to select the source or standalone edition. For encounters and membranes, stop there: the dimensions already set the viewport, and both suites start at the aortic root. An extra argument is a URL fragment, not a device name. For example, use `portable neural/bbb` with `checks/shortcuts.json` to test the BBB link.
+- `checks/pack.py`: standard-library packer. It inlines the local resources and hashes the script in the portable page's content security policy. It generates both `ImmuneSimulator.html` and the identical `Lumen.html` compatibility file.
+- `checks/models.js`, `checks/routes.js`, `checks/surfaces.js`, `checks/tissues.js`, `checks/response.js`: numerical, mission, route, surface, encounter, tissue and lineage regressions. Load `space.js`, `cases.js`, `ecology.js`, `markers.js`, `relays.js`, `meshes.js`, `circulation.js`, `vasculature.js`, `anatomy.js`, `barrier.js`, `analysis.js`, `spatial.js`, `relayart.js`, `tissues.js`, `traces.js`, `response.js`, `residents.js`, `tissueart.js`, `tissuefinder.js` and the five checks in a shared JavaScriptCore shell.
+- `checks/Viewer.m` and the scenario JSON files: optional Apple WebKit harness. It uses an offscreen nonpersistent view, file URLs and a synthetic animation clock. Build with Apple Clang, ARC, AppKit and WebKit. Arguments are the absolute checks directory, width, height, scenario path (or `-` for an opening image), then `index`, `portable` or `legacy` to select the page. For encounters and membranes, stop there: the dimensions already set the viewport, and both suites start at the aortic root. An extra argument is a URL fragment, not a device name. For example, use `portable neural/bbb` with `checks/shortcuts.json` to test the BBB link.
 - `checks/Previews.m`: optional guide image builder. Compile with Apple Clang, ARC, AppKit, ImageIO and CoreGraphics. Pass the project root to regenerate the JPEGs from the WebKit captures.
-- `checks/preview.py`: optional loopback-only preview on port 8975. It reads `Lumen.html` on each request, not at server startup. Opening the file directly is sufficient.
+- `checks/preview.py`: optional loopback-only preview on port 8975. It reads `ImmuneSimulator.html` on each request, not at server startup. Opening the file directly is sufficient.
 
-The model checks cover all 76 scenarios, branch continuity, shared outlets, downstream reachability, repeated circuits, compartment boundaries, recruitment, CD8 contact, numerical lab results, 49 surface profiles, 66 protein entries and all nine encounters with negative controls. WebKit checks exercise the catalog, live controls, route choices, BBB layers, patrols, signals, helper-T priming and recall, the return to flight, the cell atlas, reports, labs and a synthetic cell-table import. The narrow viewport is 390 x 844 CSS pixels. This is not testing on a physical phone, profiling every GPU or validating the science empirically.
+The model checks cover all 78 scenarios, circuit continuity, compartment boundaries, recruitment, numerical lab results, the surface panels, nine encounters and all five tissues. They check that nonmatches interrupt responses, only surviving thymocytes can leave, all public labels lead to examples and local signals reach compatible responders.
+
+`response.json` exercises recognition, review, recall and a blocked route. `graduate.json` follows the thymic clone; `tracking.json` checks that a freely selected cell stays in view across tissue boundaries. `navigation.json` checks detours, missed events and menu access. `infections.json` checks the viral encounter link and completes both bacterial examples.
+
+WebKit scenarios exercise both editions. `explorer.json` covers the five tissues, movement, inspection and return; `finder.json` covers label scope, live contacts and following a reply. Run these, `encounters.json` and `membranes.json` at 1440 x 900, 900 x 760, 390 x 844, 350 x 668 and 844 x 390 CSS pixels. Run `gestures.json` at the last three sizes. Its pinch check dispatches two synthetic pointers and records capture requests because WebKit cannot capture a second synthetic finger. This is not a physical phone test. Other scenarios exercise circulation, patrols, signals, the BBB, the catalog, reports, labs and a synthetic cell-table import.
 
 There are no imported code packages, CDN assets, telemetry or remote requests. WebKit and JavaScriptCore checks used system tools and the code in this directory. This does not audit the browser, OS or GPU drivers. Only import a table you are permitted to use. Reloading discards game progress and in-memory data.
 
-Source notes: [biological and mathematical background](sources/reading-notes.md), [tissues and infections](sources/field-atlas.md), [circulation](sources/circulation.md), [neurovascular unit, signals and CD8 patrols](sources/neurovascular-patrol.md). Additional captures: [venule](previews/venule.jpg), [circulation map](previews/map.jpg), [portrait controls](previews/portrait.jpg), [helper T zone](previews/node.jpg), [linked help](previews/linked-help.jpg), [cell surface](previews/surface.jpg), [NK checkpoint](previews/nk.jpg), [allergy](previews/allergy.jpg), [regulation](previews/regulation.jpg), [thymus](previews/thymus.jpg).
+Source notes: [living tissues and public blood labels](sources/immune-tissues.md), [cell surfaces and encounters](sources/cell-surfaces.md), [biological and mathematical background](sources/reading-notes.md), [tissues and infections](sources/field-atlas.md), [circulation](sources/circulation.md), [neurovascular unit, signals and CD8 patrols](sources/neurovascular-patrol.md). Additional captures: [venule](previews/venule.jpg), [circulation map](previews/map.jpg), [portrait controls](previews/portrait.jpg), [helper T zone](previews/node.jpg), [linked help](previews/linked-help.jpg), [cell surface](previews/surface.jpg), [NK checkpoint](previews/nk.jpg), [allergy](previews/allergy.jpg), [regulation](previews/regulation.jpg), [thymus](previews/thymus.jpg).

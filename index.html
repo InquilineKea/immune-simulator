@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#130f1b">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
-  <title>Lumen &middot; Immune Ecology</title>
+  <title>Immune Simulator</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script defer src="space.js"></script>
@@ -22,6 +22,14 @@
   <script defer src="renderer.js"></script>
   <script defer src="relayart.js"></script>
   <script defer src="cellview.js"></script>
+  <script defer src="tissues.js"></script>
+  <script defer src="traces.js"></script>
+  <script defer src="response.js"></script>
+  <script defer src="residents.js"></script>
+  <script defer src="tissueart.js"></script>
+  <script defer src="tissuefinder.js"></script>
+  <script defer src="responseview.js"></script>
+  <script defer src="explorer.js"></script>
   <script defer src="analysis.js"></script>
   <script defer src="spatial.js"></script>
   <script defer src="lab.js"></script>
@@ -31,6 +39,8 @@
 </head>
 <body>
   <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-menu" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><circle cx="17.5" cy="17.5" r="3.5"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 4C10 0 6 3 6 6 2 6 1 11 4 13c-3 3 0 7 3 6 1 4 5 3 5 0V4c2-4 6-1 6 2 4 0 5 5 2 7 3 3 0 7-3 6-1 4-5 3-5 0M6 6q0 3 3 4m9-4q0 3-3 4m-3 4q-4 0-5 4m5-4q4 0 5 4"/></symbol>
     <symbol id="i-cases" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
     <symbol id="i-route" viewBox="0 0 24 24"><path d="M8 5h9a3.5 3.5 0 1 1 0 7H7a3.5 3.5 0 0 0 0 7h9m0-3 4 3-4 3"/><circle cx="5" cy="5" r="2.6"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.7"/><path d="m15 15 6 6"/></symbol>
@@ -61,13 +71,13 @@
     <symbol id="i-calls" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8 10 6-3m-6 7 6 3m3-7v4"/></symbol>
   </svg>
 
-  <main id="game" aria-label="Lumen, a three-dimensional immune ecology game">
-    <canvas id="scene" tabindex="0" aria-label="3D world. B for circulation map, 1 or 2 for a branch. Drag to look around. WASD to move, Space to rise, C to dive, F to follow, E to interact. J for helper T zone, Z to inspect surface proteins."></canvas>
+  <main id="game" aria-label="Immune Simulator, an interactive 3D immune system">
+    <canvas id="scene" tabindex="0" aria-label="3D world. U for all destinations, K to follow an immune response. B for circulation map, 1 or 2 for a branch. Drag to look around. WASD to move, Space to rise, C to dive, F to follow, E to interact. J for helper T zone, Z to inspect surface proteins."></canvas>
     <div class="vignette"></div>
     <div id="labels"></div>
     <header id="top">
       <div class="identity">
-        <div class="brand"><img src="mark.svg" alt="">LUMEN</div>
+        <div class="brand"><img src="mark.svg" alt=""><span>Immune<br>Simulator</span></div>
         <div class="location"><svg><use href="#i-locate"/></svg><span id="location">Postcapillary venule</span></div>
       </div>
       <nav class="modes glass" aria-label="View mode">
@@ -79,6 +89,7 @@
         <button id="browse" class="glass" title="Sites and infections (I)" aria-label="Sites and infections"><svg><use href="#i-cases"/></svg><span>Sites<span> &amp; infections</span></span></button>
         <button id="guide" title="Controls and field guide (H)" aria-label="Field guide"><svg><use href="#i-book"/></svg><span>Field guide</span></button>
         <button id="sound" class="round" aria-label="Enable sound" title="Enable sound (M)"><svg><use href="#i-muted"/></svg></button>
+        <button id="menuButton" class="glass" aria-haspopup="dialog" aria-controls="destinations" aria-keyshortcuts="U" title="All destinations (U)"><svg aria-hidden="true"><use href="#i-menu"/></svg>Menu</button>
         <button id="pause" class="round" aria-label="Pause game" title="Pause (Esc)"><svg><use href="#i-pause"/></svg></button>
       </div>
     </header>
@@ -102,10 +113,12 @@
       </span>
     </button>
     <nav id="fieldTrips" class="pilot-only" aria-label="Field trips" hidden>
+      <button class="glass" id="quickResponse" title="Follow the whole-body immune response (K)"><svg><use href="#i-health"/></svg><span id="quickPrefix">Immune </span>response</button>
+      <button class="glass" id="quickExplore" title="Explore living immune tissues (O)"><svg><use href="#i-orbit"/></svg>Tissues<span> &amp; cells</span></button>
       <button class="glass" id="quickNode" title="Visit the helper T zone in a lymph node (J)"><svg><use href="#i-calls"/></svg>Helper T<span>zone</span></button>
-      <button class="glass" id="exploreBBB" title="Examine the blood-brain barrier (N)"><svg><use href="#i-layers"/></svg>BBB layers</button>
-      <button class="glass" id="quickLap" title="New continuous flight from the selected capillary bed"><svg><use href="#i-loop"/></svg>Capillary lap</button>
-      <button class="glass" id="quickPatrol" title="Start a new killer T-cell patrol"><svg><use href="#i-cell"/></svg>CD8 patrol</button>
+      <button class="glass" id="exploreBBB" title="Examine the blood-brain barrier (N)"><svg><use href="#i-layers"/></svg>BBB<span> layers</span></button>
+      <button class="glass" id="quickLap" title="New continuous flight from the selected capillary bed"><svg><use href="#i-loop"/></svg><span>Capillary </span>lap</button>
+      <button class="glass" id="quickPatrol" title="Start a new killer T-cell patrol"><svg><use href="#i-cell"/></svg>CD8<span> patrol</span></button>
     </nav>
     <div id="flowRail" class="pilot-only glass" aria-label="Circulation stages" hidden>
       <span>Bed</span><span>Veins</span><span>R heart</span><span>Lungs</span><span>L heart</span><span>Arteries</span>
@@ -221,7 +234,7 @@
         <button id="openLab" class="small accent"><svg><use href="#i-flask"/></svg>Analysis lab</button>
       </div>
     </aside>
-    <div id="loading"><img src="mark.svg" alt=""><h2>Entering Lumen</h2><p>Building cell membranes&hellip;</p></div>
+    <div id="loading"><img src="mark.svg" alt=""><h2>Immune Simulator</h2><p>Building cell membranes&hellip;</p></div>
   </main>
   <dialog id="panel" aria-labelledby="panelTitle">
     <div class="panelTop">
@@ -230,6 +243,41 @@
     </div>
     <div id="panelBody"></div>
   </dialog>
-  <noscript>Enable JavaScript and WebGL 2 to explore Lumen.</noscript>
+  <dialog id="destinations" aria-labelledby="menuTitle">
+    <header>
+      <img src="mark.svg" alt="">
+      <h2 id="menuTitle">Immune Simulator</h2>
+      <button id="closeMenu" class="round" aria-label="Close menu" title="Return to the current view (Esc)"><svg><use href="#i-close"/></svg></button>
+    </header>
+    <nav aria-label="All destinations">
+      <button data-go="response" aria-keyshortcuts="K">
+        <svg><use href="#i-health"/></svg>
+        <span><strong id="responseLink">Follow immune response</strong><small id="responseDetail">Track one airway alarm through the body</small></span>
+        <kbd>K</kbd>
+        <span id="responsePath"></span>
+      </button>
+      <button data-go="pilot"><svg><use href="#i-pilot"/></svg><span><strong id="pilotLink">Resume flight</strong><small id="pilotDetail"></small></span></button>
+      <button data-go="routes"><svg><use href="#i-route"/></svg><span><strong>Blood vessels</strong><small>Circulation map &amp; laps</small></span></button>
+      <button data-go="cases"><svg><use href="#i-cases"/></svg><span><strong>Sites &amp; infections</strong><small>Viral, bacterial &amp; CD8 patrols</small></span></button>
+      <button data-go="venule"><svg><use href="#i-follow"/></svg><span><strong>Brain venule</strong><small>Start in the vessel</small></span></button>
+      <button data-go="pvs"><svg><use href="#i-brain"/></svg><span><strong>Brain &amp; PVS</strong><small>Patrol the perivascular space</small></span></button>
+      <button data-go="barrier"><svg><use href="#i-layers"/></svg><span><strong>BBB layers</strong><small>Inspect the blood-brain barrier</small></span></button>
+      <button data-go="explore"><svg><use href="#i-orbit"/></svg><span><strong>Tissues &amp; cells</strong><small>Fly through five tissues</small></span></button>
+      <button data-go="finder"><svg><use href="#i-search"/></svg><span><strong>Find cells</strong><small>Live activity &amp; blood labels</small></span></button>
+      <button data-go="lens"><svg><use href="#i-cell"/></svg><span><strong>Cell atlas</strong><small>Inspect surface proteins</small></span></button>
+      <button data-go="encounter"><svg><use href="#i-calls"/></svg><span><strong>Encounters</strong><small id="encounterDetail">Nine guided interactions</small></span></button>
+      <button data-go="lab"><svg><use href="#i-flask"/></svg><span><strong>Analysis lab</strong><small>Signals, ageing &amp; space</small></span></button>
+      <button data-go="guide"><svg><use href="#i-book"/></svg><span><strong>Field guide</strong><small>Controls &amp; model limits</small></span></button>
+      <div id="tissueLinks" role="group" aria-label="Jump to a tissue">
+        <button data-go="node">Lymph node</button>
+        <button data-go="thymus">Thymus</button>
+        <button data-go="spleen">Spleen</button>
+        <button data-go="airway">Airway</button>
+        <button data-go="marrow">Marrow</button>
+      </div>
+    </nav>
+    <p>Starting a brain training run or a new case replaces the pilot run, not the immune response.</p>
+  </dialog>
+  <noscript>Enable JavaScript and WebGL 2 to play Immune Simulator.</noscript>
 </body>
 </html>

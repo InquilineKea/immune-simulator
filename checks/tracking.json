@@ -1,0 +1,26 @@
+[
+  {
+    "js": "window.track=label=>{clickId('roam');tick();clickId('fieldScan');tick();const pin=[...fieldPins.querySelectorAll('.scanPin:not([hidden])')].find(b=>b.textContent.includes(label));if(!pin)throw Error('Not on scan: '+label);pin.click();tick(2);finishFx()};window.isTracking=(name,site)=>tissueStage.dataset.mode==='watch' && panelTitle.textContent===site && fieldTitle.textContent.includes(name) && !![...fieldPins.querySelectorAll('.mainPin:not([hidden])')].find(b=>b.textContent.includes(name)) && healthy();key('KeyK');tick(2);for(let i=0;i<5;i++)clickId('fieldAction');tick(10);track('D4 /')",
+    "check": "isTracking('D4 /','Airway') && !rejoinResponse.hidden"
+  },
+  {
+    "js": "key('KeyP');tick(55);key('KeyZ');tick(3);finishFx()",
+    "check": "profiles.value==='cross' && healthy()"
+  },
+  {
+    "js": "key('Escape');tick(2)",
+    "check": "isTracking('D4 /','Airway') && fieldKind.textContent.includes('Paused')"
+  },
+  {
+    "js": "key('KeyP');until(()=>panelTitle.textContent==='Lymph node',60);tick(5);finishFx()",
+    "check": "isTracking('D4 /','Lymph node') && tissueNav.querySelector('[aria-pressed=true]').dataset.organ==='node' && !inspectCell.hidden"
+  },
+  {
+    "js": "clickId('rejoinResponse');tick(2);for(let i=0;i<11;i++)clickId('fieldAction');tick(8);track('T7.1 /')",
+    "check": "isTracking('T7.1 /','Lymph node')"
+  },
+  {
+    "js": "until(()=>panelTitle.textContent==='Bloodstream',60);tick(3);finishFx()",
+    "check": "fieldKind.textContent.includes('T7.1') && !vesselFeed.hidden && tissueStage.dataset.mode==='response' && healthy()"
+  }
+]

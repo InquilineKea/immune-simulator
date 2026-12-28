@@ -1,0 +1,117 @@
+[
+  {
+    "js": "window.hit=el=>{const b=el.getBoundingClientRect();return b.width>0 && b.left>=-1 && b.right<=innerWidth+1 && b.top>=-1 && b.bottom<=innerHeight+1 && el.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2))};window.ready=()=>{tick(3);finishFx()};window.menuOK=()=>destinations.open && destinations.scrollWidth<=destinations.clientWidth+1 && [closeMenu,...destinations.querySelectorAll('[data-go]')].every(hit) && healthy();window.visit=id=>{if(!destinations.open){if(!hit(menuButton))throw Error('Menu covered in '+panelTitle.textContent);clickId('menuButton');finishFx()}if(!menuOK())throw Error('Destination unavailable from '+panelTitle.textContent);pick('go',id);ready()};window.place=()=>document.getElementById('location').textContent;window.progress=()=>fieldProgress.style.getPropertyValue('--done');window.advance=n=>{while(n-->0)clickId('fieldAction');ready()};void 0",
+    "check": "document.title==='Immune Simulator' && [menuButton,pause,quickResponse].every(hit) && !panel.open && healthy()"
+  },
+  {
+    "js": "key('KeyU');finishFx()",
+    "check": "menuOK() && menuTitle.textContent===document.title && pilotDetail.textContent.includes('Aortic root') && responseLink.textContent==='Follow immune response'",
+    "shot": "destinations"
+  },
+  {
+    "js": "key('KeyF');key('KeyO');tick(9);key('Escape');ready()",
+    "check": "!panel.open && !destinations.open && goalTitle.textContent==='Aortic root' && flowState.textContent==='Holding' && healthy()"
+  },
+  {
+    "js": "clickId('god');ready();visit('response');advance(16);window.heldAt=progress();clickId('menuButton');key('KeyE');tick(11);finishFx()",
+    "check": "menuOK() && progress()===heldAt && responseDetail.textContent.includes('T7.1') && responsePath.querySelector('[aria-current]').textContent==='Exit'"
+  },
+  {
+    "js": "key('Escape');tick(1,0);window.same=progress()===heldAt && hit(menuButton);visit('pvs');tick(95,120)",
+    "check": "same && !panel.open && !destinations.open && place()==='Perivascular space' && goalTitle.textContent==='Patrol the PVS' && hit(menuButton) && healthy()"
+  },
+  {
+    "js": "clickId('menuButton');finishFx()",
+    "check": "menuOK() && responseLink.textContent==='Rejoin response' && responseDetail.textContent.includes('T7.1') && responsePath.querySelector('[aria-current]').textContent==='Blood' && pilotDetail.textContent.includes('Perivascular space')",
+    "shot": "rejoin"
+  },
+  {
+    "js": "visit('response')",
+    "check": "panelTitle.textContent==='Bloodstream' && fieldKind.textContent.includes('T7.1') && hit(timeline) && !missedEvents.hidden && missedEvents.textContent==='+2' && tissueNav.querySelector('[data-phase=\"6\"]').disabled && healthy()"
+  },
+  {
+    "js": "clickId('timeline');ready()",
+    "check": "!responseHistory.hidden && missedEvents.hidden && responseEvents.querySelectorAll('.away').length===2 && [...responseEvents.querySelectorAll('.away')].every(b=>b.textContent.includes('Efferent lymph')||b.textContent.includes('Lymph joins venous blood')) && hit(menuButton) && healthy()",
+    "shot": "while-away"
+  },
+  {
+    "js": "clickId('menuButton');finishFx();clickId('closeMenu');ready()",
+    "check": "!responseHistory.hidden && hit(hideTimeline) && tissueStage.inert && healthy()"
+  },
+  {
+    "js": "pick('event','11');ready();visit('pilot');tick(74)",
+    "check": "place()==='Perivascular space' && !panel.open && healthy()"
+  },
+  {
+    "js": "key('KeyK');ready()",
+    "check": "fieldKind.textContent.includes('Live') && fieldKind.textContent.includes('T7.1') && fieldTitle.textContent==='Through the right heart' && hit(tissuePause) && healthy()"
+  },
+  {
+    "js": "clickId('timeline');ready();visit('barrier');pick('plane','space');ready()",
+    "check": "sliceName.textContent.includes('Perivascular') && sliceDetail.textContent.includes('macrophage') && hit(menuButton) && healthy()"
+  },
+  {
+    "js": "visit('routes');pick('bed','airway');ready()",
+    "check": "itinerary.textContent.includes('Bronchial') && courseTitle.textContent==='Airway' && hit(menuButton) && healthy()"
+  },
+  {
+    "js": "visit('cases');window.search=q=>{caseSearch.value=q;caseSearch.dispatchEvent(new Event('input'))};search('viral');for(const code of ['KeyU','KeyK'])caseSearch.dispatchEvent(new KeyboardEvent('keydown',{code,bubbles:true}));ready()",
+    "check": "!destinations.open && caseList.children.length===72 && !!document.querySelector('[data-case=flua]') && hit(menuButton) && healthy()"
+  },
+  {
+    "js": "search('bacterial infections');ready()",
+    "check": "caseList.children.length===2 && !dossier.hidden && !tryCleanup.hidden && caseSource.textContent.includes('7905230') && healthy()"
+  },
+  {
+    "js": "clickId('tryCleanup');ready();clickId('relayPause');ready();window.pausedTitle=panelTitle.textContent",
+    "check": "journeys.querySelector('[aria-pressed=true]').dataset.journey==='cleanup' && [menuButton,relayPause,relayReplay,dismiss].every(hit) && healthy()"
+  },
+  {
+    "js": "visit('lens');ready()",
+    "check": "profiles.options.length>=79 && !!proteinPins.querySelector('button:not([hidden])') && hit(menuButton) && healthy()"
+  },
+  {
+    "js": "visit('lab');ready()",
+    "check": "panelKicker.textContent.includes('Immune Simulator') && !!document.getElementById('matrix') && hit(menuButton) && healthy()"
+  },
+  {
+    "js": "visit('guide');panel.scrollTop=panel.scrollHeight;ready();window.atScroll=panel.scrollTop;key('KeyU');finishFx();key('Escape');ready()",
+    "check": "panelKicker.textContent==='Immune Simulator / Field guide' && panel.scrollTop===atScroll && hit(menuButton) && healthy()"
+  },
+  {
+    "js": "visit('encounter')",
+    "check": "panelTitle.textContent===pausedTitle && relayAct.textContent.includes('Resume') && journeys.querySelector('[aria-pressed=true]').dataset.journey==='cleanup' && healthy()"
+  },
+  {
+    "js": "visit('explore');pick('organ','thymus');ready()",
+    "check": "panelTitle.textContent==='Thymus' && !tissueStage.inert && [findCells,menuButton,tissuePause,dismiss,rejoinResponse].every(hit) && healthy()"
+  },
+  {
+    "js": "visit('finder');findQuery.value='goblet';findQuery.dispatchEvent(new Event('input'));clickId('menuButton');finishFx();key('Escape');ready()",
+    "check": "!fieldFinder.hidden && findQuery.value==='goblet' && !destinations.open && hit(menuButton) && !!document.querySelector('[data-find=\"airway/goblet\"]') && healthy()"
+  },
+  {
+    "js": "clickId('menuButton');pick('go','spleen');ready();window.direct=[];for(const id of ['node','thymus','spleen','airway','marrow']){visit(id);direct.push(tissueNav.querySelector('[aria-pressed=true]').dataset.organ)}",
+    "check": "direct.join()==='node,thymus,spleen,airway,marrow' && panelTitle.textContent==='Marrow' && hit(rejoinResponse) && healthy()"
+  },
+  {
+    "js": "visit('venule')",
+    "check": "!panel.open && place()==='Brain venule' && hit(menuButton) && healthy()"
+  },
+  {
+    "js": "clickId('pause');ready();clickId('menuButton');finishFx();window.heldEvent=responseDetail.textContent;clickId('closeMenu');tick(130);key('KeyU');finishFx()",
+    "check": "panelTitle.textContent==='Paused' && menuOK() && responseDetail.textContent===heldEvent && heldEvent.includes('T7.1')"
+  },
+  {
+    "js": "key('KeyK');ready();until(()=>tissueNav.querySelector('[aria-current]').textContent==='Return',420);ready()",
+    "check": "panelTitle.textContent==='Airway' && fieldKind.textContent.includes('T7.1') && fieldTitle.textContent==='Back at the bronchial venule' && vesselFeed.hidden && healthy()"
+  },
+  {
+    "js": "clickId('inspectCell');ready();visit('cases');pick('case','flua');pick('entry','tissue');clickId('startCase');ready()",
+    "check": "!panel.open && place()==='Alveolar tissue' && caseName.textContent.includes('Influenza A') && hit(menuButton) && healthy()"
+  },
+  {
+    "js": "tick(70);key('KeyK');ready()",
+    "check": "fieldKind.textContent.includes('T7.1') && fieldTitle.textContent==='Out of blood' && [menuButton,fieldAction,timeline].every(hit) && healthy()"
+  }
+]

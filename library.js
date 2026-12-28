@@ -4,6 +4,11 @@
   const { cases, sites, patterns, defaultEntry } = Lumen;
   const $ = id => document.getElementById(id);
   const all = Object.values(cases);
+  const kinds = { all: "All", viral: "Viral", bacterial: "Bacterial", patrol: "Patrols" };
+  const keywords = {
+    viral: "viral infections viruses", bacterial: "bacterial infections bacteria phagocytosis complement iC3b CR3",
+    patrol: "cytotoxic T lymphocyte CD8 CTL patrol", training: "training"
+  };
   const badges = {
     all: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
     brain: "M12 4C10 0 6 3 6 6 2 6 1 11 4 13c-3 3 0 7 3 6 1 4 5 3 5 0V4c2-4 6-1 6 2 4 0 5 5 2 7 3 3 0 7-3 6-1 4-5 3-5 0M6 6q4 0 3 4m-5 3q4-2 5 2m9-9q-4 0-3 4m5 3q-4-2-5 2",
@@ -20,24 +25,28 @@
   const terms = new Map(all.map(c => {
     const site = sites[c.site];
     return [c, [c.name, c.agent, c.site, site.name, site.tissue, c.site === "brain" ? "perivascular space microglia CNS BBB" : "",
-      c.pattern === "patrol" ? "cytotoxic T lymphocyte CD8 CTL patrol" : "", c.id === "tumor" ? "tumour" : ""].map(clean)];
+      keywords[c.kind],
+      c.id === "tumor" ? "tumour" : ""].map(clean)];
   }));
 
-  Lumen.openCases = (body, world, paint, start, stop = null) => {
+  Lumen.openCases = (body, world, paint, start, stop, category) => {
     let selected = stop ? all.find(c => c.site === stop) : world.case;
     let entry = stop ? "blood" : ["return", "loop"].includes(world.entry) ? "circuit" : world.entry;
     let region = stop || "all", deep = false, painted = "";
+    let kind = Object.hasOwn(kinds, category) ? category : "all";
     const categories = [{ id: "all", name: "All sites" }, ...Object.values(sites)];
     body.innerHTML = `
       <div class="libraryGrid">
         <nav id="siteNav" aria-label="Filter by tissue">${categories.map(s => `
           <button data-site="${s.id}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${badges[s.id]}"/></svg>
-          ${s.name}<small>${s.id === "all" ? all.length : all.filter(c => c.site === s.id).length}</small></button>`).join("")}
+          ${s.name}<small></small></button>`).join("")}
         </nav>
         <div class="directory">
           <label class="searchBox"><svg aria-hidden="true"><use href="#i-search"/></svg>
             <input id="caseSearch" type="search" aria-label="Find a case, patrol or tissue" placeholder="Case, patrol or tissue" autocomplete="off" spellcheck="false">
           </label>
+          <div id="caseKinds" role="group" aria-label="Filter by case type">${Object.entries(kinds).map(([id, name]) =>
+            `<button data-kind="${id}">${name}</button>`).join("")}</div>
           <div class="directoryFilter"><span id="matchCount" role="status"></span>
             <button id="lesser" aria-pressed="false" title="An editorial selection, not a measure of incidence">Lesser-known</button>
           </div>
@@ -57,13 +66,15 @@
             <button id="startCase" class="accent"><svg><use href="#i-play"/></svg>Start case</button>
           </div>
           <small>Starts a fresh run with your model settings. Challenges are illustrative, not predictions.</small>
+          <button class="relatedCase" id="tryCleanup" data-journey="cleanup" hidden>Related encounter: complement &amp; uptake</button>
+          <button class="relatedCase" id="tryAntiviral" data-journey="virus" hidden>Related encounter: interferon &amp; CD8</button>
           <details id="caseNotes">
             <summary>Scene &amp; source</summary>
             <p id="siteNote"></p><p id="caseSource"></p>
           </details>
         </article>
         <div id="noMatch" hidden>
-          <h3>No matching cases</h3><p>Try another name or look across all sites.</p>
+          <h3>No matching cases</h3><p>Try another name, case type or site.</p>
           <button class="small glass" id="clearFilter">Clear filters</button>
         </div>
       </div>`;
@@ -74,7 +85,7 @@
         entry === "blood" ? "Local vessel" : entry === "pvs" ? "Perivascular space" : site.tissue;
       for (const b of $("entryPoints").children) b.setAttribute("aria-pressed", String(b.dataset.entry === entry));
       $("badgeKey").textContent = entry === "circuit" ? "Circulation" : selected.glyph === "host" ? "Host signals only" :
-        selected.pattern === "patrol" ? "CD8 patrol" : selected.glyph === "fragment" ? "Training" : "Enlarged symbol";
+        selected.kind === "patrol" ? "CD8 patrol" : selected.kind === "training" ? "Training" : "Enlarged symbol";
       if (painted === `${selected.id}/${entry}`) return;
       view.setAttribute("aria-label", `${selected.name}, ${label}. ${site.landscape}`);
       $("sceneName").textContent = label;
@@ -92,6 +103,8 @@
       $("siteNote").textContent = selected.id === "tumor" ?
         "Choose Blood and scan for a passing tumor cell, or Tissue for the patrol. These are separate examples, not stages of tumor spread." : site.landscape;
       $("caseSource").textContent = selected.source;
+      $("tryCleanup").hidden = selected.kind !== "bacterial";
+      $("tryAntiviral").hidden = selected.kind !== "viral";
       $("challenge").firstElementChild.textContent = `Game rule: ${pattern.name}`;
       $("challenge").lastElementChild.textContent = pattern.hint;
       const brain = selected.site === "brain";
@@ -104,11 +117,17 @@
     function filter() {
       const words = $("caseSearch").value.split(/\s+/).map(clean);
       // Prefer names over incidental mentions, e.g. a comparison with SARS-CoV-2.
-      let pool = all.filter(c => words.every(word => terms.get(c).some(term => term.includes(word))));
-      if (!pool.length) pool = all.filter(c => words.every(word =>
+      const available = all.filter(c => (kind === "all" || c.kind === kind) && (!deep || c.deep));
+      let pool = available.filter(c => words.every(word => terms.get(c).some(term => term.includes(word))));
+      if (!pool.length) pool = available.filter(c => words.every(word =>
         clean(c.note).includes(word) || terms.get(c).some(term => term.includes(word))));
-      const matches = pool.filter(c => (region === "all" || region === c.site) && (!deep || c.deep));
-      for (const b of $("siteNav").children) b.setAttribute("aria-pressed", String(b.dataset.site === region));
+      const atSite = id => id === "all" ? pool : pool.filter(c => c.site === id);
+      const matches = atSite(region);
+      for (const b of $("siteNav").children) {
+        b.setAttribute("aria-pressed", String(b.dataset.site === region));
+        b.querySelector("small").textContent = atSite(b.dataset.site).length;
+      }
+      for (const b of $("caseKinds").children) b.setAttribute("aria-pressed", String(b.dataset.kind === kind));
       $("lesser").setAttribute("aria-pressed", String(deep));
       $("matchCount").textContent = `${matches.length} ${matches.length === 1 ? "case" : "cases"}`;
       $("dossier").hidden = !matches.length;
@@ -130,6 +149,7 @@
       region = b.dataset.site;
       filter();
     };
+    for (const b of $("caseKinds").children) b.onclick = () => { kind = b.dataset.kind; filter(); };
     $("caseList").onclick = e => {
       const b = e.target.closest("[data-case]");
       if (b) inspect(cases[b.dataset.case]);
@@ -139,7 +159,7 @@
       if (b) { entry = b.dataset.entry; preview(); }
     };
     $("lesser").onclick = () => { deep = !deep; filter(); };
-    $("clearFilter").onclick = () => { region = "all"; deep = false; $("caseSearch").value = ""; filter(); };
+    $("clearFilter").onclick = () => { region = kind = "all"; deep = false; $("caseSearch").value = ""; filter(); };
     $("caseSearch").oninput = filter;
     $("startCase").onclick = () => start(selected.id, entry);
     filter();

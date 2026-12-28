@@ -1,0 +1,166 @@
+[
+  {
+    "js": "window.rect=el=>el.getBoundingClientRect();window.hit=el=>{const b=rect(el);return b.width>0 && b.left>=-1 && b.top>=-1 && b.right<=innerWidth+1 && b.bottom<=innerHeight+1 && el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))};window.settle=()=>{tick(3);finishFx()};window.buttons=()=>[...fieldPins.querySelectorAll('button:not([hidden])')];window.pairPins=()=>buttons().filter(b=>b.classList.contains('mainPin'));window.modeIs=id=>tissueStage.dataset.mode===id;window.fits=()=>panel.open && panel.scrollWidth<=innerWidth+1 && rect(fieldWindow).height>90 && [findCells,tissuePause,fieldAction,fieldMap,rideFlow,fieldScan,roam,...buttons()].every(hit) && healthy();window.pose=()=>pairPins().map(b=>[b.textContent,b.style.left,b.style.top].join(':')).join('/');window.advance=n=>{while(n-->0)clickId('fieldAction');settle()};window.choose=(selector,id)=>{selector.value=id;selector.dispatchEvent(new Event('change'));settle()};window.jump=id=>{pick('organ',id);settle()};window.point=()=>[fieldDot.getAttribute('cx'),fieldDot.getAttribute('cy')].join('/');window.part=s=>pairPins().find(b=>b.textContent.includes(s));window.stepName=()=>fieldTitle.textContent;settle()",
+    "check": "!panel.open && hit(quickExplore) && hit(quickNode) && goalTitle.textContent==='Aortic root' && healthy()"
+  },
+  {
+    "js": "clickId('quickExplore');settle()",
+    "check": "modeIs('trace') && panelTitle.textContent==='Lymph node' && !!part('Naive CD8') && jumpZone.options.length===9 && liveJobs.children.length>0 && fits()"
+  },
+  {
+    "js": "key('KeyG');settle()",
+    "check": "modeIs('overview') && buttons().length>=3 && hit(fieldBack) && fits()",
+    "shot": "node-map"
+  },
+  {
+    "js": "choose(jumpZone,'2')",
+    "check": "modeIs('zone') && stepName()==='B-cell follicle' && fits()"
+  },
+  {
+    "js": "key('KeyF');settle();window.inlet=point();tick(13)",
+    "check": "modeIs('ride') && stepName()==='Lymph drainage' && point()!==inlet && fits()",
+    "shot": "lymph-ride"
+  },
+  {
+    "js": "key('KeyP');settle();window.rest=point();tick(5)",
+    "check": "point()===rest && fieldKind.textContent.includes('Paused') && fits()"
+  },
+  {
+    "js": "key('KeyW');tick(5);key('KeyW',false);window.mid=point();key('Space');tick(5);key('Space',false);settle()",
+    "check": "modeIs('free') && point()!==mid && rect(fieldBack).width>0 && fits()"
+  },
+  {
+    "js": "key('KeyB');settle()",
+    "check": "modeIs('ride') && point()===rest && fits()"
+  },
+  {
+    "js": "key('KeyT');settle();clickId('traceRestart');key('KeyP');advance(4);tick(12);finishFx()",
+    "check": "modeIs('trace') && stepName()==='CD4 licenses the DC' && !!part('Activated CD4') && !!part('Migratory DC') && fits()",
+    "shot": "dc-license"
+  },
+  {
+    "js": "key('KeyP');key('ArrowRight');clickId('plus');settle();window.docked=pose();window.progress=fieldProgress.style.getPropertyValue('--done');part('Migratory DC').click();settle()",
+    "check": "profiles.value==='cross' && proteinName.textContent.includes('CD40 receptor') && contactMarker.textContent.includes('CD154 / CD40') && healthy()"
+  },
+  {
+    "js": "pick('protein','CD86');tick(3);clickId('dismiss');settle()",
+    "check": "docked===pose() && progress===fieldProgress.style.getPropertyValue('--done') && fits()"
+  },
+  {
+    "js": "key('KeyZ');settle()",
+    "check": "profiles.value==='active4' && proteinName.textContent.includes('CD154') && !contactMarker.hidden && hit(document.querySelector('[data-do=resume]')) && healthy()",
+    "shot": "contact-marker"
+  },
+  {
+    "js": "choose(profiles,'goblet')",
+    "check": "contactMarker.hidden && proteinList.textContent.includes('CD324') && healthy()"
+  },
+  {
+    "js": "pick('do','resume');settle();key('KeyQ');settle();window.scanned=pose()",
+    "check": "fieldScan.getAttribute('aria-pressed')==='true' && !!buttons().find(b=>b.classList.contains('scanPin')) && fits()"
+  },
+  {
+    "js": "buttons().find(b=>b.classList.contains('scanPin')).click();settle()",
+    "check": "modeIs('watch') && hit(inspectCell) && fits()"
+  },
+  {
+    "js": "clickId('inspectCell');settle();window.neighbor=profiles.value;key('Escape');settle();clickId('fieldBack');settle()",
+    "check": "neighbor!=='active4' && neighbor!=='cross' && scanned===pose() && stepName()==='CD4 licenses the DC' && fieldProgress.style.getPropertyValue('--done')===progress && fits()"
+  },
+  {
+    "js": "key('KeyP');jump('thymus');advance(3);tick(11);finishFx()",
+    "check": "stepName()==='Positive selection' && !!part('Double-positive') && !!part('Cortical') && tracePicker.options.length===5 && fits()",
+    "shot": "cortex-selection"
+  },
+  {
+    "js": "clickId('fieldMap');settle()",
+    "check": "modeIs('overview') && jumpZone.textContent.includes('Hassall corpuscle') && fits()",
+    "shot": "thymus-map"
+  },
+  {
+    "js": "clickId('fieldBack');advance(7)",
+    "check": "stepName()==='Naive CD8 graduate' && fieldAction.textContent==='Follow to node' && hit(graduateResponse) && !!part('T08') && fits()"
+  },
+  {
+    "js": "advance(1)",
+    "check": "panelTitle.textContent==='Lymph node' && !!part('T08 / Naive CD8') && fieldZone.textContent==='High endothelial venule' && fits()"
+  },
+  {
+    "js": "advance(6);tick(10);finishFx()",
+    "check": "!!part('T08 / Naive CD8') && !!part('Licensed DC') && !traceOptions.hidden && fits()",
+    "shot": "graduate-priming"
+  },
+  {
+    "js": "advance(3)",
+    "check": "stepName()==='Helper-assisted priming' && !!part('Effector descendant') && fits()"
+  },
+  {
+    "js": "choose(tracePicker,'unlicensed');advance(7)",
+    "check": "stepName()==='No robust CD8 priming' && !!part('T08 / Naive CD8') && !!part('Migratory DC') && fits()"
+  },
+  {
+    "js": "choose(tracePicker,'mismatch');advance(7)",
+    "check": "stepName()==='No robust CD8 priming' && !!part('T08 / Naive CD8') && !!part('Licensed DC') && fits()"
+  },
+  {
+    "js": "jump('thymus');choose(tracePicker,'neglect');advance(5)",
+    "check": "stepName()==='Death by neglect' && fieldAction.textContent==='Replay' && graduateResponse.hidden && !!part('Macrophage') && fits()"
+  },
+  {
+    "js": "choose(tracePicker,'deletion');advance(9)",
+    "check": "stepName()==='Clonal deletion' && fieldAction.textContent==='Replay' && graduateResponse.hidden && !!part('Macrophage') && fits()"
+  },
+  {
+    "js": "choose(tracePicker,'treg');advance(11);advance(1);advance(4)",
+    "check": "panelTitle.textContent==='Lymph node' && tracePicker.value==='regulate' && !!part('T25') && !!part('Reduced CD86') && fits()"
+  },
+  {
+    "js": "part('Reduced CD86').click();settle()",
+    "check": "profiles.value==='quiet' && !proteinList.textContent.includes('CD86') && proteinList.textContent.includes('MHC II') && healthy()"
+  },
+  {
+    "js": "key('Escape');jump('spleen');advance(3);tick(14);finishFx()",
+    "check": "stepName()==='Macrophage uptake' && !!part('Rigid red cell') && fits()",
+    "shot": "red-pulp"
+  },
+  {
+    "js": "advance(1);window.rigid=stepName();choose(tracePicker,'flexible');advance(3)",
+    "check": "rigid==='Cleared in red pulp' && stepName()==='Back in venous blood' && fits()"
+  },
+  {
+    "js": "jump('airway')",
+    "check": "!!part('Goblet cell') && !!part('Ciliated neighbor') && fits()",
+    "shot": "airway-lining"
+  },
+  {
+    "js": "part('Goblet cell').click();settle()",
+    "check": "profiles.value==='goblet' && proteinList.textContent.includes('CD326') && proteinList.textContent.includes('CD324') && !!proteinPins.querySelector('button:not([hidden])') && healthy()",
+    "shot": "goblet-surface"
+  },
+  {
+    "js": "key('Escape');advance(4);tick(23);finishFx()",
+    "check": "stepName()==='Mucins unfold' && !!part('Inhaled particle') && fits()",
+    "shot": "mucins"
+  },
+  {
+    "js": "advance(2);window.moving=stepName();choose(tracePicker,'still');advance(6)",
+    "check": "moving==='Carried downstream' && stepName()==='Particle retained' && fits()"
+  },
+  {
+    "js": "clickId('rideFlow');settle();window.stuck=point();tick(8)",
+    "check": "modeIs('ride') && point()===stuck && fieldNote.textContent.includes('stalled') && fits()"
+  },
+  {
+    "js": "jump('marrow');advance(2);tick(5);finishFx()",
+    "check": "stepName()==='Platelet release' && !!part('Megakaryocyte') && !!part('Platelet') && fits()",
+    "shot": "platelet-release"
+  },
+  {
+    "js": "part('Platelet').click();settle()",
+    "check": "profiles.value==='platelet' && proteinList.textContent.includes('CD41') && proteinList.textContent.includes('CD61') && healthy()"
+  },
+  {
+    "js": "key('Escape');settle();key('Escape');settle()",
+    "check": "!panel.open && goalTitle.textContent==='Aortic root' && cellName.textContent==='Neutrophil' && !performance.getEntriesByType('resource').some(r=>/^https?:/.test(r.name)) && healthy()"
+  }
+]

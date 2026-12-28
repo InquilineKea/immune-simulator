@@ -141,7 +141,7 @@
       if (!gl) throw new Error("WebGL 2 is unavailable. Enable hardware acceleration or use a current Safari, Chrome or Firefox window.");
       this.gl = gl;
       this.solid = program(gl, shaders.vertex, shaders.fragment, [
-        "view", "eye", "clock", "gate", "aperture", "scan", "tissue", "focus", "cutaway", "tissueFog", "volume", "circulation", "dissection", "journey"
+        "view", "eye", "clock", "gate", "aperture", "scan", "tissue", "focus", "contact", "cutaway", "tissueFog", "volume", "circulation", "dissection", "journey", "survey"
       ]);
       this.particles = program(gl, shaders.pointVertex, shaders.pointFragment, ["view", "size"]);
       const volume = gl.createTexture();
@@ -226,6 +226,7 @@
       if (type === "host" || type === "tumor") {
         return this.coat(this.shape(type === "host" ? "infected" : "tumor"), type, p, size, rot, color, 22, phase, glow);
       }
+      if (type === "goblet") return this.coat(this.shape(type), type, p, [size, size * 1.55, size], rot, color, 24, phase);
       if (type === "astro" || type === "neuron" || type === "cilia") {
         return this.coat(this.shape(type), type, p, size, rot, color, type === "cilia" ? 13 : 11, phase);
       }
@@ -574,6 +575,31 @@
         }
       }
     }
+    uptake(w, f, god) {
+      const u = w.synapse?.cell === f ? w.synapse.progress : 0;
+      const pos = toward(f.pos, w.player.pos, smooth(0.3, 1, u)), t = w.clock;
+      const r = 2.7 * (1 - 0.8 * smooth(0.42, 1, u));
+      const rot = [0.26, 1.15 + 0.31 * Math.sin(t * 0.53), -0.51 + f.id];
+      if (f.spent) {
+        this.specimen("neutrophil", pos, r, rot, f.id, -0.3);
+      } else {
+        const badge = this.shape(w.case.glyph);
+        badge.push(pos, r, rot, "ffba69", 18, f.id, 0.65);
+        if (f.read || god) for (let i = 0; i < 32; i++) {
+          const site = badge.attachment(i, t);
+          this.protein("cluster", site.pos, site.normal, r * 0.18, "6dffbf", 0.8);
+        }
+      }
+      this.point(pos, 18, f.spent ? "a3e7fa" : "ffbb66", 0.28 * (1 - u));
+      if (!u) return;
+      const d = unit(sub(f.pos, w.player.pos)), { right, up } = V.basis(...V.angles(d));
+      const rim = mad(w.player.pos, d, 2.2 + 2.9 * Math.sin(Math.PI * u));
+      for (let i = 0; i < 22; i++) {
+        const a = i * TAU / 22;
+        const side = add(mul(right, Math.cos(a)), mul(up, Math.sin(a)));
+        this.ball.push(mad(rim, side, 2.46 * (1 - u * u)), 0.82, ZERO, w.role.color, 2, i);
+      }
+    }
     signals(w, cam, god, field) {
       const t = w.clock;
       const glyph = w.case.glyph;
@@ -582,6 +608,7 @@
       if (showTissue && w.patrol) this.hostCells(w);
       if (showTissue && !w.patrol) for (const f of [...w.foci, ...w.decoys]) {
         if (f.cleared) continue;
+        if (w.bacterial) { this.uptake(w, f, god); continue; }
         const identified = god || w.scanLeft > 0;
         const color = f.danger ? "ff9d34" : (identified ? "76b8ff" : "ffbd7d");
         const brightness = f.danger ? w.intensity(f) : 1;
@@ -653,7 +680,7 @@
         if (!w.training && !w.patrol && !trip) {
           const pos = mad(mad(cam.eye, cam.forward, 5), cam.right, -3.35);
           const tint = w.case.glyph === "crown" ? "bfc5de" : "ffd386";
-          this.shape(w.case.glyph).push(pos, 1.78, [0.52, 0.36, -0.25], tint, 18, 0, 0.55);
+          this.shape(w.case.glyph).push(pos, 1.78, [0.52, w.bacterial ? 1.27 : 0.36, -0.25], tint, 18, 0, 0.55);
         }
         this.render(w, cam, { first: true, trip });
         target.getContext("2d").drawImage(this.canvas, 0, this.canvas.height - height, width, height,
@@ -682,8 +709,10 @@
       }
       gl.uniform3f(s.aperture, gate.angle, gate.z, gate.r * opening);
       gl.uniform3fv(s.focus, section?.focus || w.target?.pos || w.repairSite.pos);
+      gl.uniform4f(s.contact, ...(section?.contact || ZERO), section?.contact ? 1 : 0);
       const live = trip || w;
-      gl.uniform4f(s.scan, ...(live.scanOrigin || ZERO), !section && live.scanLeft ? ((trip ? 8 : 10) - live.scanLeft) * 34 : 0);
+      if (section?.wave) gl.uniform4f(s.scan, ...section.focus, section.wave);
+      else gl.uniform4f(s.scan, ...(live.scanOrigin || ZERO), !section && live.scanLeft ? ((trip ? 8 : 10) - live.scanLeft) * 34 : 0);
       const clock = section ? section.time : trip ? trip.flowTime : w.clock;
       this.surface = { cam, clock, scan: section ? section.scan : god || live.scanLeft, lens: section?.lens };
       gl.uniform1f(s.clock, clock);
@@ -692,6 +721,7 @@
       gl.uniform1i(s.cutaway, god);
       gl.uniform1i(s.dissection, !!section && !section.journey);
       gl.uniform1i(s.journey, !!section?.journey);
+      gl.uniform1f(s.survey, section?.survey || 0);
       gl.uniform3fv(s.tissueFog, rgb(section?.fog || (w.inPvs ? "0d3447" : w.site.palette[0])));
       if (section?.paint) section.paint(this, cam);
       else if (section) this.section(section, cam.eye);
@@ -704,6 +734,16 @@
       for (const b of [...this.hero, ...this.cell, this.red, this.fragment, this.speck, this.lip, this.wall,
         ...this.shapes.values(), this.matrix, this.ball]) {
         if (b) b.draw(gl);
+      }
+      if (section?.gel) {
+        this.gel ??= new Batch(gl, Lumen.tissueArt.mucus());
+        this.gel.push([0, section.gel.load, 0], ONE, ZERO, "83ebd1", 26, section.gel.time);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(false);
+        this.gel.draw(gl);
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
       }
       this.drawCloud(cam);
     }

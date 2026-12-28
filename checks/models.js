@@ -126,14 +126,18 @@
     if (site.id !== "stroma") check(layout.length > 0, `Missing landmarks in ${site.name}`);
     for (const o of layout) shapes.add(o.mesh);
   }
-  for (const c of Object.values(Lumen.cases)) {
+  const catalog = Object.values(Lumen.cases);
+  for (const [kind, count] of Object.entries({ viral: 72, bacterial: 2, training: 2, patrol: 2 })) {
+    check(catalog.filter(c => c.kind === kind).length === count, `Unexpected number of ${kind} scenarios`);
+  }
+  for (const c of catalog) {
     check(c.source && c.note && Lumen.patterns[c.pattern], `Missing field notes for ${c.id}`);
     if (c.glyph !== "fragment") shapes.add(c.glyph);
     const w = new World(c.id, {}, Lumen.defaultEntry(c));
     if (w.inPvs) patrol(w);
     if (w.inside) { follow(w); w.activate(); tick(w, 108); if (w.inPvs) patrol(w); }
     check(w.phase === 1 && w.canPilot(w.player.type), `Cannot enter ${c.id}`);
-    if (!w.training) check(w.foci.every(f => !f.mr1), "Viral site incorrectly grants a metabolite bonus");
+    if (!w.training) check(w.foci.every(f => !f.mr1), "Unmarked site grants a metabolite bonus");
     for (let i = 0; i < 3; i++) {
       follow(w);
       if (i === 0 && c.pattern === "verify") {
@@ -147,6 +151,10 @@
         follow(w);
       }
       w.scan();
+      if (w.bacterial && w.target.spent) {
+        w.activate();
+        check(w.player.type === "macro" && !w.synapse && w.cleared === i, "Wrong phagocyte for wound cleanup");
+      }
       w.activate();
       if (w.synapse) tick(w, 48);
       check(w.cleared === i + 1, `Cannot resolve focus in ${c.id}`);
@@ -158,6 +166,12 @@
       check(w.engaged === 2 && w.spared === 1 && !w.mistaken, "Invalid surveillance report");
       w.repeatEncounter();
       check(!w.engaged && !w.spared && w.foci.every(f => !f.read), "Leaked old antigen readings");
+    }
+    if (w.bacterial) {
+      check(w.callLog.some(e => e.text.includes("iC3b")) &&
+        w.callLog.some(e => e.text.includes("apoptotic neutrophil")) === (c.site === "skin"), "Wrong material removed");
+      w.repeatEncounter();
+      check(!w.cleared && w.foci.every(f => !f.read) && w.dispatch.key === "ccl2", "Stale uptake in new wave");
     }
   }
   const flare = new World("covid", {}, "tissue"), quiet = new World("flua", {}, "tissue");
@@ -175,6 +189,30 @@
     check(m.vertices.every(Number.isFinite) && m.indices.every(i => i * 8 < m.vertices.length), `Invalid ${key} mesh`);
   }
   log(`PASS: bounded PVS, handoff, ${shapes.size} anatomical and emblem meshes, all ${Object.keys(Lumen.cases).length} scenarios`);
+
+  const uptake = new World("bacterial-lung", {}, "blood");
+  uptake.scan();
+  follow(uptake);
+  uptake.activate();
+  tick(uptake, 108);
+  uptake.scan();
+  check(!uptake.target.read && uptake.dispatch.key === "ccl2", "Uptake scan crossed compartments or range");
+  follow(uptake);
+  uptake.switchTo("cd8");
+  uptake.activate();
+  check(uptake.target.read && !uptake.cleared && !uptake.synapse, "Uptake without scanning a particle");
+  uptake.activate();
+  check(uptake.player.type === "macro" && !uptake.cleared && !uptake.synapse, "CD8 engulfed a particle");
+  uptake.activate();
+  tick(uptake, 12);
+  check(uptake.synapse && !uptake.switchTo("helper"), "Missing phagocyte contact");
+  tick(uptake, 1, [1, 0, 0]);
+  check(!uptake.synapse && !uptake.cleared, "Movement did not interrupt engulfment");
+  follow(uptake);
+  uptake.activate();
+  tick(uptake, 48);
+  check(uptake.cleared === 1 && !uptake.target.read && !uptake.engaged, "Engulfment mistaken for CD8 activity");
+  log("PASS: complement recognition, phagocyte handoff, interrupted uptake and wound cleanup");
 
   const watch = new World("tumor", {}, "blood");
   watch.scan();

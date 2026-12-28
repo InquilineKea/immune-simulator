@@ -1,4 +1,4 @@
-# Lumen | Neurovascular unit, communication and surveillance
+# Immune Simulator | Neurovascular unit, communication and surveillance
 
 Reference log, 2026-12-13 UTC. Public academic-domain and general web searches
 using built-in search, without installing a client or downloading code or art.

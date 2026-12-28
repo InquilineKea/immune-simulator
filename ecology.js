@@ -266,7 +266,7 @@
         mr1: this.training && this.site.id === "stroma" && id === 1, burden: 1, help: 0, aid: 0, danger: true, cleared: false
       }));
       this.echo = this.case.pattern === "echo";
-      this.decoys = this.patrol ? [] : this.foci.map(({ pos, id }) =>
+      this.decoys = this.patrol || this.bacterial ? [] : this.foci.map(({ pos, id }) =>
         ({ pos: add(pos, [[4, -10, 2], [-9, -2, 5], [7, -7, 1]][id]), id, name: "Harmless remnant", danger: false, cleared: false }));
       this.repairSite = { pos: [40, -8, -64], name: this.site.repair };
       const interfaces = { brain: "Blood-brain barrier", lung: "Alveolar interface", liver: "Sinusoidal endothelium" };
@@ -288,6 +288,9 @@
         if (this.case.id === "tumor") {
           this.passing = { name: "Circulating tumor cell", pos: wall(2.7, -6, 12), color: "ff94ad", radius: 4, seen: false };
         }
+      } else if (this.bacterial) {
+        if (this.phase === 1) this.player.type = this.site.id === "lung" ? "macro" : "neutrophil";
+        this.prepareUptake();
       }
       this.populate();
       for (let i = 0; i < 58; i++) this.fieldStep(false);
@@ -295,8 +298,12 @@
       this.record();
     }
     get role() { return roles[this.player.type]; }
-    get training() { return this.case.glyph === "fragment"; }
-    get patrol() { return this.case.pattern === "patrol"; }
+    get training() { return this.case.kind === "training"; }
+    get patrol() { return this.case.kind === "patrol"; }
+    get bacterial() { return this.case.kind === "bacterial"; }
+    get canEngulf() {
+      return this.player.type === "macro" || !this.target.spent && ["neutrophil", "mono"].includes(this.player.type);
+    }
     get engaged() { return this.foci.filter(f => f.cleared && f.match).length; }
     get spared() { return this.foci.filter(f => f.spared).length; }
     get backupRisk() {
@@ -347,6 +354,11 @@
         if (!this.target.read) return "Read MHC";
         return this.target.match ? "Engage" : "Spare";
       }
+      if (this.bacterial && this.phase === 1) {
+        if (this.synapse) return "Engulfing";
+        if (!this.target.read) return "Inspect";
+        return this.canEngulf ? "Engulf" : "Macrophage";
+      }
       if (this.case.pattern === "verify" && !this.scanLeft) return "Identify";
       return this.role.action;
     }
@@ -396,10 +408,10 @@
         if (novel) {
           f.home ??= f.pos;
           f.pos = f.pos === f.home ? alternatives[f.id] : f.home;
-          if (!this.patrol) this.decoys[f.id].pos = add(f.pos, [0, 9, 2]);
+          if (this.decoys.length) this.decoys[f.id].pos = add(f.pos, [0, 9, 2]);
           this.memory[f.id] *= 0.1;
         }
-        if (!this.patrol) this.decoys[f.id].cleared = false;
+        if (this.decoys.length) this.decoys[f.id].cleared = false;
         f.cleared = false;
         f.aid = 0;
         f.burden = 1 - 0.5 * this.memory[f.id] + (novel ? 0.35 * this.params.retention : 0);
@@ -408,8 +420,9 @@
       this.wave++;
       this.phase = 1;
       this.echo = this.case.pattern === "echo";
-      this.foci.forEach(f => { f.name = this.site.foci[f.id]; });
       if (this.patrol) this.preparePatrol();
+      else if (this.bacterial) this.prepareUptake();
+      else this.foci.forEach(f => { f.name = this.site.foci[f.id]; });
       this.scanLeft = this.cooldown = 0;
       this.selectSite(moved);
       this.startCalls();
@@ -424,6 +437,20 @@
         f.rest = f.pos;
       }
     }
+    prepareUptake() {
+      for (const f of this.foci) {
+        f.read = false;
+        f.name = `${this.site.name} focus ${f.id + 1}`;
+        f.spent = this.case.pattern === "wound" && f.id === 2;
+      }
+    }
+    engulf() {
+      const cell = this.target;
+      if (!cell.read) { this.scan(); return; }
+      if (!this.canEngulf) { this.switchTo("macro"); return; }
+      this.synapse = { cell, progress: 0 };
+      this.emit("contact", cell.spent ? "Macrophage wrapping the dying neutrophil" : "CR3 at the iC3b coating  /  Hold contact");
+    }
     encounter() {
       if (this.player.type !== "cd8") { this.switchTo("cd8"); return; }
       const cell = this.target;
@@ -434,6 +461,18 @@
     }
     resolveContact(cell) {
       this.synapse = null;
+      if (this.bacterial) {
+        const cost = cell.spent ? -8 : this.role.cost * (1 - 0.4 * cell.help) * cell.burden;
+        this.inflammation = clamp(this.inflammation + cost, 0, 100);
+        if (cell.spent) this.field.emit(cell.pos, 6, this.field.repair);
+        this.burst(cell.pos, cell.spent ? "aaffcd" : "ffcb81", 6);
+        const note = `${this.role.name} engulfed ${cell.spent ? "an apoptotic neutrophil" : "an iC3b-tagged particle"}`;
+        this.logCall(note);
+        this.completeSite(cell);
+        this.record();
+        this.emit("clear", note);
+        return;
+      }
       cell.spared = !cell.match;
       if (cell.match) {
         this.inflammation = clamp(this.inflammation + this.role.cost * (1 - 0.4 * cell.help), 0, 100);
@@ -525,9 +564,9 @@
     }
     startCalls() {
       this.started = true;
-      this.sendCall("cxcl10", true);
+      this.sendCall(this.bacterial ? "ccl2" : "cxcl10", true);
       this.nextCall = this.time + 10;
-      this.nextCue = "ccl2";
+      this.nextCue = this.bacterial ? "cxcl10" : "ccl2";
     }
     callSource(key, automatic = false) {
       const cue = chemokines[key];
@@ -651,7 +690,7 @@
       return mad(mul(velocity, 0.12), grad, strength / (len(grad) + 0.004));
     }
     scan() {
-      const contact = this.patrol && this.phase === 1 && !this.answering && this.role.id === "cd8" && this.close;
+      const contact = this.phase === 1 && !this.answering && this.close && (this.bacterial || this.patrol && this.role.id === "cd8");
       if (this.crossing || this.synapse || this.cooldown > 0 && (!contact || this.target.read)) return;
       this.started = true;
       this.scanLeft = 10;
@@ -664,6 +703,14 @@
       }
       if (this.answering) {
         this.emit("scan", `${this.answering.cue.receptor}+  /  Follow ${this.answering.cue.name} to its sender`);
+        return;
+      }
+      if (this.bacterial && this.phase === 1) {
+        if (!contact) { this.emit("scan", "Move closer to identify the material"); return; }
+        const f = this.target;
+        f.read = true;
+        f.name = f.spent ? "Dying neutrophil" : "Tagged bacteria";
+        this.emit("scan", f.spent ? "Apoptotic cell  /  A macrophage can clear it" : "Green tags  /  The complement fragment iC3b");
         return;
       }
       if (this.patrol && this.phase === 1) {
@@ -753,6 +800,7 @@
         return;
       }
       if (this.patrol) { this.encounter(); return; }
+      if (this.bacterial) { this.engulf(); return; }
       if (this.case.pattern === "verify" && !this.scanLeft) { this.scan(); return; }
       const f = this.target, specific = this.scanLeft > 0 || id === "treg" || id === "macro" || id === "micro";
       if (this.echo) {
@@ -807,22 +855,25 @@
           this.cooldown = 0;
           if (!this.inPvs) this.startCalls();
           this.emit("enter", this.inPvs ? "Perivascular space  /  Survey the border macrophage" :
+            this.bacterial ? `${this.tissue}  /  Approach and scan each focus` :
             this.patrol ? "CD8 patrol  /  Check the three host cells" : `${this.tissue}  /  Scan to distinguish stress from self`);
         }
         return;
       }
       const manual = len(command) > 0.01;
+      // Both types of receptor contact need sustained proximity, but only a
+      // matching CD8 contact delivers granules. Phagocytes draw material in.
       if (this.synapse) {
         if (!manual) {
           const { cell } = this.synapse;
-          const contact = mad(cell.pos, unit(sub(p.pos, cell.pos)), 7.1);
+          const contact = mad(cell.pos, unit(sub(p.pos, cell.pos)), this.bacterial ? 5.8 : 7.1);
           p.pos = constrain(toward(p.pos, contact, 1 - Math.exp(-11 * dt)), false, 3.4, this.neural);
           this.synapse.progress += dt / 1.45;
           if (this.synapse.progress >= 1) this.resolveContact(cell);
           return;
         }
         this.synapse = null;
-        this.emit("warn", "Contact broken  /  No granules delivered");
+        this.emit("warn", this.bacterial ? "Contact broken  /  Uptake stopped" : "Contact broken  /  No granules delivered");
       }
       if (manual) this.follow = false;
       const speed = this.role.speed;

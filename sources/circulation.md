@@ -1,4 +1,4 @@
-# Lumen | Circulation field notes
+# Immune Simulator | Circulation field notes
 
 Saved 2026-12-13 UTC. Public web search, including academic-domain searches.
 These are paraphrased notes, not downloaded assets, measurements or code. The

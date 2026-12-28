@@ -1,4 +1,4 @@
-# Lumen | Tissue and infection field notes
+# Immune Simulator | Tissue and infection field notes
 
 Source log, 2026-12-12. Public scholarly and general web searches, using the built-in search
 instead of installing a client. These links and paraphrases document the clinical examples,
@@ -131,7 +131,29 @@ Search: tissue-resident macrophage and T cell distributions; synovial lining cel
 Lineups and starting cells are illustrative choices, not measured abundances or a
 recommendation for how to respond to an infection.
 
+## Bacterial host-response examples
+
+Additional scholarly and general web searches, 2026-12-28 UTC. Topics:
+complement coating, CR3 and iC3b, and macrophage clearance of apoptotic
+neutrophils in wounds.
+
+- [The complement system and innate immunity](https://www.ncbi.nlm.nih.gov/books/NBK27100/)
+  and [Complement receptors and phagocytosis](https://pmc.ncbi.nlm.nih.gov/articles/PMC7905230/):
+  complement fragments can tag material for uptake. CR3 (CD11b/CD18) on
+  macrophages, monocytes and neutrophils can bind iC3b. The lung example
+  assumes activated phagocytes. A coating by itself does not guarantee
+  uptake, and uptake does not demonstrate killing or clearance of infection.
+- [Koh and DiPietro, Inflammation and wound healing](https://pmc.ncbi.nlm.nih.gov/articles/PMC3596046/):
+  macrophages can remove dying neutrophils, helping resolve inflammation.
+  This is efferocytosis, distinct from recognizing complement on a bacterial
+  particle. Switching pilots is a change of viewpoint, not differentiation
+  of the neutrophil into a macrophage.
+
+The two shapes are enlarged symbols, not identified species. The three
+targets, contact duration, choice of pilot and change in the inflammation
+meter are game rules. The cases do not model microbial growth or treatment.
+
 The infection library is curated, not exhaustive. A case pairs an example with one tissue
 view. The enlarged emblems, timings, signal patterns, task order and ability to resolve
-an alarm are fictional game conventions shared across cases. They model neither the virus
+an alarm are fictional game conventions shared across cases. They model neither the pathogen
 itself nor a route of infection, treatment response or patient outcome.

@@ -127,7 +127,7 @@
   },
   {
     "js": "replyNode();key('KeyZ');run()",
-    "check": "profiles.value==='helper' && !proteinList.textContent.includes('CD8') && readyNode()"
+    "check": "profiles.value==='sp4' && proteinList.textContent.includes('CD4') && !proteinList.textContent.includes('CD8') && readyNode()"
   },
   {
     "js": "clickId('dismiss');run();pick('journey','arrival');run();scanNode()",
