@@ -73,6 +73,13 @@ tree or an individual's anatomy. Some branches and tributaries are omitted.
   [OpenStax terms](https://openstax.org/books/anatomy-and-physiology-2e/pages/20-key-terms).
   The arm routes use the axillary and subclavian vessels. The knee route uses
   genicular, popliteal, femoral and iliac vessels.
+- Lower leg and kidney (general anatomy, no new link: the OpenStax and NCBI
+  pages could not be fetched when this was added). The popliteal artery gives
+  the anterior tibial artery, which continues as the dorsalis pedis artery to
+  the foot; the anterior tibial vein returns to the popliteal vein. The renal
+  artery leaves the abdominal aorta below the superior mesenteric artery and the
+  left renal vein drains to the inferior vena cava. The model uses one leg and a
+  single anterior tibial route as a representative path.
 - Query: organ-specific neutrophil recruitment.
   [Lung and liver recruitment](https://pmc.ncbi.nlm.nih.gov/articles/PMC6277681/)
   and [The Multifaceted Functions of Neutrophils](https://pmc.ncbi.nlm.nih.gov/articles/PMC4277181/).

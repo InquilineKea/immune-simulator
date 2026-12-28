@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#130f1b">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-f7uKDsqwuzvfRYG8Z9UcrJtdjsiSjU15kzRP14anMLI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9msQlEYDeY3qK0hgK6h6ja0mBrwCRNoWPHoaxGu+fjk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>Immune Simulator</title>
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NCA0NCIgZmlsbD0ibm9uZSI+CiAgPGcgc3Ryb2tlPSIjOTBmOGUzIiBzdHJva2Utd2lkdGg9IjEuOCI+CiAgICA8cGF0aCBkPSJNMTguNSAzLjVDMjggMSAzOSA4LjMgNDAgMTguN1MzNSAzNy4zIDI1LjMgNDAgNi4yIDM2IDMuOCAyNiA4LjMgNiAxOC41IDMuNVoiLz4KICAgIDxwYXRoIGQ9Ik04IDE2QzEyIDggMjEgOSAyNCAxM3MtLjUgMTAgNS41IDEzLjZjNSAzIDQgOS42LTMgMTIuOE0zNyAzMGMyLTcuNC02LjYtNi03LjgtMTMuMkMyOCA5IDI0IDUuNiAxOC44IDRNNyAyMmMxIDUuNSA4IDEwLjUgMTUgMTAuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8Y2lyY2xlIGN4PSIxNi4yIiBjeT0iMjAuNSIgcj0iNC41IiBmaWxsPSIjOTBmOGUzIi8+CiAgPC9nPgo8L3N2Zz4K" type="image/svg+xml">
   <style>:root {
@@ -4388,10 +4388,11 @@ Lumen.circulation = (() => {
       angle: rng() * 0.86 - 0.43, ...options
     };
   }
-  function bed(id, site, territory, x, y, drain) {
+  // A bed with no site is a waypoint: it carries a `stop` id instead and has no local scene.
+  function bed(id, site, territory, x, y, drain, stop) {
     tube(id + "In", territory + " arteriole", "artery", 10, 46, x - 3, y - 4, id + "Cap");
     tube(id + "Cap", territory + " capillaries", "capillary", 5.7, 43, x, y, id);
-    tube(id, territory + " venule", "vein", 10, 54, x + 3, y + 4, drain, { site });
+    tube(id, territory + " venule", "vein", 10, 54, x + 3, y + 4, drain, { site, stop });
   }
   // The target at a fork is a hint for a manual turn, not a direct organ jump.
   function split(a, b, angle, bend) {
@@ -4406,7 +4407,7 @@ Lumen.circulation = (() => {
   tube("distalArch", "Distal aortic arch", "artery", 27, 58, 201, 101, "subclavian descending", split("skin", "joint", -0.48, [11, -8]));
   tube("descending", "Descending thoracic aorta", "artery", 25, 88, 205, 145, "bronchialTrunk abdomen", split("airway", "joint", 0.27, [3, -15]));
   tube("abdomen", "Abdominal aorta", "artery", 23, 71, 191, 186, "celiac infra", split("liver", "joint", 0.32, [2, -7]));
-  tube("infra", "Abdominal aorta", "artery", 22, 59, 191, 209, "mesenteric iliac", split("gut", "joint", -0.29, [-4, -6]));
+  tube("infra", "Abdominal aorta", "artery", 22, 59, 191, 209, "mesenteric lowerAorta", split("gut", "kidney", -0.29, [-4, -6]));
 
   tube("coronary", "Left coronary artery", "artery", 15, 63, 197, 135, "lad");
   tube("lad", "Left anterior descending artery", "artery", 13, 83, 199, 149, "cardiacIn");
@@ -4464,13 +4465,22 @@ Lumen.circulation = (() => {
   tube("central", "Central vein", "vein", 12, 55, 139, 183, "hepaticV");
   tube("hepaticV", "Hepatic vein", "vein", 19, 77, 153, 177, "ivcUpper");
 
+  tube("lowerAorta", "Abdominal aorta", "artery", 21, 48, 191, 231, "renalA iliac", split("kidney", "joint", 0.24, [3, -5]));
+  tube("renalA", "Left renal artery", "artery", 14, 52, 214, 212, "renalIn");
+  bed("renal", null, "Renal", 226, 205, "renalV", "kidney");
+  tube("renalV", "Left renal vein", "vein", 16, 62, 198, 203, "ivc");
   tube("iliac", "Common iliac artery", "artery", 18, 97, 187, 248, "external");
   tube("external", "External iliac artery", "artery", 17, 72, 208, 272, "femoral");
   tube("femoral", "Femoral artery", "artery", 16, 110, 210, 307, "popliteal");
-  tube("popliteal", "Popliteal artery", "artery", 14, 72, 207, 326, "genicular");
+  tube("popliteal", "Popliteal artery", "artery", 14, 72, 207, 326, "genicular tibial", split("joint", "foot", 0.21, [3, -4]));
   tube("genicular", "Genicular artery", "artery", 12, 54, 211, 334, "kneeIn");
   bed("knee", "joint", "Synovial", 203, 339, "genicularV");
   tube("genicularV", "Genicular vein", "vein", 12, 56, 196, 338, "poplitealV");
+  tube("tibial", "Anterior tibial artery", "artery", 12, 85, 206, 362, "dorsalis");
+  tube("dorsalis", "Dorsalis pedis artery", "artery", 10, 62, 201, 392, "footIn");
+  bed("foot", null, "Foot", 198, 414, "dorsalVein", "foot");
+  tube("dorsalVein", "Dorsal venous arch", "vein", 10, 58, 193, 400, "tibialV");
+  tube("tibialV", "Anterior tibial vein", "vein", 12, 80, 195, 368, "poplitealV", valve("Venous valve", 2));
   tube("poplitealV", "Popliteal vein", "vein", 16, 78, 198, 323, "femoralV", valve("Venous valve", 2));
   tube("femoralV", "Femoral vein", "vein", 18, 111, 201, 299, "externalV", valve("Venous valve", 2));
   tube("externalV", "External iliac vein", "vein", 19, 75, 198, 272, "iliacV");
@@ -4507,11 +4517,12 @@ Lumen.circulation = (() => {
     a.twin = other;
     a.channel = 0;
     tube(other, a.name.replace("capillaries", "capillary loop"), a.type, a.r, a.span, a.x + 5, a.y - 3, out.id,
-      { twin: a.id, channel: 1, site: a.site, bend: a.bend, angle: a.angle + Math.PI });
+      { twin: a.id, channel: 1, site: a.site, stop: a.stop, bend: a.bend, angle: a.angle + Math.PI });
   }
   for (const n of Object.values(vessels)) {
     for (const id of n.next) vessels[id].prev.push(n.id);
     if (n.site) (beds[n.site] ??= []).push(n.id);
+    if (n.stop) (beds[n.stop] ??= []).push(n.id);
   }
   function startFor(site, fromVein = false) {
     return fromVein ? vessels[beds[site][0]].next[0] : site === "lung" ? "trunk" : "root";
@@ -4527,7 +4538,7 @@ Lumen.circulation = (() => {
       const id = route[route.length - 1];
       if (seen.has(id)) continue;
       seen.add(id);
-      if (vessels[id].site === destination) return route;
+      if (vessels[id].site === destination || vessels[id].stop === destination) return route;
       for (const child of vessels[id].next) queue.push([...route, child]);
     }
     throw new Error(`No downstream route from ${from} to ${destination}`);
@@ -4753,12 +4764,12 @@ Lumen.circulation = (() => {
       const before = this.s;
       this.s += this.speed * dt;
       const stopAt = n.start + n.span * 0.65;
-      if (this.stop && this.goal === n.site && !this.passed && !this.docked && this.s >= stopAt) {
+      if (this.stop && this.goal === (n.site || n.stop) && !this.passed && !this.docked && this.s >= stopAt) {
         this.s = Math.max(before, stopAt);
         this.docked = true;
         this.cruise = false;
         this.speed = 0;
-        this.events.push({ type: "arrive", text: "Local bed reached" });
+        this.events.push({ type: "arrive", text: n.site ? "Local bed reached" : "Waypoint reached" });
       }
       if (this.s >= n.length) this.nextSection(this.goal, this.s - n.length);
       this.place();
@@ -4768,7 +4779,10 @@ Lumen.circulation = (() => {
       if (this.history.length > 3600) this.history.shift();
     }
   }
-  return { Flight, vessels, beds, startFor, capillaryFor, path, section, oxygen, point };
+  // Teaching destinations on the route with no local scene.
+  const waypoints = { foot: { name: "Foot" }, kidney: { name: "Kidney" } };
+  const goalName = goal => Lumen.sites[goal]?.name || waypoints[goal]?.name || goal;
+  return { Flight, waypoints, goalName, vessels, beds, startFor, capillaryFor, path, section, oxygen, point };
 })();
 
 "use strict";
@@ -10949,10 +10963,11 @@ Lumen.navigation = (() => {
   }
   const labels = {
     brain: [271, 33], lung: [49, 126], airway: [51, 74], heart: [306, 146],
-    skin: [309, 258], stroma: [49, 180], gut: [57, 284], liver: [55, 232], joint: [300, 344]
+    skin: [309, 258], stroma: [49, 180], gut: [57, 284], liver: [55, 232], joint: [300, 344],
+    kidney: [312, 204], foot: [290, 410]
   };
   const landmarks = {
-    infra: "Mesenteric origin", svcLower: "Azygos junction", ivcUpper: "Hepatic junction", ra: "Tricuspid inflow"
+    infra: "Mesenteric origin", lowerAorta: "Renal and iliac branches", svcLower: "Azygos junction", ivcUpper: "Hepatic junction", ra: "Tricuspid inflow"
   };
   const areas = {
     root: ["Heart muscle", "Head, arms & trunk"],
@@ -10961,7 +10976,9 @@ Lumen.navigation = (() => {
     distalArch: ["Left arm", "Chest & abdomen"],
     descending: ["Airway", "Abdomen & legs"],
     abdomen: ["Liver", "Intestine & legs"],
-    infra: ["Intestine", "Knee"],
+    infra: ["Intestine", "Kidney & legs"],
+    lowerAorta: ["Kidney", "Legs"],
+    popliteal: ["Knee", "Lower leg & foot"],
     trunk: ["Right lung", "Left lung"]
   };
   const facts = {
@@ -10988,13 +11005,18 @@ Lumen.navigation = (() => {
     bronchialV: "This route carries blood from the right airway wall to the azygos vein.",
     portal: "The portal vein brings intestinal blood to the liver before it reaches the heart.",
     hepaticV: "Hepatic veins drain the liver into the inferior vena cava.",
+    renalA: "The left renal artery branches from the abdominal aorta. The kidney is a waypoint here, with no local scene.",
+    renalV: "The left renal vein passes in front of the aorta to join the inferior vena cava.",
+    tibial: "The anterior tibial artery runs down the front of the lower leg.",
+    dorsalis: "The dorsalis pedis artery, its continuation, supplies the top of the foot. The foot is a waypoint with no local scene.",
+    dorsalVein: "The dorsal venous arch collects blood from the foot and drains into leg veins.",
     trunk: "The pulmonary trunk divides into right and left pulmonary arteries."
   };
   const describe = n => notes[n.id] || (n.micro && n.fork ? "The arteriole divides. Both channels drain to the same venule." :
     n.micro ? "Two capillaries converge here. Watch the cells spread out in the widening lumen." :
     n.valve === "Venous valve" ?
     "Paired valve leaflets help limit reverse flow in this limb vein." : facts[n.type]);
-  const shortName = site => site === "brain" ? "Brain" : sites[site].name;
+  const shortName = goal => goal === "brain" ? "Brain" : circulation.goalName(goal);
   const xy = n => `${n.x} ${n.y}`;
   const silhouette = `
     <path class="bodyOutline" d="M180 4C152 4 148 23 153 43Q156 59 168 65L166 76L123 85Q102 88 98 108L83 162Q75 171 72 189L56 230Q43 243 45 257L44 272Q52 279 60 264L69 247L72 227Q96 196 102 172L125 129Q128 153 137 178L132 225Q119 253 128 287L144 351Q142 372 155 411L149 430Q153 437 171 433L174 414L173 355L178 280H182L187 355L186 414L189 433Q207 437 211 430L205 411Q218 372 216 351L232 287Q241 253 228 225L223 178Q232 153 235 129L258 172Q264 196 288 227L291 247L300 264Q308 279 316 272L315 257Q317 243 304 230L288 189Q285 171 277 162L262 108Q258 88 237 85L194 76L192 65Q204 59 207 43C212 23 208 4 180 4Z"/>
@@ -11037,7 +11059,7 @@ Lumen.navigation = (() => {
 
   function planner(body, world, trip, launch, resume, returnOnly, outflow, lap) {
     let goal = trip?.goal || world.site.id;
-    let returning = !!returnOnly;
+    let returning = !!returnOnly, fromBrain = false;
     const links = Object.entries(labels).map(([site, [x, y]]) =>
       `<button data-bed="${site}" style="left:${x / 3.6}%;top:${y / 4.4}%">${shortName(site)}</button>`).join("");
     body.innerHTML = `
@@ -11051,39 +11073,39 @@ Lumen.navigation = (() => {
           <div class="eyebrow">Destination</div>
           <h3 id="courseTitle"></h3>
           ${trip ? "" : `<div id="departures" role="group" aria-label="Start from">
-            <button data-from="heart">Heart</button><button data-from="vein">Venous return</button></div>`}
+            <button data-from="heart">Heart</button><button data-from="vein">Venous return</button><button data-from="brain">Brain</button></div>`}
           <p id="courseDetail"></p>
           <ol id="itinerary" aria-label="Vessels in flow order" tabindex="0"></ol>
-          <label class="courseStop"><input type="checkbox" id="interrupt" ${trip && !trip.stop ? "" : "checked"}>Stop at the selected tissue</label>
+          <label class="courseStop"><input type="checkbox" id="interrupt" ${trip && !trip.stop ? "" : "checked"}>Stop at the selected tissue or waypoint</label>
           <div class="buttonRow"><button id="sail" class="accent"><svg><use href="#i-follow"/></svg><span></span></button>
           ${trip ? `<button id="backToSite"></button>` : ""}</div>
           <button id="startLap"><svg><use href="#i-loop"/></svg><span></span></button>
         </div>
       </div>
-      <p class="routeNote">Front view. White marks ${trip ? "your position" : "the start"}. Cells are enlarged, lengths and travel times compressed. ${trip ?
+      <p class="routeNote">Front view. White marks ${trip ? "your position" : "the start"}. Cells are enlarged, lengths and travel times compressed. Foot and Kidney are fixed teaching waypoints with no local scene. ${trip ?
         "Changing course follows the flow, even if that means another lap." : "Your local case pauses. Resident cells stay in tissue."}</p>`;
     function refresh() {
-      const start = returning ? outflow || startFor(world.site.id, true) : startFor(goal);
+      const start = fromBrain ? circulation.capillaryFor("brain") : returning ? outflow || startFor(world.site.id, true) : startFor(goal);
       const route = trip ? trip.routeTo(goal) : path(start, goal);
       const target = vessels[route[route.length - 1]];
       $("networkMap").innerHTML = diagram(route, true);
       if (trip) locate($("networkMap"), trip);
       for (const b of $("bedLinks").children) b.setAttribute("aria-pressed", String(goal === b.dataset.bed));
-      if (!trip) for (const b of $("departures").children) b.setAttribute("aria-pressed", String(returning === (b.dataset.from === "vein")));
-      text($("courseTitle"), sites[goal].name);
+      if (!trip) for (const b of $("departures").children) b.setAttribute("aria-pressed", String(b.dataset.from === (fromBrain ? "brain" : returning ? "vein" : "heart")));
+      text($("courseTitle"), shortName(goal));
       text($("startLap").querySelector("span"), `New lap from ${vessels[circulation.capillaryFor(goal)].name.toLowerCase()}`);
       const origin = vessels[route[0]].name;
       const via = route.includes("trunk") && route.includes("root", 1) ? " via the lungs and back through the aorta" :
         route.includes("cs") && goal === "lung" ? " via coronary return" : "";
       const leg = route.length === 1 ? `At ${target.name.toLowerCase()}.` :
         `${origin} to ${target.name.toLowerCase()}${via}.`;
-      text($("courseDetail"), `${leg} ${goal === world.site.id ? `Case: ${world.case.name}.` : "Choose a local case on arrival."}`);
+      text($("courseDetail"), `${leg} ${goal === world.site.id ? `Case: ${world.case.name}.` : sites[goal] ? "Choose a local case on arrival." : "Fixed waypoint, no local scene."}`);
       const enter = trip?.docked && trip.node.site === goal && $("interrupt").checked;
       text($("sail").querySelector("span"), enter ? `Enter ${shortName(goal)}` : trip ? "Follow course" : "Enter circulation");
       if (trip) {
         const paused = world.started || !world.inside;
         text($("backToSite"), paused ? `Resume ${shortName(world.site.id)}` : `Skip to ${shortName(goal)}`);
-        $("backToSite").hidden = enter && !paused;
+        $("backToSite").hidden = !paused && (enter || !sites[goal]);
         $("backToSite").onclick = () => resume(paused ? world.site.id : goal);
       }
       $("itinerary").innerHTML = route.map(id => {
@@ -11099,9 +11121,9 @@ Lumen.navigation = (() => {
     $("interrupt").onchange = refresh;
     if (!trip) $("departures").onclick = event => {
       const from = event.target.closest("[data-from]")?.dataset.from;
-      if (from) { returning = from === "vein"; refresh(); }
+      if (from) { returning = from === "vein"; fromBrain = from === "brain"; refresh(); }
     };
-    $("sail").onclick = () => launch(goal, returning, $("interrupt").checked);
+    $("sail").onclick = () => launch(goal, returning, $("interrupt").checked, fromBrain ? "brain" : undefined);
     $("startLap").onclick = () => lap(goal);
     refresh();
   }
@@ -11149,7 +11171,7 @@ Lumen.navigation = (() => {
     text($("caseName"), n.kind);
     text($("phaseNumber"), oxygen);
     text($("goalTitle"), n.name);
-    const step = trip.docked ? "Enter the local vessel or continue downstream." :
+    const step = trip.docked ? n.site ? "Enter the local vessel or continue downstream." : "Waypoint reached. Continue downstream." :
       !trip.params.flow ? "Flow is off. Move manually or raise flow in God mode." :
       trip.atBed ? "Enter this site now, or stay in the current." :
       trip.canTurn ? n.micro ? describe(n) : "Choose a branch or follow the marked course." :
@@ -11174,8 +11196,10 @@ Lumen.navigation = (() => {
     }
     locate(map, trip);
     text($("destinationLabel"), trip.stop ? "Course" : "Loop");
-    text($("destinationName"), shortName(trip.goal));
-    text($("flowState"), trip.docked ? "At site" : trip.cruise && trip.params.flow ? "Riding flow" : trip.speed > 1 ? "Manual" : "Holding");
+    // trip.route is replanned from the current vessel, so it shrinks as the pilot advances.
+    const left = trip.route.length - 1;
+    text($("destinationName"), left > 0 ? `${shortName(trip.goal)} / ${left} ${left === 1 ? "vessel" : "vessels"} to go` : shortName(trip.goal));
+    text($("flowState"), trip.docked ? n.site ? "At site" : "At waypoint" : trip.cruise && trip.params.flow ? "Riding flow" : trip.speed > 1 ? "Manual" : "Holding");
     text($("nextLabel"), n.valve && trip.s < n.valveAt ? n.valve : "Up next");
     const next = vessels[trip.output];
     text($("nextVessel"), next.name === n.name ? landmarks[next.id] : next.name);
@@ -11211,14 +11235,14 @@ Lumen.navigation = (() => {
     dialog.showModal();
     dialog.scrollTop = 0;
   }
-  return { menu, planner, signs, readout, describe, pulse, diagram, locate };
+  return { menu, planner, signs, readout, describe, pulse, diagram, locate, areas };
 })();
 
 "use strict";
 
 (() => {
   const { V, roles, defaults, World, chemokines, clamp, mix, view, vessel, random, markers } = Lumen;
-  const { Flight, startFor, vessels } = Lumen.circulation;
+  const { Flight, startFor, capillaryFor, vessels } = Lumen.circulation;
   const { sub, add, mul, mad, len, dist, unit, basis, angles, angleDelta } = V;
   const $ = id => document.getElementById(id);
   const text = (id, value) => {
@@ -11397,7 +11421,7 @@ Lumen.navigation = (() => {
     localPose = null;
     if (w.outcome) report();
   }
-  function sail(goal, returning, stop) {
+  function sail(goal, returning, stop, origin) {
     if (trip) {
       if (trip.docked && trip.node.site === goal && stop) { activate(); return; }
       trip.docked = false;
@@ -11413,7 +11437,7 @@ Lumen.navigation = (() => {
         if (w.inside && !w.crossing && w.player.type !== trip.player.type) trip.switchTo(w.player.type);
         trip.depart(goal);
       } else {
-        const from = returning ? startFor(w.site.id, true) : startFor(goal);
+        const from = origin === "brain" ? capillaryFor("brain") : returning ? startFor(w.site.id, true) : startFor(goal);
         trip = new Flight(goal, w.params, from, w.inside && !w.crossing ? w.player.type : "neutrophil");
       }
     }
@@ -11554,7 +11578,7 @@ Lumen.navigation = (() => {
   }
   function pause() {
     show("pause", "Immune Simulator", "Paused", `
-      <p>${trip ? `${trip.location} &nbsp; / &nbsp; Course: ${Lumen.sites[trip.goal].name} &nbsp; / &nbsp; ${trip.clock.toFixed(1)} model seconds` :
+      <p>${trip ? `${trip.location} &nbsp; / &nbsp; Course: ${Lumen.circulation.goalName(trip.goal)} &nbsp; / &nbsp; ${trip.clock.toFixed(1)} model seconds` :
         `${w.case.name} &nbsp; / &nbsp; ${w.location} &nbsp; / &nbsp; ${w.time.toFixed(1)} model seconds &nbsp; / &nbsp; ${w.cleared} of 3 ${w.patrol ? "cells checked" : "foci cleared"}`}</p>
       <div class="menu">
         ${button("resume", "Resume", "play", true)}
@@ -11585,7 +11609,8 @@ Lumen.navigation = (() => {
       ["God mode", "G"], ["Sites & infections", "I"], ["Circulation map", "B"], ["Choose branch", "1 / 2"],
       ["BBB layers", "N"], ["Tissues & cells", "O"], ["Helper T zone", "J"], ["CD markers", "Z"], ["Pause / return", "Esc"]
     ];
-    const place = trip ? Lumen.sites[trip.goal] : w.site;
+    const place = trip ? Lumen.sites[trip.goal] || { name: Lumen.circulation.goalName(trip.goal),
+      landscape: "This waypoint is a fixed teaching stop on the route. It has no local scene." } : w.site;
     const introduction = trip ? `<h3>${trip.location} &rarr; ${place.name}</h3>
       <p>${Lumen.navigation.describe(trip.node)} ${place.landscape}</p>` :
       `<h3>${w.case.name} &middot; ${place.name}</h3><p>${w.case.note}</p>
@@ -12178,7 +12203,7 @@ Lumen.navigation = (() => {
         text("observedInfo", Lumen.navigation.describe(trip.node));
         text("elapsed", `${trip.clock.toFixed(1)} s`);
         text("telemetry", `${trip.role.name} / ${trip.node.kind}\nNext: ${vessels[trip.output].name}\n` +
-          `Course: ${Lumen.sites[trip.goal].name}\nAortic returns ${trip.laps}`);
+          `Course: ${Lumen.circulation.goalName(trip.goal)}\nAortic returns ${trip.laps}`);
         Lumen.navigation.pulse(trip);
       } else Lumen.navigation.readout(trip);
       drawLabels();

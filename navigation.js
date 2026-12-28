@@ -62,7 +62,7 @@ Lumen.navigation = (() => {
     n.micro ? "Two capillaries converge here. Watch the cells spread out in the widening lumen." :
     n.valve === "Venous valve" ?
     "Paired valve leaflets help limit reverse flow in this limb vein." : facts[n.type]);
-  const shortName = circulation.goalName;
+  const shortName = goal => goal === "brain" ? "Brain" : circulation.goalName(goal);
   const xy = n => `${n.x} ${n.y}`;
   const silhouette = `
     <path class="bodyOutline" d="M180 4C152 4 148 23 153 43Q156 59 168 65L166 76L123 85Q102 88 98 108L83 162Q75 171 72 189L56 230Q43 243 45 257L44 272Q52 279 60 264L69 247L72 227Q96 196 102 172L125 129Q128 153 137 178L132 225Q119 253 128 287L144 351Q142 372 155 411L149 430Q153 437 171 433L174 414L173 355L178 280H182L187 355L186 414L189 433Q207 437 211 430L205 411Q218 372 216 351L232 287Q241 253 228 225L223 178Q232 153 235 129L258 172Q264 196 288 227L291 247L300 264Q308 279 316 272L315 257Q317 243 304 230L288 189Q285 171 277 162L262 108Q258 88 237 85L194 76L192 65Q204 59 207 43C212 23 208 4 180 4Z"/>
