@@ -1,12 +1,12 @@
 # Immune Simulator
 
-**[Play Immune Simulator](https://inquilinekea.github.io/lumen-immune-ecology/)** | [Follow an immune response](https://inquilinekea.github.io/lumen-immune-ecology/#response) | [All destinations](https://inquilinekea.github.io/lumen-immune-ecology/#menu)
+**[Play Immune Simulator](https://inquilinekea.github.io/immune-simulator/)** | [Follow an immune response](https://inquilinekea.github.io/immune-simulator/#response) | [All destinations](https://inquilinekea.github.io/immune-simulator/#menu)
 
 Watch a dendritic cell leave an airway, find the T cell that recognizes its cargo and follow a descendant back through the bloodstream.
 
 ![D4 presenting peptide to naive CD8 cell T7 in the lymph node](previews/response-priming.jpg)
 
-**Play offline:** Download [ImmuneSimulator.html](ImmuneSimulator.html) and open it in a WebGL 2 browser. This one file contains the game and all three analysis tools. No server, account, package installation or internet connection is needed. `index.html` loads the same game from separate source files. Old `Lumen.html` bookmarks, including scene fragments, open an identical offline copy.
+**Play offline:** On GitHub, open [ImmuneSimulator.html](ImmuneSimulator.html) and choose **Download raw file**. Open the downloaded file in a WebGL 2 browser. This one file contains the game and all three analysis tools. No server, account, package installation or internet connection is needed. `index.html` loads the same game from separate source files. Old `Lumen.html` bookmarks, including scene fragments, open an identical offline copy.
 
 The scene links in the guide below target the local standalone file. On GitHub, use the play links at the top instead of the HTML code viewer. To share a scene, append its `#` fragment to the play URL.
 
