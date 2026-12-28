@@ -184,8 +184,8 @@
   function sail(goal, returning, stop, origin) {
     if (trip) {
       if (trip.docked && trip.node.site === goal && stop) { activate(); return; }
-      trip.docked = false;
-      trip.plot(goal);
+      if (trip.docked) trip.resume(goal);
+      else trip.plot(goal);
     } else {
       localPose = { ...pilot };
       if (returning && moored) {

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#130f1b">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9msQlEYDeY3qK0hgK6h6ja0mBrwCRNoWPHoaxGu+fjk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uXd9LeyZxu1SKRLCVaA9DHNca5XP6RWjjmvKjD9HE9g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>Immune Simulator</title>
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NCA0NCIgZmlsbD0ibm9uZSI+CiAgPGcgc3Ryb2tlPSIjOTBmOGUzIiBzdHJva2Utd2lkdGg9IjEuOCI+CiAgICA8cGF0aCBkPSJNMTguNSAzLjVDMjggMSAzOSA4LjMgNDAgMTguN1MzNSAzNy4zIDI1LjMgNDAgNi4yIDM2IDMuOCAyNiA4LjMgNiAxOC41IDMuNVoiLz4KICAgIDxwYXRoIGQ9Ik04IDE2QzEyIDggMjEgOSAyNCAxM3MtLjUgMTAgNS41IDEzLjZjNSAzIDQgOS42LTMgMTIuOE0zNyAzMGMyLTcuNC02LjYtNi03LjgtMTMuMkMyOCA5IDI0IDUuNiAxOC44IDRNNyAyMmMxIDUuNSA4IDEwLjUgMTUgMTAuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8Y2lyY2xlIGN4PSIxNi4yIiBjeT0iMjAuNSIgcj0iNC41IiBmaWxsPSIjOTBmOGUzIi8+CiAgPC9nPgo8L3N2Zz4K" type="image/svg+xml">
   <style>:root {
@@ -4695,6 +4695,12 @@ Lumen.circulation = (() => {
       const destination = this.node.micro || this.node.id === "trunk" ? this.goal : this.node.targets[lane];
       this.plot(destination, lane);
       this.events.push({ type: "follow", text: `Taking ${vessels[id].name}` });
+    }
+    // Leave a dock for a new goal. Setting passed stops the dock test from firing again on the next step.
+    resume(goal) {
+      this.passed = true;
+      this.docked = false;
+      this.plot(goal);
     }
     ride() {
       if (this.docked) {
@@ -11424,8 +11430,8 @@ Lumen.navigation = (() => {
   function sail(goal, returning, stop, origin) {
     if (trip) {
       if (trip.docked && trip.node.site === goal && stop) { activate(); return; }
-      trip.docked = false;
-      trip.plot(goal);
+      if (trip.docked) trip.resume(goal);
+      else trip.plot(goal);
     } else {
       localPose = { ...pilot };
       if (returning && moored) {

@@ -336,6 +336,12 @@ Lumen.circulation = (() => {
       this.plot(destination, lane);
       this.events.push({ type: "follow", text: `Taking ${vessels[id].name}` });
     }
+    // Leave a dock for a new goal. Setting passed stops the dock test from firing again on the next step.
+    resume(goal) {
+      this.passed = true;
+      this.docked = false;
+      this.plot(goal);
+    }
     ride() {
       if (this.docked) {
         this.passed = true;

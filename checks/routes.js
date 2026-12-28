@@ -173,5 +173,17 @@
     advance(trip, () => trip.node.id === "ra" && trip.history.some(row => row[1] === back[0]), 200);
     inOrder(trip.history.map(row => row[1]).slice(there.length - 1), back, `${w} return`);
   }
+  // Following the course from a dock at a waypoint must leave it, as the planner does, and not dock again.
+  for (const w of waypoints) {
+    const trip = new Flight(w, defaults, capillaryFor("brain"), "neutrophil", true);
+    trip.ride();
+    advance(trip, () => trip.docked, 400);
+    trip.resume(w);
+    trip.cruise = true;
+    for (let i = 0; i < 60; i++) trip.step(1 / 30, still);
+    check(!trip.docked && trip.cruise, `Follow course from ${w} docked again`);
+  }
+  // The fork picker reads an area label for every non-micro fork.
+  for (const n of network.filter(n => n.fork && !n.micro)) check(Lumen.navigation.areas[n.id]?.length === 2, `No area labels for ${n.id}`);
   print(`PASS: ${network.length} vascular sections, ${network.filter(n => n.fork).length} forks, ${names.length} beds, ${waypoints.length} waypoints, all returns, reroutes, brain to foot and kidney journeys and two uninterrupted laps`);
 })();
