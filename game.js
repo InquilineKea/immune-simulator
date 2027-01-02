@@ -1011,11 +1011,33 @@
       else feedback(e.text, e.type === "warn");
     }
   }
+  let frameFailures = 0;
+  let lastFrameError = "";
   function frame(now) {
     if (lost) return;
+    try {
+      advance(now);
+      frameFailures = 0;
+    } catch (error) {
+      frameFailures++;
+      const message = String(error?.message ?? error);
+      if (message !== lastFrameError) {
+        lastFrameError = message;
+        console.error(error);
+      }
+      if (frameFailures >= 120) {
+        $("loading").hidden = false;
+        $("loading").querySelector("h2").textContent = "Something went wrong";
+        $("loading").querySelector("p").textContent = "The simulation stopped after repeated errors. Reload the page to restart.";
+        return;
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function advance(now) {
     if (destinations.open) {
       lastFrame = 0;
-      requestAnimationFrame(frame);
       return;
     }
     const dt = lastFrame ? clamp((now - lastFrame) * 0.001, 0, 0.12) : 0;
@@ -1043,7 +1065,6 @@
         lastHud = now;
       }
     }
-    requestAnimationFrame(frame);
   }
 
   const actions = { resume: close, guide, barrier, node: () => encounter(guided?.view.relay, guided), explore: () => explore(), surface: () => inspect(),

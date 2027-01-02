@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#130f1b">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-f7uKDsqwuzvfRYG8Z9UcrJtdjsiSjU15kzRP14anMLI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LA0g6z3sKtTSorRyIr9lw8JCz37C0wUjDaS9otMylgQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>Immune Simulator</title>
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NCA0NCIgZmlsbD0ibm9uZSI+CiAgPGcgc3Ryb2tlPSIjOTBmOGUzIiBzdHJva2Utd2lkdGg9IjEuOCI+CiAgICA8cGF0aCBkPSJNMTguNSAzLjVDMjggMSAzOSA4LjMgNDAgMTguN1MzNSAzNy4zIDI1LjMgNDAgNi4yIDM2IDMuOCAyNiA4LjMgNiAxOC41IDMuNVoiLz4KICAgIDxwYXRoIGQ9Ik04IDE2QzEyIDggMjEgOSAyNCAxM3MtLjUgMTAgNS41IDEzLjZjNSAzIDQgOS42LTMgMTIuOE0zNyAzMGMyLTcuNC02LjYtNi03LjgtMTMuMkMyOCA5IDI0IDUuNiAxOC44IDRNNyAyMmMxIDUuNSA4IDEwLjUgMTUgMTAuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8Y2lyY2xlIGN4PSIxNi4yIiBjeT0iMjAuNSIgcj0iNC41IiBmaWxsPSIjOTBmOGUzIi8+CiAgPC9nPgo8L3N2Zz4K" type="image/svg+xml">
   <style>:root {
@@ -1856,7 +1856,7 @@ dialog.expedition[open] {
         <button id="openLab" class="small accent"><svg><use href="#i-flask"/></svg>Analysis lab</button>
       </div>
     </aside>
-    <div id="loading"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NCA0NCIgZmlsbD0ibm9uZSI+CiAgPGcgc3Ryb2tlPSIjOTBmOGUzIiBzdHJva2Utd2lkdGg9IjEuOCI+CiAgICA8cGF0aCBkPSJNMTguNSAzLjVDMjggMSAzOSA4LjMgNDAgMTguN1MzNSAzNy4zIDI1LjMgNDAgNi4yIDM2IDMuOCAyNiA4LjMgNiAxOC41IDMuNVoiLz4KICAgIDxwYXRoIGQ9Ik04IDE2QzEyIDggMjEgOSAyNCAxM3MtLjUgMTAgNS41IDEzLjZjNSAzIDQgOS42LTMgMTIuOE0zNyAzMGMyLTcuNC02LjYtNi03LjgtMTMuMkMyOCA5IDI0IDUuNiAxOC44IDRNNyAyMmMxIDUuNSA4IDEwLjUgMTUgMTAuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8Y2lyY2xlIGN4PSIxNi4yIiBjeT0iMjAuNSIgcj0iNC41IiBmaWxsPSIjOTBmOGUzIi8+CiAgPC9nPgo8L3N2Zz4K" alt=""><h2>Immune Simulator</h2><p>Building cell membranes&hellip;</p></div>
+    <div id="loading" role="status" aria-live="polite"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NCA0NCIgZmlsbD0ibm9uZSI+CiAgPGcgc3Ryb2tlPSIjOTBmOGUzIiBzdHJva2Utd2lkdGg9IjEuOCI+CiAgICA8cGF0aCBkPSJNMTguNSAzLjVDMjggMSAzOSA4LjMgNDAgMTguN1MzNSAzNy4zIDI1LjMgNDAgNi4yIDM2IDMuOCAyNiA4LjMgNiAxOC41IDMuNVoiLz4KICAgIDxwYXRoIGQ9Ik04IDE2QzEyIDggMjEgOSAyNCAxM3MtLjUgMTAgNS41IDEzLjZjNSAzIDQgOS42LTMgMTIuOE0zNyAzMGMyLTcuNC02LjYtNi03LjgtMTMuMkMyOCA5IDI0IDUuNiAxOC44IDRNNyAyMmMxIDUuNSA4IDEwLjUgMTUgMTAuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgICA8Y2lyY2xlIGN4PSIxNi4yIiBjeT0iMjAuNSIgcj0iNC41IiBmaWxsPSIjOTBmOGUzIi8+CiAgPC9nPgo8L3N2Zz4K" alt=""><h2>Immune Simulator</h2><p>Building cell membranes&hellip;</p></div>
   </main>
   <dialog id="panel" aria-labelledby="panelTitle">
     <div class="panelTop">
@@ -12227,11 +12227,33 @@ Lumen.navigation = (() => {
       else feedback(e.text, e.type === "warn");
     }
   }
+  let frameFailures = 0;
+  let lastFrameError = "";
   function frame(now) {
     if (lost) return;
+    try {
+      advance(now);
+      frameFailures = 0;
+    } catch (error) {
+      frameFailures++;
+      const message = String(error?.message ?? error);
+      if (message !== lastFrameError) {
+        lastFrameError = message;
+        console.error(error);
+      }
+      if (frameFailures >= 120) {
+        $("loading").hidden = false;
+        $("loading").querySelector("h2").textContent = "Something went wrong";
+        $("loading").querySelector("p").textContent = "The simulation stopped after repeated errors. Reload the page to restart.";
+        return;
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function advance(now) {
     if (destinations.open) {
       lastFrame = 0;
-      requestAnimationFrame(frame);
       return;
     }
     const dt = lastFrame ? clamp((now - lastFrame) * 0.001, 0, 0.12) : 0;
@@ -12259,7 +12281,6 @@ Lumen.navigation = (() => {
         lastHud = now;
       }
     }
-    requestAnimationFrame(frame);
   }
 
   const actions = { resume: close, guide, barrier, node: () => encounter(guided?.view.relay, guided), explore: () => explore(), surface: () => inspect(),
