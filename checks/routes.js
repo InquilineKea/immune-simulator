@@ -120,5 +120,70 @@
   loop.ride();
   advance(loop, () => loop.laps === 2, 320);
   check(!loop.docked && loop.role.id === "mono" && loop.tiles.length <= 8, "Continuous circulation failed");
-  print(`PASS: ${network.length} vascular sections, ${network.filter(n => n.fork).length} forks, ${names.length} beds, all returns, reroutes and two uninterrupted laps`);
+  // Waypoints are destinations with a stop vessel and no local scene.
+  const waypoints = Object.keys(circulation.waypoints);
+  check(waypoints.join() === "foot,kidney" && waypoints.every(w => !sites[w] && !beds[w].some(id => vessels[id].site)),
+    "Waypoints must not be tissue sites");
+  check(circulation.goalName("foot") === "Foot" && circulation.goalName("brain") === sites.brain.name, "Bad goal names");
+  for (const n of network) if (n.stop) check(!n.site && circulation.waypoints[n.stop], `Bad stop on ${n.id}`);
+  for (const n of network) {
+    check(n.x >= 0 && n.x <= 360 && n.y >= 0 && n.y <= 440, `Off the map: ${n.id}`);
+    for (const w of waypoints) check(vessels[path(n.id, w).pop()].stop === w, `No ${w} from ${n.id}`);
+  }
+  check(vessels.foot.y > vessels.knee.y && vessels.foot.y > vessels.tibial.y, "Foot is not below the knee");
+  check(oxygen(vessels.tibial, vessels.tibial.start) === 1 && oxygen(vessels.footIn, 0) === 1, "Arterial foot inflow");
+  check(oxygen(vessels.footCap, vessels.footCap.end) === 0 && oxygen(vessels.renalCap, vessels.renalCap.end) === 0, "Waypoint capillary oxygen");
+  for (const w of waypoints) {
+    const lap = Flight.lap(w, defaults, "cd8");
+    check(lap.node.id === capillaryFor(w) && lap.node.material === 2, `Not a bed start: ${w}`);
+    advance(lap, () => lap.laps > 0);
+    const ids = lap.history.map(row => row[1]);
+    check(ids.slice(-3).join(" ") === "la lv root" && ids.includes("trunk"), `Bad lap from ${w}`);
+    const trip = new Flight(w, defaults, startFor(w));
+    trip.ride();
+    advance(trip, () => trip.docked);
+    check(trip.node.stop === w && !trip.cruise && !trip.atBed && trip.events.some(e => e.text === "Waypoint reached"), `Missed ${w}`);
+    const p = trip.player.pos;
+    trip.step(1 / 30, [0, 0, -1]);
+    check(V.dist(trip.player.pos, p) === 0, `Drift at ${w}`);
+  }
+  // Whole-body journeys start in the brain capillaries, cross the heart and lungs, then reach the waypoint.
+  const inOrder = (log, ids, message) => {
+    let at = -1;
+    for (const id of ids) {
+      at = log.indexOf(id, at + 1);
+      check(at >= 0, `${message}: missing ${id}`);
+    }
+  };
+  const heart = "jugular svc ra rv trunk la lv root arch descending abdomen infra".split(" ");
+  const journeys = {
+    foot: [heart.concat("lowerAorta iliac external femoral popliteal tibial dorsalis".split(" ")),
+      "dorsalVein tibialV poplitealV femoralV externalV iliacV ivc ra".split(" ")],
+    kidney: [heart.concat("lowerAorta renalA".split(" ")), "renalV ivc ra".split(" ")]
+  };
+  for (const [w, [out, back]] of Object.entries(journeys)) {
+    const trip = new Flight(w, defaults, capillaryFor("brain"), "neutrophil", true);
+    trip.ride();
+    advance(trip, () => trip.docked, 400);
+    check(trip.node.stop === w && !trip.cruise, `Brain did not reach ${w}`);
+    const there = trip.history.map(row => row[1]);
+    inOrder(there, out, `Brain to ${w}`);
+    check(!there.includes("carotid"), `Brain to ${w} revisited the carotid`);
+    trip.ride();
+    advance(trip, () => trip.node.id === "ra" && trip.history.some(row => row[1] === back[0]), 200);
+    inOrder(trip.history.map(row => row[1]).slice(there.length - 1), back, `${w} return`);
+  }
+  // Following the course from a dock at a waypoint must leave it, as the planner does, and not dock again.
+  for (const w of waypoints) {
+    const trip = new Flight(w, defaults, capillaryFor("brain"), "neutrophil", true);
+    trip.ride();
+    advance(trip, () => trip.docked, 400);
+    trip.resume(w);
+    trip.cruise = true;
+    for (let i = 0; i < 60; i++) trip.step(1 / 30, still);
+    check(!trip.docked && trip.cruise, `Follow course from ${w} docked again`);
+  }
+  // The fork picker reads an area label for every non-micro fork.
+  for (const n of network.filter(n => n.fork && !n.micro)) check(Lumen.navigation.areas[n.id]?.length === 2, `No area labels for ${n.id}`);
+  print(`PASS: ${network.length} vascular sections, ${network.filter(n => n.fork).length} forks, ${names.length} beds, ${waypoints.length} waypoints, all returns, reroutes, brain to foot and kidney journeys and two uninterrupted laps`);
 })();

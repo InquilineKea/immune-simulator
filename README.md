@@ -34,7 +34,7 @@ The default flight opens at the [aortic root](previews/aorta.jpg) with a course 
 
 | Start | Try this |
 | --- | --- |
-| [Blood vessels](ImmuneSimulator.html#circulation) | Plot a course to any of nine beds or ride a continuous lap. |
+| [Blood vessels](ImmuneSimulator.html#circulation) | Plot a course to any of nine tissue beds or two waypoints (Foot, Kidney), or ride a continuous lap. |
 | [Brain & PVS](ImmuneSimulator.html#neural/pvs) | Start beside a venule and patrol the perivascular space as a border macrophage. |
 | [Sites & infections](ImmuneSimulator.html#infections) | Filter for viral cases, bacterial cases or CD8 patrols. Choose a starting compartment. |
 | [Living tissues](ImmuneSimulator.html#explore) | Press G for the whole lymph node. Choose a region or press F to ride lymph. |
@@ -113,12 +113,18 @@ The [source notes](sources/immune-tissues.md) explain the labels, caveats and ex
 
 ## Fly a circuit
 
-1. Press **B** to choose a destination. The map covers brain, lung, airway, intestine, liver, heart muscle, skin, joint and stroma. **F** rides the marked course or holds position. Steer or choose a branch before the divider. Once past it, changing course can require another lap.
+1. Press **B** to choose a destination. The map covers nine tissue beds (brain, lung, airway, intestine, liver, heart muscle, skin, joint and stroma) and two waypoints, Foot and Kidney. Waypoints stop the pilot but have no local scene. **F** rides the marked course or holds position. Steer or choose a branch before the divider. Once past it, changing course can require another lap.
 2. At an [arteriole](previews/pulmonary-branch.jpg), choose either channel. Red cells pass single file, then both channels empty into the same venule. The local entry opens after the merge. At the selected stop, **E** enters the local scene and **F** continues downstream. Uncheck **Stop at the selected tissue** or choose **New lap** for continuous travel.
 3. From a systemic bed, follow venules and veins to the right heart, pulmonary arteries, lung capillaries, pulmonary veins, left heart and aorta. Intestinal blood takes the portal vein through the liver first. **Lung** visits the gas-exchange circuit; **Airway** takes a bronchial artery off the aorta. Arteries carry blood away from the heart, not necessarily oxygen-rich blood.
 4. From a local case, choose **Venous return** on the map to resume the circulating cell. A resident cell stays in its tissue. You can return to the paused local case or replace it with a new one.
 
 ![Two capillary channels share a venous outlet](previews/microcirculation.jpg)
+
+### Brain to foot
+
+Open **Menu > Blood vessels**, start at **Brain**, then choose **Foot** as the destination. The path leaves by the jugular vein, crosses the right heart, lungs and left heart, then follows the aorta, iliac, femoral, popliteal and tibial arteries. **Kidney** works the same way through the renal artery.
+
+Covered: the brain by the left carotid route, both arms, heart, lungs, airway, liver, intestine, the left kidney, and the left leg to the knee and foot. Not covered: the right leg, vertebral and basilar supply, hands, spleen, right kidney, pelvic organs, lymph and many smaller branches. Lengths, calibers, speeds and the unfolded geometry are schematic, and the journey does not model a patient.
 
 ## Explore the brain barrier
 
@@ -266,7 +272,7 @@ Drag the atlas to orbit XYZ data. Quantitative analysis is explicitly **XY**: un
 - `game.js`, `style.css`, `index.html`, `mark.svg`: input, instrument panel, touch controls, audio and HUD.
 - `analysis.js`, `spatial.js`, `lab.js`: numerical models and interactive views.
 - `checks/pack.py`: standard-library packer. It inlines the local resources and hashes the script in the portable page's content security policy. It generates both `ImmuneSimulator.html` and the identical `Lumen.html` compatibility file.
-- `checks/models.js`, `checks/routes.js`, `checks/surfaces.js`, `checks/tissues.js`, `checks/response.js`: numerical, mission, route, surface, encounter, tissue and lineage regressions. Load `space.js`, `cases.js`, `ecology.js`, `markers.js`, `relays.js`, `meshes.js`, `circulation.js`, `vasculature.js`, `anatomy.js`, `barrier.js`, `analysis.js`, `spatial.js`, `relayart.js`, `tissues.js`, `traces.js`, `response.js`, `residents.js`, `tissueart.js`, `tissuefinder.js` and the five checks in a shared JavaScriptCore shell.
+- `checks/models.js`, `checks/routes.js`, `checks/surfaces.js`, `checks/tissues.js`, `checks/response.js`: numerical, mission, route, surface, encounter, tissue and lineage regressions. Load `space.js`, `cases.js`, `ecology.js`, `markers.js`, `relays.js`, `meshes.js`, `circulation.js`, `vasculature.js`, `anatomy.js`, `barrier.js`, `analysis.js`, `spatial.js`, `relayart.js`, `tissues.js`, `traces.js`, `response.js`, `residents.js`, `tissueart.js`, `tissuefinder.js`, `navigation.js` and the five checks in a shared JavaScriptCore shell.
 - `checks/Viewer.m` and the scenario JSON files: optional Apple WebKit harness. It uses an offscreen nonpersistent view, file URLs and a synthetic animation clock. Build with Apple Clang, ARC, AppKit and WebKit. Arguments are the absolute checks directory, width, height, scenario path (or `-` for an opening image), then `index`, `portable` or `legacy` to select the page. For encounters and membranes, stop there: the dimensions already set the viewport, and both suites start at the aortic root. An extra argument is a URL fragment, not a device name. For example, use `portable neural/bbb` with `checks/shortcuts.json` to test the BBB link.
 - `checks/Previews.m`: optional guide image builder. Compile with Apple Clang, ARC, AppKit, ImageIO and CoreGraphics. Pass the project root to regenerate the JPEGs from the WebKit captures.
 - `checks/preview.py`: optional loopback-only preview on port 8975. It reads `ImmuneSimulator.html` on each request, not at server startup. Opening the file directly is sufficient.
